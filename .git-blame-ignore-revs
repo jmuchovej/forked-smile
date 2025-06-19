@@ -1,0 +1,5 @@
+# Bulk, semantics-free commits that git blame should look through.
+# Use with: git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# style: apply treefmt formatting
+27feac8a7a47639b44a6c0256a36eaa168e05891
