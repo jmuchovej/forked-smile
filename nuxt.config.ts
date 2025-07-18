@@ -20,6 +20,9 @@ export default defineNuxtConfig({
   alias: {
     "#smile": fileURLToPath(new URL("./modules/smile", import.meta.url)),
   },
+  devServer: {
+    port: 7645,
+  },
   ignore: [".devenv/**", ".*/**", "src/**", "docs/**", "tests/**", "plugins/**", "scripts/**"],
   vite: {
     server: {
