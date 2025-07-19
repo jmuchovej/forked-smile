@@ -16,6 +16,7 @@ import {
   createResolver,
   defineNuxtModule,
   extendPages,
+  installModule,
   useLogger,
 } from "@nuxt/kit";
 import type { WatchEvent } from "@nuxt/schema";
@@ -228,6 +229,11 @@ export default defineNuxtModule<SmileModuleOptions>({
     }
 
     // ─── Runtime ─────────────────────────────────────────────────────────
+
+    // The framework's stores are Pinia stores; register Pinia here so a
+    // project gets it by adding this module alone. Nuxt de-duplicates the
+    // module by name if the project lists `@pinia/nuxt` as well.
+    await installModule("@pinia/nuxt");
 
     addImportsDir(resolve("./runtime/composables"));
 
