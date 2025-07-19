@@ -23,6 +23,7 @@ import type { WatchEvent } from "@nuxt/schema";
 import { isAbsolute, relative, resolve as resolvePath } from "pathe";
 
 import { expectedConfigFiles, loadSmileConfig, watchSmileConfig } from "./build/config";
+import { resolveProject, type SmileProjectOptions } from "./build/project";
 import { type ScanResult, scanExperiment } from "./build/scanner";
 import { serializeExperiment } from "./build/serialize";
 import { loadAllStimuli, type LoadedStimuli } from "./build/stimuli";
@@ -47,6 +48,12 @@ export interface SmileModuleOptions {
   stimuliDir?: string;
   /** Base name of the configuration file, without extension. */
   configPath?: string;
+  /**
+   * Where participant records are kept and how often they may be written.
+   * Data plumbing rather than experimental conditions, which is why it sits
+   * here and not in `smile.config.ts`. Defaults are listed in `build/project.ts`.
+   */
+  project?: SmileProjectOptions;
 }
 
 declare module "nuxt/schema" {
@@ -102,6 +109,10 @@ export default defineNuxtModule<SmileModuleOptions>({
         `Active experiment: ${loaded.activeExperiment} (from ${loaded.activeSource}); config: ${relative(rootDir, loaded.configFile)}`,
       );
     }
+
+    // Fails the build with the offending option named when a value is invalid.
+    const project = resolveProject(options.project);
+    logger.info(`Project "${project.name}"`);
 
     const publicConfig: SmilePublicRuntimeConfig = {
       activeExperiment: loaded.activeExperiment,
