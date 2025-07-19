@@ -36,6 +36,40 @@ export interface SerializedExperiment {
   stimuli: SerializedStimuli;
 }
 
+/**
+ * Which environment the app believes it runs in: `development` under the
+ * dev server, `production` otherwise, `testing` when pointed at the local
+ * Firestore emulator. Overridable with `NUXT_PUBLIC_SMILE_MODE`.
+ */
+export type SmileMode = "development" | "production" | "testing";
+
+/** The `smile.project` module options with defaults applied. */
+export interface SmileProjectSettings {
+  /** Project name; keys browser storage and the record collection. */
+  name: string;
+  /** Identifier of this deployment's record collection. */
+  ref: string;
+  /** Maximum number of saves a participant may make to the data service. */
+  maxWrites: number;
+  /** Minimum milliseconds between two saves. */
+  minWriteInterval: number;
+  /** Whether the experiment avoids asking participants for identifying details. */
+  anonymousMode: boolean;
+}
+
+/**
+ * Firebase web app settings. Declared empty by the module so that the
+ * `NUXT_PUBLIC_SMILE_FIREBASE_*` environment variables fill them in.
+ */
+export interface SmileFirebaseSettings {
+  apiKey: string;
+  authDomain: string;
+  projectId: string;
+  storageBucket: string;
+  messagingSenderId: string;
+  appId: string;
+}
+
 /** Shape of `runtimeConfig.public.smile`. */
 export interface SmilePublicRuntimeConfig {
   /** `name@version` of the active experiment, or null when unconfigured. */
@@ -44,6 +78,9 @@ export interface SmilePublicRuntimeConfig {
   experiment: SerializedExperiment | null;
   /** Identifiers of every configured experiment. */
   availableExperiments: string[];
+  mode: SmileMode;
+  project: SmileProjectSettings;
+  firebase: SmileFirebaseSettings;
 }
 
 /** Shape of `appConfig.smile`. */

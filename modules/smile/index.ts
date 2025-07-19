@@ -25,7 +25,7 @@ import { isAbsolute, relative, resolve as resolvePath } from "pathe";
 import { expectedConfigFiles, loadSmileConfig, watchSmileConfig } from "./build/config";
 import { resolveProject, type SmileProjectOptions } from "./build/project";
 import { type ScanResult, scanExperiment } from "./build/scanner";
-import { serializeExperiment } from "./build/serialize";
+import { serializeExperiment, serializeProject } from "./build/serialize";
 import { loadAllStimuli, type LoadedStimuli } from "./build/stimuli";
 import {
   stimuliModuleContents,
@@ -118,6 +118,20 @@ export default defineNuxtModule<SmileModuleOptions>({
       activeExperiment: loaded.activeExperiment,
       experiment: loaded.experiment ? serializeExperiment(loaded.experiment) : null,
       availableExperiments: loaded.config?.getExperimentIds() ?? [],
+      // `development` under the dev server, `production` otherwise. Nuxt maps
+      // NUXT_PUBLIC_SMILE_MODE onto this key when the app is built or served.
+      mode: nuxt.options.dev ? "development" : "production",
+      project: serializeProject(project, loaded.experiment),
+      // Declared empty so that the NUXT_PUBLIC_SMILE_FIREBASE_* variables
+      // apply; credentials never live in the repository.
+      firebase: {
+        apiKey: "",
+        authDomain: "",
+        projectId: "",
+        storageBucket: "",
+        messagingSenderId: "",
+        appId: "",
+      },
     };
     const appConfig: SmileAppConfig = {
       activeExperiment: publicConfig.activeExperiment,

@@ -3,7 +3,34 @@
  */
 import type { Experiment } from "../builder/experiment";
 import type { Stimuli } from "../builder/stimuli";
-import type { SerializedExperiment, SerializedStimuli } from "../runtime/types";
+import type {
+  SerializedExperiment,
+  SerializedStimuli,
+  SmileProjectSettings,
+} from "../runtime/types";
+import type { ResolvedProject } from "./project";
+
+/**
+ * The project settings as the browser receives them. Without an explicit
+ * `ref`, each deployed variant gets its own record collection,
+ * `<project name>-<experiment name>-<experiment version>`; with no active
+ * experiment the project name alone is used.
+ */
+export function serializeProject(
+  project: ResolvedProject,
+  experiment: Experiment | null,
+): SmileProjectSettings {
+  const ref =
+    project.ref ??
+    (experiment ? `${project.name}-${experiment.name}-${experiment.version}` : project.name);
+  return {
+    name: project.name,
+    ref,
+    maxWrites: project.maxWrites,
+    minWriteInterval: project.minWriteInterval,
+    anonymousMode: project.anonymousMode,
+  };
+}
 
 export function serializeStimuli(stimuli: Stimuli): SerializedStimuli {
   return {
