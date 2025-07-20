@@ -17,8 +17,7 @@ import { defineStore } from "pinia";
 import seedrandom from "seedrandom";
 import { v4 as uuidv4 } from "uuid";
 
-import appconfig from "@/core/config";
-
+import { useSmileSettings } from "../composables/useSmileSettings";
 import {
   createDoc,
   createPrivateDoc,
@@ -29,6 +28,10 @@ import {
 } from "../services/firestore";
 import useLog from "./log";
 
+// Resolved on use rather than at import: the runtime config is only reachable
+// once the Nuxt app exists.
+const settings = () => useSmileSettings();
+
 ////////////  SET THE SEED FOR RANDOMIZATION //////////
 
 // note: we only need to run this on page load (not every time smilestore.js is imported in another file)
@@ -36,7 +39,7 @@ import useLog from "./log";
 // so it's doing what we want apparently
 
 // get local storage
-const existingLocalStorage = JSON.parse(localStorage.getItem(appconfig.localStorageKey));
+const existingLocalStorage = JSON.parse(localStorage.getItem(settings().localStorageKey));
 
 let seed;
 // if there is no local storage, then definitely have to set seed
@@ -68,7 +71,7 @@ if (seed) {
 
   // save to local storage
   localStorage.setItem(
-    appconfig.localStorageKey,
+    settings().localStorageKey,
     JSON.stringify({ ...existingLocalStorage, seedID: seed, seedSet: true }),
   );
 }
@@ -93,13 +96,13 @@ function initLastRoute(mode) {
 }
 
 /**
- * Removes Firebase configuration from a config object
- * @param {Object} config - Configuration object that may contain Firebase config
- * @param {Object} [config.firebaseConfig] - Firebase configuration to remove
- * @returns {Object} Config object with Firebase configuration removed
+ * Removes Firebase configuration from a settings object
+ * @param {Object} config - Settings object that may contain Firebase settings
+ * @param {Object} [config.firebase] - Firebase settings to remove
+ * @returns {Object} Settings object with Firebase settings removed
  */
 function removeFirestore(config) {
-  const { firebaseConfig, ...rest } = config;
+  const { firebase, ...rest } = config;
   return rest;
 }
 
@@ -132,10 +135,10 @@ const initDev = {
   routePanel: { visible: false, x: -0, y: -3 },
 };
 
-const initBrowserPersisted = {
+const initBrowserPersisted = (mode) => ({
   // syncs with local storage
   knownUser: false,
-  lastRoute: initLastRoute(appconfig.mode),
+  lastRoute: initLastRoute(mode),
   docRef: null,
   privateDocRef: null,
   completionCode: null,
@@ -156,7 +159,7 @@ const initBrowserPersisted = {
   routes: [],
   conditions: {}, // tracking conditions both locally and remotely
   randomizedRoutes: {}, // tracking randomized route assignments both locally and remotely
-};
+});
 
 const initBrowserEphemeral = {
   // ephemeral state, resets on browser refresh
@@ -198,13 +201,16 @@ const initBrowserEphemeral = {
 export default defineStore("smilestore", {
   // arrow function recommended for full type inference
   state: () => ({
-    browserPersisted: useStorage(appconfig.localStorageKey, initBrowserPersisted, localStorage, {
-      mergeDefaults: true,
-    }),
+    browserPersisted: useStorage(
+      settings().localStorageKey,
+      initBrowserPersisted(settings().mode),
+      localStorage,
+      { mergeDefaults: true },
+    ),
     browserEphemeral: initBrowserEphemeral,
     dev:
-      appconfig.mode === "development"
-        ? useStorage(appconfig.devLocalStorageKey, initDev, localStorage, { mergeDefaults: true })
+      settings().mode === "development"
+        ? useStorage(settings().devLocalStorageKey, initDev, localStorage, { mergeDefaults: true })
         : initDev,
     private: {
       recruitmentInfo: {},
@@ -229,10 +235,10 @@ export default defineStore("smilestore", {
       routeOrder: [],
       conditions: {},
       randomizedRoutes: {},
-      smileConfig: removeFirestore(appconfig), //  adding config info to firebase document
+      smileConfig: removeFirestore(settings()), //  adding config info to firebase document
       studyData: [],
     },
-    config: appconfig,
+    config: settings(),
   }),
 
   getters: {
@@ -683,7 +689,7 @@ export default defineStore("smilestore", {
     async saveData(force = false) {
       const log = useLog();
       if (this.isDBConnected) {
-        if (!force && this.browserPersisted.totalWrites >= appconfig.maxWrites) {
+        if (!force && this.browserPersisted.totalWrites >= settings().project.maxWrites) {
           log.error(
             "SMILESTORE: max writes reached to firebase.  Data NOT saved.  Call saveData() less numerously to avoid problems/cost issues.",
           );
@@ -693,10 +699,10 @@ export default defineStore("smilestore", {
         if (
           !force &&
           this.browserPersisted.lastWrite &&
-          Date.now() - this.browserPersisted.lastWrite < appconfig.minWriteInterval
+          Date.now() - this.browserPersisted.lastWrite < settings().project.minWriteInterval
         ) {
           log.error(
-            `SMILESTORE: write interval too short for firebase (${appconfig.minWriteInterval}).  \
+            `SMILESTORE: write interval too short for firebase (${settings().project.minWriteInterval}).  \
             Data NOT saved. Call saveData() less frequently to avoid problems/cost issues. See env/.env \
             file to alter this setting.`,
           );

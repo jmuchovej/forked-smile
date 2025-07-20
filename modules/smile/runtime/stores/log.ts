@@ -11,9 +11,12 @@ import { push } from "notivue";
  */
 import { defineStore } from "pinia";
 
-import appconfig from "@/core/config";
-
+import { useSmileSettings } from "../composables/useSmileSettings";
 import useSmileStore from "./smilestore";
+
+// Resolved on use rather than at import: the runtime config is only reachable
+// once the Nuxt app exists.
+const settings = () => useSmileSettings();
 
 /**
  * Gets a formatted stack trace string from the current execution context
@@ -130,7 +133,7 @@ export default defineStore("log", {
         message: message,
         trace: getLogTrace(),
       };
-      if (appconfig.mode === "development") {
+      if (settings().mode === "development") {
         console.log(message);
       }
       this.addToHistory(msg);
@@ -153,7 +156,7 @@ export default defineStore("log", {
         smilestore.dev.notificationFilter !== "None" &&
         (smilestore.dev.notificationFilter == "Warnings and Errors" ||
           smilestore.dev.notificationFilter == "Warnings only") &&
-        appconfig.mode === "development"
+        settings().mode === "development"
       ) {
         push.warning(message);
       }
@@ -178,7 +181,7 @@ export default defineStore("log", {
         smilestore.dev.notificationFilter !== "None" &&
         (smilestore.dev.notificationFilter == "Warnings and Errors" ||
           smilestore.dev.notificationFilter == "Errors only") &&
-        appconfig.mode === "development"
+        settings().mode === "development"
       ) {
         push.error(message);
       }
@@ -203,7 +206,7 @@ export default defineStore("log", {
         smilestore.dev.notificationFilter !== "None" &&
         (smilestore.dev.notificationFilter == "All" ||
           smilestore.dev.notificationFilter == "Success only") &&
-        appconfig.mode === "development"
+        settings().mode === "development"
       ) {
         push.success(message);
       }
