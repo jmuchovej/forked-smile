@@ -32,19 +32,6 @@ vi.mock("firebase/firestore", () => ({
   connectFirestoreEmulator: vi.fn(),
 }));
 
-vi.mock("@/core/config", () => ({
-  default: {
-    mode: "production",
-    projectRef: "test-project",
-    projectName: "Test Project",
-    codeName: "test-code",
-    codeNameURL: "test-url",
-    firebaseConfig: {
-      // Mock firebase config
-    },
-  },
-}));
-
 vi.mock("../../../../../modules/smile/runtime/stores/log", () => ({
   default: () => ({
     log: (...args) => {
@@ -58,11 +45,21 @@ vi.mock("../../../../../modules/smile/runtime/stores/log", () => ({
   }),
 }));
 
+import { initializeApp } from "firebase/app";
 import { getAuth, signInAnonymously } from "firebase/auth";
-import { doc, getDoc, addDoc, setDoc, updateDoc, Timestamp } from "firebase/firestore";
+import {
+  doc,
+  getDoc,
+  addDoc,
+  setDoc,
+  updateDoc,
+  Timestamp,
+  connectFirestoreEmulator,
+} from "firebase/firestore";
 
 import {
   anonymousAuth,
+  configureFirestore,
   createDoc,
   createPrivateDoc,
   loadDoc,
@@ -71,10 +68,27 @@ import {
   fsnow,
 } from "../../../../../modules/smile/runtime/services/firestore";
 
+// Placeholder settings: the Firebase modules are mocked, so no credentials,
+// network access or emulator are needed.
+const testSettings = (overrides = {}) => ({
+  mode: "production",
+  activeExperiment: "stroop@pilot",
+  project: {
+    name: "Test Project",
+    ref: "test-project",
+    maxWrites: 1000,
+    minWriteInterval: 2000,
+    anonymousMode: false,
+  },
+  firebase: {},
+  ...overrides,
+});
+
 describe("firestore-db", () => {
   beforeEach(() => {
     // Clear all mocks before each test
     vi.clearAllMocks();
+    configureFirestore(testSettings());
   });
 
   describe("anonymousAuth", () => {
@@ -285,6 +299,60 @@ describe("firestore-db", () => {
       const timestamp = fsnow();
       expect(Timestamp.now).toHaveBeenCalled();
       expect(timestamp).toEqual({ seconds: 1234567890, nanoseconds: 123456789 });
+    });
+  });
+
+  describe("configuration", () => {
+    it("does not touch Firebase until the first record operation", async () => {
+      expect(initializeApp).not.toHaveBeenCalled();
+      await updateSubjectDataRecord({ field: "value" }, "test-doc-id");
+      expect(initializeApp).toHaveBeenCalledTimes(1);
+    });
+
+    it("fails with a clear error when used before configuration", async () => {
+      configureFirestore(null);
+      await expect(updateSubjectDataRecord({ field: "value" }, "test-doc-id")).rejects.toThrow(
+        /configureFirestore/,
+      );
+      expect(setDoc).not.toHaveBeenCalled();
+    });
+
+    it("writes development records under the testing bucket", async () => {
+      configureFirestore(testSettings({ mode: "development" }));
+      await updateSubjectDataRecord({ field: "value" }, "test-doc-id");
+      expect(doc).toHaveBeenCalledWith(
+        expect.anything(),
+        "testing/test-project/data/",
+        "test-doc-id",
+      );
+    });
+
+    it("writes production records under the real bucket", async () => {
+      await updateSubjectDataRecord({ field: "value" }, "test-doc-id");
+      expect(doc).toHaveBeenCalledWith(expect.anything(), "real/test-project/data/", "test-doc-id");
+    });
+
+    it("connects to the emulator in testing mode", async () => {
+      configureFirestore(testSettings({ mode: "testing" }));
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      await updateSubjectDataRecord({ field: "value" }, "test-doc-id");
+      expect(connectFirestoreEmulator).toHaveBeenCalledWith(expect.anything(), "127.0.0.1", 8080);
+      expect(warn).toHaveBeenCalled();
+      warn.mockRestore();
+    });
+
+    it("registers the project document with the active experiment", async () => {
+      vi.mocked(signInAnonymously).mockResolvedValueOnce({ user: { uid: "test-uid" } });
+      vi.mocked(getDoc).mockResolvedValueOnce({ exists: () => false });
+      vi.mocked(addDoc).mockResolvedValueOnce({ id: "new-doc" });
+
+      await createDoc({ field: "value" });
+
+      expect(setDoc).toHaveBeenCalledWith(undefined, {
+        projectName: "Test Project",
+        projectRef: "test-project",
+        experiment: "stroop@pilot",
+      });
     });
   });
 });

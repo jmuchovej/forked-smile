@@ -31,29 +31,67 @@ import {
   connectFirestoreEmulator,
 } from "firebase/firestore";
 
-import appconfig from "@/core/config";
-
 import useLog from "../stores/log";
 
-// Initialize Firebase connection
-const firebaseApp = initializeApp(appconfig.firebaseConfig);
-const auth = getAuth(firebaseApp);
-let db;
+// The settings are injected at application start (or by a test) and the
+// Firebase connection is created on first use, so importing this module
+// never contacts Firebase.
+let smileSettings = null;
+let firebaseApp = null;
+let auth = null;
+let db = null;
 
-if (appconfig.mode === "testing") {
-  db = getFirestore();
-  db._setSettings({ ignoreUndefinedProperties: true });
-  connectFirestoreEmulator(db, "127.0.0.1", 8080);
-  console.warn("WARNING: using local firestore emulator");
-} else {
-  db = getFirestore(firebaseApp);
-  db._setSettings({ ignoreUndefinedProperties: true });
-}
+/**
+ * Supplies the resolved runtime settings (mode, project, firebase, active
+ * experiment) the service connects with. Resets any existing connection.
+ * @param {Object} settings - The resolved smile settings
+ */
+export const configureFirestore = (settings) => {
+  smileSettings = settings;
+  firebaseApp = null;
+  auth = null;
+  db = null;
+};
 
-let mode = "real";
-if (appconfig.mode === "development" || appconfig.mode === "testing") {
-  mode = "testing";
-}
+const settings = () => {
+  if (!smileSettings) {
+    throw new Error(
+      "FIRESTORE-DB: configureFirestore(settings) must be called before using the data service",
+    );
+  }
+  return smileSettings;
+};
+
+/**
+ * Creates the Firebase app, the auth handle and the Firestore connection on
+ * first use, pointing at the local emulator in testing mode.
+ */
+const getFirebase = () => {
+  if (!db) {
+    firebaseApp = initializeApp(settings().firebase);
+    auth = getAuth(firebaseApp);
+    if (settings().mode === "testing") {
+      db = getFirestore();
+      db._setSettings({ ignoreUndefinedProperties: true });
+      connectFirestoreEmulator(db, "127.0.0.1", 8080);
+      console.warn("WARNING: using local firestore emulator");
+    } else {
+      db = getFirestore(firebaseApp);
+      db._setSettings({ ignoreUndefinedProperties: true });
+    }
+  }
+  return { app: firebaseApp, auth, db };
+};
+const getDb = () => getFirebase().db;
+const getAuthHandle = () => getFirebase().auth;
+
+// Records live under `real` in production and under `testing` otherwise
+const bucket = () => {
+  if (settings().mode === "development" || settings().mode === "testing") {
+    return "testing";
+  }
+  return "real";
+};
 
 /**
  * Get current Firestore timestamp
@@ -68,7 +106,7 @@ export const fsnow = () => Timestamp.now();
 export const anonymousAuth = async () => {
   const log = useLog();
   try {
-    const userCredential = await signInAnonymously(auth);
+    const userCredential = await signInAnonymously(getAuthHandle());
     log.log("FIRESTORE-DB: Anonymous auth successful");
     return userCredential.user;
   } catch (error) {
@@ -154,7 +192,7 @@ export const updateSubjectDataRecord = async (data, docid) => {
   const log = useLog();
   try {
     validateFirestoreData(data);
-    const docRef = doc(db, `${mode}/${appconfig.projectRef}/data/`, docid);
+    const docRef = doc(getDb(), `${bucket()}/${settings().project.ref}/data/`, docid);
     await setDoc(docRef, data, { merge: true });
   } catch (e) {
     log.error("FIRESTORE-DB: Error updating document:", e.message);
@@ -174,8 +212,8 @@ export const updatePrivateSubjectDataRecord = async (data, docid) => {
   // is it weird to have a async method that doesn't return anything?
   try {
     const docRef = doc(
-      db,
-      `${mode}/${appconfig.projectRef}/data/${docid}/private/`,
+      getDb(),
+      `${bucket()}/${settings().project.ref}/data/${docid}/private/`,
       "private_data",
     );
     setDoc(docRef, data, {
@@ -199,7 +237,7 @@ export const loadDoc = async (docid) => {
     const user = await anonymousAuth();
     if (!user) throw new Error("Authentication failed");
 
-    const docRef = doc(db, `${mode}/${appconfig.projectRef}/data/`, docid);
+    const docRef = doc(getDb(), `${bucket()}/${settings().project.ref}/data/`, docid);
     const docSnap = await getDoc(docRef);
     if (docSnap.exists()) {
       const data = docSnap.data();
@@ -232,28 +270,27 @@ export const createDoc = async (data) => {
 
     validateFirestoreData(data);
 
-    log.log(`FIRESTORE-DB: trying to create a main document.`, appconfig.projectRef);
+    log.log(`FIRESTORE-DB: trying to create a main document.`, settings().project.ref);
 
-    const expRef = doc(db, mode, appconfig.projectRef);
+    const expRef = doc(getDb(), bucket(), settings().project.ref);
     // Check if document exists first
     const docSnap = await getDoc(expRef);
     if (!docSnap.exists()) {
       await setDoc(expRef, {
-        projectName: appconfig.projectName,
-        projectRef: appconfig.projectRef,
-        codeName: appconfig.codeName,
-        codeNameURL: appconfig.codeNameURL,
+        projectName: settings().project.name,
+        projectRef: settings().project.ref,
+        experiment: settings().activeExperiment,
       });
       log.log(
         "FIRESTORE-DB: New experiment registered with ID: ",
-        `${mode}/${appconfig.projectRef}`,
+        `${bucket()}/${settings().project.ref}`,
       );
     }
 
-    log.log(`FIRESTORE-DB: trying to create a main document.`, appconfig.projectRef);
+    log.log(`FIRESTORE-DB: trying to create a main document.`, settings().project.ref);
 
     // Add a new document with a generated id.
-    const docRef = await addDoc(collection(db, `${mode}/${appconfig.projectRef}/data`), {
+    const docRef = await addDoc(collection(getDb(), `${bucket()}/${settings().project.ref}/data`), {
       ...data,
       firebaseAnonAuthID: user.uid,
     });
@@ -288,8 +325,8 @@ export const createPrivateDoc = async (data, docId) => {
     validateFirestoreData(data);
     // Add a new document with a generated id.
     const docRef = doc(
-      db,
-      `${mode}/${appconfig.projectRef}/data/${docId}/private/`,
+      getDb(),
+      `${bucket()}/${settings().project.ref}/data/${docId}/private/`,
       "private_data",
     );
     await setDoc(docRef, {
@@ -303,8 +340,6 @@ export const createPrivateDoc = async (data, docId) => {
     return null;
   }
 };
-
-export default db;
 
 // const db_type = collection(db, mode) // or should this be collection?
 
