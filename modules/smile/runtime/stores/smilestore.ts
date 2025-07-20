@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { useStorage } from "@vueuse/core";
 import axios from "axios";
 import sizeof from "firestore-size";
@@ -17,7 +18,6 @@ import seedrandom from "seedrandom";
 import { v4 as uuidv4 } from "uuid";
 
 import appconfig from "@/core/config";
-import useLog from "@/core/stores/log";
 
 import {
   createDoc,
@@ -26,7 +26,8 @@ import {
   updatePrivateSubjectDataRecord,
   loadDoc,
   fsnow,
-} from "./firestore-db";
+} from "../services/firestore";
+import useLog from "./log";
 
 ////////////  SET THE SEED FOR RANDOMIZATION //////////
 

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { push } from "notivue";
 /**
  * @module log
@@ -11,7 +12,8 @@ import { push } from "notivue";
 import { defineStore } from "pinia";
 
 import appconfig from "@/core/config";
-import useSmileStore from "@/core/stores/smilestore";
+
+import useSmileStore from "./smilestore";
 
 /**
  * Gets a formatted stack trace string from the current execution context

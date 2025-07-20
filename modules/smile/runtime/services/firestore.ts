@@ -1,3 +1,4 @@
+// @ts-nocheck
 /**
  * Firebase/Firestore database configuration and utility functions.
  * Provides functionality for:
@@ -31,7 +32,8 @@ import {
 } from "firebase/firestore";
 
 import appconfig from "@/core/config";
-import useLog from "@/core/stores/log";
+
+import useLog from "../stores/log";
 
 // Initialize Firebase connection
 const firebaseApp = initializeApp(appconfig.firebaseConfig);

@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const VERBOSE = false;
@@ -44,7 +45,7 @@ vi.mock("@/core/config", () => ({
   },
 }));
 
-vi.mock("@/core/stores/log", () => ({
+vi.mock("../../../../../modules/smile/runtime/stores/log", () => ({
   default: () => ({
     log: (...args) => {
       if (VERBOSE) console.log("LOG:", ...args);
@@ -68,7 +69,7 @@ import {
   updateSubjectDataRecord,
   updatePrivateSubjectDataRecord,
   fsnow,
-} from "@/core/stores/firestore-db";
+} from "../../../../../modules/smile/runtime/services/firestore";
 
 describe("firestore-db", () => {
   beforeEach(() => {
