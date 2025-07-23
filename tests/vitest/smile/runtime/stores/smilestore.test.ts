@@ -422,6 +422,76 @@ describe("smilestore", () => {
     });
   });
 
+  describe("seed bootstrap", () => {
+    const initializeSeed = async (): Promise<void> => {
+      const mod = await import(STORE_MODULE);
+      mod.initializeSeed(STORAGE_KEY);
+    };
+
+    it("generates and stores a seed on a first visit", async () => {
+      localStorage.clear();
+      await initializeSeed();
+
+      expect(stored().seedID).toMatch(/[0-9a-f-]{36}/);
+      expect(stored().seedSet).toBe(true);
+    });
+
+    it("reuses the stored seed on a return visit so the sequence repeats", async () => {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ useSeed: true, seedSet: true, seedID: "fixed-seed" }),
+      );
+      await initializeSeed();
+      const first = [Math.random(), Math.random()];
+
+      await initializeSeed();
+      expect(stored().seedID).toBe("fixed-seed");
+      expect([Math.random(), Math.random()]).toEqual(first);
+    });
+
+    it("generates a new seed when seeding is on but no seed is set", async () => {
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify({ useSeed: true, seedSet: false, seedID: "old-seed" }),
+      );
+      await initializeSeed();
+
+      expect(stored().seedID).not.toBe("old-seed");
+      expect(stored().seedSet).toBe(true);
+    });
+
+    it("applies no seed when seeding is turned off", async () => {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ useSeed: false, seedSet: false }));
+      await initializeSeed();
+
+      expect(stored()).toEqual({ useSeed: false, seedSet: false });
+    });
+
+    it("records a new seed and clears the randomized assignments", () => {
+      store.setCondition("color", "red");
+      store.setRandomizedRoute("order", "b-first");
+      store.setSeedID("seed-9");
+
+      expect(store.getSeedID).toBe("seed-9");
+      expect(store.isSeedSet).toBe(true);
+      expect(store.data.seedID).toBe("seed-9");
+      expect(store.browserPersisted.conditions).toEqual({});
+      expect(store.browserPersisted.randomizedRoutes).toEqual({});
+      expect(store.data.conditions).toEqual({});
+      expect(store.data.randomizedRoutes).toEqual({});
+    });
+
+    it("changes nothing when the seed is already set to the same value", () => {
+      store.setSeedID("seed-9");
+      store.setCondition("color", "red");
+      const debug = vi.spyOn(console, "debug").mockImplementation(() => {});
+
+      store.setSeedID("seed-9");
+      expect(store.browserPersisted.conditions).toEqual({ color: "red" });
+      debug.mockRestore();
+    });
+  });
+
   describe("autofill", () => {
     it("runs the registered function and warns", () => {
       const fill = vi.fn();

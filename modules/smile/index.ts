@@ -11,6 +11,7 @@ import { existsSync } from "node:fs";
 import {
   addImportsDir,
   addLayout,
+  addPlugin,
   addTemplate,
   addTypeTemplate,
   createResolver,
@@ -259,6 +260,10 @@ export default defineNuxtModule<SmileModuleOptions>({
     // project gets it by adding this module alone. Nuxt de-duplicates the
     // module by name if the project lists `@pinia/nuxt` as well.
     await installModule("@pinia/nuxt");
+
+    // Configures the data service and seeds the random number generator
+    // before the first page renders.
+    addPlugin({ src: resolve("./runtime/plugins/participant.client.ts"), mode: "client" });
 
     addImportsDir(resolve("./runtime/composables"));
 

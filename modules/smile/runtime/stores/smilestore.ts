@@ -35,45 +35,51 @@ const settings = () => useSmileSettings();
 ////////////  SET THE SEED FOR RANDOMIZATION //////////
 
 // note: we only need to run this on page load (not every time smilestore.js is imported in another file)
-// it seems like it doesn't re-run when we move to a new component that imports smilestore,
-// so it's doing what we want apparently
+// the client plugin calls this once before the first page renders
 
-// get local storage
-const existingLocalStorage = JSON.parse(localStorage.getItem(settings().localStorageKey));
+/**
+ * Establishes the participant's random seed from the persisted state under
+ * `storageKey` and seeds the global random number generator with it.
+ * @param {string} storageKey - localStorage key of the participant's persisted state
+ */
+export function initializeSeed(storageKey) {
+  // get local storage
+  const existingLocalStorage = JSON.parse(localStorage.getItem(storageKey));
 
-let seed;
-// if there is no local storage, then definitely have to set seed
-if (!existingLocalStorage) {
-  seed = uuidv4();
-} else {
-  // if there is local storage, check if we have seed usage turned on
-  if (existingLocalStorage.useSeed) {
-    // does seed already exist?
-    const seedSet = existingLocalStorage.seedSet;
-    if (seedSet) {
-      // if seed already exists, get seedID
-      seed = existingLocalStorage.seedID;
-    } else {
-      // if seed is not set, generate a new seed
-      seed = uuidv4();
-    }
+  let seed;
+  // if there is no local storage, then definitely have to set seed
+  if (!existingLocalStorage) {
+    seed = uuidv4();
   } else {
-    // if seed usage is turned off, don't set seed
-    seed = null;
+    // if there is local storage, check if we have seed usage turned on
+    if (existingLocalStorage.useSeed) {
+      // does seed already exist?
+      const seedSet = existingLocalStorage.seedSet;
+      if (seedSet) {
+        // if seed already exists, get seedID
+        seed = existingLocalStorage.seedID;
+      } else {
+        // if seed is not set, generate a new seed
+        seed = uuidv4();
+      }
+    } else {
+      // if seed usage is turned off, don't set seed
+      seed = null;
+    }
   }
-}
 
-// if seed is not null
-if (seed) {
-  // set the seed
-  seedrandom(seed, { global: true });
-  //console.log('Set global seed to ' + seed)
+  // if seed is not null
+  if (seed) {
+    // set the seed
+    seedrandom(seed, { global: true });
+    //console.log('Set global seed to ' + seed)
 
-  // save to local storage
-  localStorage.setItem(
-    settings().localStorageKey,
-    JSON.stringify({ ...existingLocalStorage, seedID: seed, seedSet: true }),
-  );
+    // save to local storage
+    localStorage.setItem(
+      storageKey,
+      JSON.stringify({ ...existingLocalStorage, seedID: seed, seedSet: true }),
+    );
+  }
 }
 
 /////// continue with setting up smilestore ///////
