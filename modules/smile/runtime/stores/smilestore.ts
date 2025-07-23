@@ -18,14 +18,7 @@ import seedrandom from "seedrandom";
 import { v4 as uuidv4 } from "uuid";
 
 import { useSmileSettings } from "../composables/useSmileSettings";
-import {
-  createDoc,
-  createPrivateDoc,
-  updateSubjectDataRecord,
-  updatePrivateSubjectDataRecord,
-  loadDoc,
-  fsnow,
-} from "../services/firestore";
+import { firestoreService as service } from "../services/firestore";
 import useLog from "./log";
 
 // Resolved on use rather than at import: the runtime config is only reachable
@@ -319,7 +312,7 @@ export default defineStore("smilestore", {
     setConsented() {
       this.browserPersisted.consented = true;
       this.data.consented = true;
-      this.data.starttime = fsnow();
+      this.data.starttime = service.now();
     },
 
     /**
@@ -341,7 +334,7 @@ export default defineStore("smilestore", {
       this.browserPersisted.withdrawn = true;
       this.data.withdrawn = true;
       this.private.withdrawData = forminfo;
-      this.data.endtime = fsnow();
+      this.data.endtime = service.now();
     },
 
     /**
@@ -352,7 +345,7 @@ export default defineStore("smilestore", {
     setDone() {
       this.browserPersisted.done = true;
       this.data.done = true;
-      this.data.endtime = fsnow();
+      this.data.endtime = service.now();
     },
 
     /**
@@ -450,13 +443,13 @@ export default defineStore("smilestore", {
       if (event_data) {
         this.data.browserData.push({
           event_type: type,
-          timestamp: fsnow(),
+          timestamp: service.now(),
           event_data,
         });
       } else {
         this.data.browserData.push({
           event_type: type,
-          timestamp: fsnow(),
+          timestamp: service.now(),
         });
       }
     },
@@ -618,8 +611,8 @@ export default defineStore("smilestore", {
       // because things go wrong
       this.browserPersisted.knownUser = true;
       this.data.seedID = this.browserPersisted.seedID;
-      this.browserPersisted.docRef = await createDoc(this.data);
-      this.browserPersisted.privateDocRef = await createPrivateDoc(
+      this.browserPersisted.docRef = await service.createRecord(this.data);
+      this.browserPersisted.privateDocRef = await service.createPrivateRecord(
         this.private,
         this.browserPersisted.docRef,
       );
@@ -637,7 +630,7 @@ export default defineStore("smilestore", {
     async loadData() {
       let data;
       if (this.browserPersisted.docRef) {
-        data = await loadDoc(this.browserPersisted.docRef);
+        data = await service.loadRecord(this.browserPersisted.docRef);
         // ALSO WHAT IF THIS FAILS?
       }
       if (data) {
@@ -716,8 +709,8 @@ export default defineStore("smilestore", {
           return;
         }
 
-        await updateSubjectDataRecord(this.data, this.browserPersisted.docRef);
-        await updatePrivateSubjectDataRecord(this.private, this.browserPersisted.docRef);
+        await service.updateRecord(this.data, this.browserPersisted.docRef);
+        await service.updatePrivateRecord(this.private, this.browserPersisted.docRef);
         //console.log('data size = ', sizeof(data))
         this.browserPersisted.approxDataSize = sizeof(this.data);
         this.browserPersisted.totalWrites += 1;

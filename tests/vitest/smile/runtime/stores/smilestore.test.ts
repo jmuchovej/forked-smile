@@ -20,18 +20,18 @@ const { settingsState, logFake, records, service, axiosFake } = vi.hoisted(() =>
     },
     records,
     service: {
-      createDoc: vi.fn(async (data: Record<string, unknown>) => {
+      createRecord: vi.fn(async (data: Record<string, unknown>) => {
         const id = `doc-${records.size + 1}`;
         records.set(id, { ...data });
         return id;
       }),
-      createPrivateDoc: vi.fn(async (_data: unknown, docId: string) => `${docId}/private`),
-      updateSubjectDataRecord: vi.fn(async (data: Record<string, unknown>, docId: string) => {
+      createPrivateRecord: vi.fn(async (_data: unknown, docId: string) => `${docId}/private`),
+      updateRecord: vi.fn(async (data: Record<string, unknown>, docId: string) => {
         records.set(docId, { ...data });
       }),
-      updatePrivateSubjectDataRecord: vi.fn(async () => {}),
-      loadDoc: vi.fn(async (docId: string) => records.get(docId)),
-      fsnow: vi.fn(() => ({ seconds: 1700000000, nanoseconds: 0 })),
+      updatePrivateRecord: vi.fn(async () => {}),
+      loadRecord: vi.fn(async (docId: string) => records.get(docId)),
+      now: vi.fn(() => ({ seconds: 1700000000, nanoseconds: 0 })),
     },
     axiosFake: { get: vi.fn() },
   };
@@ -67,7 +67,9 @@ vi.mock("../../../../../modules/smile/runtime/stores/log", () => ({
   default: () => logFake,
 }));
 
-vi.mock("../../../../../modules/smile/runtime/services/firestore", () => service);
+vi.mock("../../../../../modules/smile/runtime/services/firestore", () => ({
+  firestoreService: service,
+}));
 
 vi.mock("axios", () => ({ default: axiosFake }));
 
@@ -281,11 +283,13 @@ describe("smilestore", () => {
       expect(store.isDBConnected).toBe(true);
       expect(store.browserPersisted.docRef).toBe("doc-1");
       expect(store.browserPersisted.privateDocRef).toBe("doc-1/private");
-      expect(service.createDoc).toHaveBeenCalledWith(expect.objectContaining({ seedID: "seed-1" }));
+      expect(service.createRecord).toHaveBeenCalledWith(
+        expect.objectContaining({ seedID: "seed-1" }),
+      );
     });
 
     it("logs an error and stays disconnected when the record cannot be created", async () => {
-      service.createDoc.mockResolvedValueOnce(null as never);
+      service.createRecord.mockResolvedValueOnce(null as never);
       await store.setKnown();
 
       expect(logFake.error).toHaveBeenCalledWith(expect.stringContaining("could not create"));
@@ -328,8 +332,8 @@ describe("smilestore", () => {
     it("writes both records and bookkeeps the write", async () => {
       await store.saveData();
 
-      expect(service.updateSubjectDataRecord).toHaveBeenCalledWith(store.data, "doc-1");
-      expect(service.updatePrivateSubjectDataRecord).toHaveBeenCalledWith(store.private, "doc-1");
+      expect(service.updateRecord).toHaveBeenCalledWith(store.data, "doc-1");
+      expect(service.updatePrivateRecord).toHaveBeenCalledWith(store.private, "doc-1");
       expect(store.browserPersisted.totalWrites).toBe(1);
       expect(store.browserPersisted.lastWrite).toBe(Date.now());
       expect(store.browserEphemeral.dbChanges).toBe(false);
@@ -341,7 +345,7 @@ describe("smilestore", () => {
       vi.advanceTimersByTime(1000);
       await store.saveData();
 
-      expect(service.updateSubjectDataRecord).toHaveBeenCalledTimes(1);
+      expect(service.updateRecord).toHaveBeenCalledTimes(1);
       expect(store.browserPersisted.totalWrites).toBe(1);
       expect(logFake.error).toHaveBeenCalledWith(expect.stringContaining("write interval"));
     });
@@ -351,7 +355,7 @@ describe("smilestore", () => {
       vi.advanceTimersByTime(1000);
       await store.saveData(true);
 
-      expect(service.updateSubjectDataRecord).toHaveBeenCalledTimes(2);
+      expect(service.updateRecord).toHaveBeenCalledTimes(2);
       expect(store.browserPersisted.totalWrites).toBe(2);
     });
 
@@ -359,7 +363,7 @@ describe("smilestore", () => {
       store.browserPersisted.totalWrites = 3;
       await store.saveData();
 
-      expect(service.updateSubjectDataRecord).not.toHaveBeenCalled();
+      expect(service.updateRecord).not.toHaveBeenCalled();
       expect(logFake.error).toHaveBeenCalledWith(expect.stringContaining("max writes"));
     });
 
@@ -372,7 +376,7 @@ describe("smilestore", () => {
       fresh.setConsented();
       await fresh.saveData();
       expect(logFake.error).toHaveBeenCalledWith(expect.stringContaining("not connected"));
-      expect(service.updateSubjectDataRecord).not.toHaveBeenCalled();
+      expect(service.updateRecord).not.toHaveBeenCalled();
     });
   });
 

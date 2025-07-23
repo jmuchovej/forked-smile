@@ -341,6 +341,20 @@ export const createPrivateDoc = async (data, docId) => {
   }
 };
 
+/**
+ * The Firestore implementation of the participant data interface the store
+ * programs against.
+ * @type {ParticipantDataService}
+ */
+export const firestoreService = {
+  createRecord: createDoc,
+  createPrivateRecord: createPrivateDoc,
+  updateRecord: updateSubjectDataRecord,
+  updatePrivateRecord: updatePrivateSubjectDataRecord,
+  loadRecord: loadDoc,
+  now: fsnow,
+};
+
 // const db_type = collection(db, mode) // or should this be collection?
 
 // first get mode (development or live)
