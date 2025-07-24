@@ -1,6 +1,5 @@
 // @ts-nocheck
 import { useStorage } from "@vueuse/core";
-import axios from "axios";
 import sizeof from "firestore-size";
 /**
  * @module smilestore
@@ -468,14 +467,13 @@ export default defineStore("smilestore", {
       let ip = "unknown";
       const log = useLog();
       // Make a request for a user with a given ID
-      axios
-        .get("https://api.ipify.org/?format=json")
+      $fetch("https://api.ipify.org/?format=json")
         .then((response) => {
           // handle success
 
           // check if ip field exists
-          if (response.data.ip) {
-            ip = response.data.ip;
+          if (response.ip) {
+            ip = response.ip;
             log.success("SMILESTORE: User IP address detected (using api.ipify.org): " + ip);
           }
         })

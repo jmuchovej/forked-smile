@@ -7,7 +7,7 @@ import { nextTick } from "vue";
 // in-memory stand-in for the Firestore service and a fake HTTP client. No
 // Firebase module is loaded. Everything is hoisted so that the mock factories
 // return the same objects each time the store module is re-imported.
-const { settingsState, logFake, records, service, axiosFake } = vi.hoisted(() => {
+const { settingsState, logFake, records, service, fetchFake } = vi.hoisted(() => {
   const records = new Map<string, Record<string, unknown>>();
   return {
     settingsState: { mode: "production" },
@@ -33,7 +33,7 @@ const { settingsState, logFake, records, service, axiosFake } = vi.hoisted(() =>
       loadRecord: vi.fn(async (docId: string) => records.get(docId)),
       now: vi.fn(() => ({ seconds: 1700000000, nanoseconds: 0 })),
     },
-    axiosFake: { get: vi.fn() },
+    fetchFake: vi.fn(),
   };
 });
 
@@ -71,7 +71,8 @@ vi.mock("../../../../../modules/smile/runtime/services/firestore", () => ({
   firestoreService: service,
 }));
 
-vi.mock("axios", () => ({ default: axiosFake }));
+// Nuxt's global HTTP client, used for the IP lookup.
+vi.stubGlobal("$fetch", fetchFake);
 
 const STORE_MODULE = "../../../../../modules/smile/runtime/stores/smilestore";
 const STORAGE_KEY = "smilestore-testlab";
@@ -382,7 +383,7 @@ describe("smilestore", () => {
 
   describe("browser fingerprint", () => {
     it("records the looked-up IP address", async () => {
-      axiosFake.get.mockResolvedValueOnce({ data: { ip: "1.2.3.4" } });
+      fetchFake.mockResolvedValueOnce({ ip: "1.2.3.4" });
       store.getBrowserFingerprint();
       await flushPromises();
 
@@ -392,7 +393,7 @@ describe("smilestore", () => {
     });
 
     it("records an unknown IP address when the lookup fails", async () => {
-      axiosFake.get.mockRejectedValueOnce(new Error("offline"));
+      fetchFake.mockRejectedValueOnce(new Error("offline"));
       store.getBrowserFingerprint();
       await flushPromises();
 
