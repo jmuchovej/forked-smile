@@ -1,5 +1,4 @@
 // @ts-nocheck
-import { push } from "notivue";
 /**
  * @module log
  * @description Pinia store for managing application logging functionality. Provides methods for:
@@ -12,6 +11,7 @@ import { push } from "notivue";
 import { defineStore } from "pinia";
 
 import { useSmileSettings } from "../composables/useSmileSettings";
+import { notify } from "../notify";
 import useSmileStore from "./smilestore";
 
 // Resolved on use rather than at import: the runtime config is only reachable
@@ -158,7 +158,7 @@ export default defineStore("log", {
           smilestore.dev.notificationFilter == "Warnings only") &&
         settings().mode === "development"
       ) {
-        push.warning(message);
+        notify("warning", message);
       }
       console.warn(message);
       this.addToHistory(msg);
@@ -183,7 +183,7 @@ export default defineStore("log", {
           smilestore.dev.notificationFilter == "Errors only") &&
         settings().mode === "development"
       ) {
-        push.error(message);
+        notify("error", message);
       }
       console.error(message);
       this.addToHistory(msg);
@@ -208,7 +208,7 @@ export default defineStore("log", {
           smilestore.dev.notificationFilter == "Success only") &&
         settings().mode === "development"
       ) {
-        push.success(message);
+        notify("success", message);
       }
       console.log(message);
       this.addToHistory(msg);

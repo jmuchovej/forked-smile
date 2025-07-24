@@ -2,10 +2,10 @@ import { createTestingPinia } from "@pinia/testing";
 import { setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const { settingsState, devState, push } = vi.hoisted(() => ({
+const { settingsState, devState, notifyFake } = vi.hoisted(() => ({
   settingsState: { mode: "production" },
   devState: { notificationFilter: "Errors only" },
-  push: { warning: vi.fn(), error: vi.fn(), success: vi.fn() },
+  notifyFake: vi.fn(),
 }));
 
 vi.mock("../../../../../modules/smile/runtime/composables/useSmileSettings", () => ({
@@ -16,7 +16,7 @@ vi.mock("../../../../../modules/smile/runtime/stores/smilestore", () => ({
   default: () => ({ dev: devState }),
 }));
 
-vi.mock("notivue", () => ({ push }));
+vi.mock("../../../../../modules/smile/runtime/notify", () => ({ notify: notifyFake }));
 
 import useLog from "../../../../../modules/smile/runtime/stores/log";
 
@@ -115,11 +115,13 @@ describe("log store", () => {
   });
 
   describe("developer notifications", () => {
-    const notified = () => ({
-      warning: push.warning.mock.calls.length,
-      error: push.error.mock.calls.length,
-      success: push.success.mock.calls.length,
-    });
+    const notified = () => {
+      const counts = { warning: 0, error: 0, success: 0 };
+      for (const [level] of notifyFake.mock.calls) {
+        counts[level as keyof typeof counts] += 1;
+      }
+      return counts;
+    };
 
     const emitAll = () => {
       log.warn("careful");
@@ -130,13 +132,13 @@ describe("log store", () => {
     it("shows an error notification with the default filter", () => {
       settingsState.mode = "development";
       log.error("boom");
-      expect(push.error).toHaveBeenCalledWith("boom");
+      expect(notifyFake).toHaveBeenCalledWith("error", "boom");
     });
 
     it("filters a warning out under Errors only", () => {
       settingsState.mode = "development";
       log.warn("careful");
-      expect(push.warning).not.toHaveBeenCalled();
+      expect(notifyFake).not.toHaveBeenCalled();
       expect(log.history).toHaveLength(1);
     });
 
