@@ -78,7 +78,7 @@ function argsToString(args) {
  * logStore.warn('Warning message') // Logs a warning
  * logStore.debug('Debug info') // Logs debug info in development mode
  */
-export default defineStore("log", {
+export const useLog = defineStore("log", {
   /**
    * State for the log store
    * @returns {Object} Store state object
@@ -215,3 +215,5 @@ export default defineStore("log", {
     },
   },
 });
+
+export default useLog;

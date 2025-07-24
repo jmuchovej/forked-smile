@@ -9,6 +9,7 @@
 import { existsSync } from "node:fs";
 
 import {
+  addImports,
   addImportsDir,
   addLayout,
   addPlugin,
@@ -266,6 +267,11 @@ export default defineNuxtModule<SmileModuleOptions>({
     addPlugin({ src: resolve("./runtime/plugins/participant.client.ts"), mode: "client" });
 
     addImportsDir(resolve("./runtime/composables"));
+    // The framework's stores, usable from pages without an import.
+    addImports([
+      { name: "useSmileStore", from: resolve("./runtime/stores/smilestore") },
+      { name: "useLog", from: resolve("./runtime/stores/log") },
+    ]);
 
     // The shell every experiment page renders inside.
     addLayout(resolve("./runtime/layouts/smile.vue"), "smile");

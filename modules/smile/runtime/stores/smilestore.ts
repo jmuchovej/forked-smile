@@ -196,7 +196,7 @@ const initBrowserEphemeral = {
  * - data: Public experiment data synced to database
  * - config: Application configuration settings
  */
-export default defineStore("smilestore", {
+export const useSmileStore = defineStore("smilestore", {
   // arrow function recommended for full type inference
   state: () => ({
     browserPersisted: useStorage(
@@ -757,3 +757,5 @@ export default defineStore("smilestore", {
     },
   },
 });
+
+export default useSmileStore;

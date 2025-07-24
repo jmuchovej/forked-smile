@@ -1,11 +1,15 @@
 <script setup lang="ts">
   const config = useSmileConfig();
   const timeline = useTimeline();
+  const smilestore = useSmileStore();
 </script>
 
 <template>
   <div class="space-y-4" data-smile="page-welcome">
     <h1 class="text-2xl font-semibold">Welcome</h1>
+    <p class="text-muted text-sm" data-smile="participant">
+      Participant {{ smilestore.getShortId }}
+    </p>
     <p>
       Thank you for taking part. This session takes about
       <strong data-smile="duration">{{ config.extra("duration") }}</strong> and pays
