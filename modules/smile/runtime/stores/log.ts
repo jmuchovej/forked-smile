@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * @module log
  * @description Pinia store for managing application logging functionality. Provides methods for:
@@ -18,6 +17,26 @@ import useSmileStore from "./smilestore";
 // once the Nuxt app exists.
 const settings = () => useSmileSettings();
 
+/** Severity of a log entry. */
+export type LogLevel = "log" | "debug" | "warn" | "error" | "success";
+
+/** One recorded message. */
+export interface LogEntry {
+  type: LogLevel;
+  /** Local time of the call. */
+  time: string;
+  message: string;
+  /** The caller's file, line and column, or `(could not parse trace)`. */
+  trace: string;
+}
+
+export interface LogState {
+  /** Every entry of the session. */
+  history: LogEntry[];
+  /** The entries since the last page change. */
+  page_history: LogEntry[];
+}
+
 /**
  * Gets a formatted stack trace string from the current execution context
  * @returns {string} A formatted string containing the file path, line number and column number of the caller,
@@ -26,9 +45,9 @@ const settings = () => useSmileSettings();
  * // Returns something like: "src/components/MyComponent.vue (line 42, column 3)"
  * const trace = getLogTrace();
  */
-function getLogTrace() {
+function getLogTrace(): string {
   // some browsers use 'at ', some use '@'
-  const lines = new Error().stack
+  const lines = (new Error().stack ?? "")
     .split("\n")
     .filter((line) => line.includes("at ") || line.includes("@"));
   if (lines.length < 4) {
@@ -37,8 +56,8 @@ function getLogTrace() {
   // strip leading 'http://localhost:xxx/.../.../.../' and '?t=xxx' query param, if present
   const regex =
     /(?:at\s|@)(?:.*?\s\()?(http:\/\/localhost:\d+\/\w+\/\w+\/\w+\/)?(?<filePath>.+?)(?:\?.*?)?(?::(?<lineNumber>\d+):(?<columnNumber>\d+))\)?/;
-  const match = regex.exec(lines[3]);
-  if (match) {
+  const match = regex.exec(lines[3] ?? "");
+  if (match?.groups) {
     return `${match.groups.filePath} (line ${match.groups.lineNumber}, column ${match.groups.columnNumber})`;
   } else {
     return "(could not parse trace)";
@@ -53,7 +72,7 @@ function getLogTrace() {
  * // Returns "hello 42 {"foo":"bar"}"
  * argsToString(["hello", 42, {foo: "bar"}])
  */
-function argsToString(args) {
+function argsToString(args: unknown[]): string {
   return args
     .map((arg) => {
       if (typeof arg === "object") {
@@ -85,7 +104,7 @@ export const useLog = defineStore("log", {
    * @property {Array} history - Array containing all log messages across the entire session
    * @property {Array} page_history - Array containing log messages for the current page/route only
    */
-  state: () => ({
+  state: (): LogState => ({
     history: [],
     page_history: [],
   }),
@@ -94,7 +113,7 @@ export const useLog = defineStore("log", {
      * Adds a message to both the global history and page history arrays
      * @param {Object} msg - The message object to add to history
      */
-    addToHistory(msg) {
+    addToHistory(msg: LogEntry) {
       this.history.push(msg);
       this.page_history.push(msg);
     },
@@ -110,9 +129,9 @@ export const useLog = defineStore("log", {
      * Logs a standard message to history
      * @param {...*} args - Arguments to log, will be converted to string
      */
-    log(...args) {
+    log(...args: unknown[]) {
       const message = argsToString(args);
-      const msg = {
+      const msg: LogEntry = {
         type: "log",
         time: new Date().toLocaleTimeString("en-US", { timeZoneName: "short" }),
         message: message,
@@ -125,9 +144,9 @@ export const useLog = defineStore("log", {
      * Logs a debug message to history and console in development mode
      * @param {...*} args - Arguments to log, will be converted to string
      */
-    debug(...args) {
+    debug(...args: unknown[]) {
       const message = argsToString(args);
-      const msg = {
+      const msg: LogEntry = {
         type: "debug",
         time: new Date().toLocaleTimeString("en-US", { timeZoneName: "short" }),
         message: message,
@@ -143,19 +162,19 @@ export const useLog = defineStore("log", {
      * Logs a warning message to history and optionally shows notification based on settings
      * @param {...*} args - Arguments to log, will be converted to string
      */
-    warn(...args) {
-      const smilestore = useSmileStore();
+    warn(...args: unknown[]) {
+      // Typed here so that the participant store's type does not feed back into this one
+      const notificationFilter: string = useSmileStore().dev.notificationFilter;
       const message = argsToString(args);
-      const msg = {
+      const msg: LogEntry = {
         type: "warn",
         time: new Date().toLocaleTimeString("en-US", { timeZoneName: "short" }),
         message: message,
         trace: getLogTrace(),
       };
       if (
-        smilestore.dev.notificationFilter !== "None" &&
-        (smilestore.dev.notificationFilter == "Warnings and Errors" ||
-          smilestore.dev.notificationFilter == "Warnings only") &&
+        notificationFilter !== "None" &&
+        (notificationFilter == "Warnings and Errors" || notificationFilter == "Warnings only") &&
         settings().mode === "development"
       ) {
         notify("warning", message);
@@ -168,19 +187,19 @@ export const useLog = defineStore("log", {
      * Logs an error message to history and optionally shows notification based on settings
      * @param {...*} args - Arguments to log, will be converted to string
      */
-    error(...args) {
-      const smilestore = useSmileStore();
+    error(...args: unknown[]) {
+      // Typed here so that the participant store's type does not feed back into this one
+      const notificationFilter: string = useSmileStore().dev.notificationFilter;
       const message = argsToString(args);
-      const msg = {
+      const msg: LogEntry = {
         type: "error",
         time: new Date().toLocaleTimeString("en-US", { timeZoneName: "short" }),
         message: message,
         trace: getLogTrace(),
       };
       if (
-        smilestore.dev.notificationFilter !== "None" &&
-        (smilestore.dev.notificationFilter == "Warnings and Errors" ||
-          smilestore.dev.notificationFilter == "Errors only") &&
+        notificationFilter !== "None" &&
+        (notificationFilter == "Warnings and Errors" || notificationFilter == "Errors only") &&
         settings().mode === "development"
       ) {
         notify("error", message);
@@ -193,19 +212,19 @@ export const useLog = defineStore("log", {
      * Logs a success message to history and optionally shows notification based on settings
      * @param {...*} args - Arguments to log, will be converted to string
      */
-    success(...args) {
-      const smilestore = useSmileStore();
+    success(...args: unknown[]) {
+      // Typed here so that the participant store's type does not feed back into this one
+      const notificationFilter: string = useSmileStore().dev.notificationFilter;
       const message = argsToString(args);
-      const msg = {
+      const msg: LogEntry = {
         type: "success",
         time: new Date().toLocaleTimeString("en-US", { timeZoneName: "short" }),
         message: message,
         trace: getLogTrace(),
       };
       if (
-        smilestore.dev.notificationFilter !== "None" &&
-        (smilestore.dev.notificationFilter == "All" ||
-          smilestore.dev.notificationFilter == "Success only") &&
+        notificationFilter !== "None" &&
+        (notificationFilter == "All" || notificationFilter == "Success only") &&
         settings().mode === "development"
       ) {
         notify("success", message);
