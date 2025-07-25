@@ -1,4 +1,3 @@
-// @ts-nocheck
 /**
  * Firebase/Firestore database configuration and utility functions.
  * Provides functionality for:
@@ -17,8 +16,8 @@
  * @description Core Firebase/Firestore database functionality for the application
  */
 
-import { initializeApp } from "firebase/app";
-import { getAuth, signInAnonymously } from "firebase/auth";
+import { initializeApp, type FirebaseApp } from "firebase/app";
+import { getAuth, signInAnonymously, type Auth, type User } from "firebase/auth";
 import {
   getFirestore,
   collection,
@@ -29,31 +28,46 @@ import {
   getDoc,
   Timestamp,
   connectFirestoreEmulator,
+  type DocumentData,
+  type Firestore,
 } from "firebase/firestore";
 
+import type { SmileSettings } from "../settings";
 import useLog from "../stores/log";
+import type { ParticipantDataService } from "./participant-data";
+
+/** The settings the service connects with. */
+export type FirestoreSettings = Pick<
+  SmileSettings,
+  "mode" | "project" | "firebase" | "activeExperiment"
+>;
+
+/** The web SDK of the era exposes this setting only through a private method. */
+type SettableFirestore = Firestore & {
+  _setSettings(settings: { ignoreUndefinedProperties: boolean }): void;
+};
 
 // The settings are injected at application start (or by a test) and the
 // Firebase connection is created on first use, so importing this module
 // never contacts Firebase.
-let smileSettings = null;
-let firebaseApp = null;
-let auth = null;
-let db = null;
+let smileSettings: FirestoreSettings | null = null;
+let firebaseApp: FirebaseApp | null = null;
+let auth: Auth | null = null;
+let db: SettableFirestore | null = null;
 
 /**
  * Supplies the resolved runtime settings (mode, project, firebase, active
  * experiment) the service connects with. Resets any existing connection.
  * @param {Object} settings - The resolved smile settings
  */
-export const configureFirestore = (settings) => {
+export const configureFirestore = (settings: FirestoreSettings | null): void => {
   smileSettings = settings;
   firebaseApp = null;
   auth = null;
   db = null;
 };
 
-const settings = () => {
+const settings = (): FirestoreSettings => {
   if (!smileSettings) {
     throw new Error(
       "FIRESTORE-DB: configureFirestore(settings) must be called before using the data service",
@@ -66,27 +80,27 @@ const settings = () => {
  * Creates the Firebase app, the auth handle and the Firestore connection on
  * first use, pointing at the local emulator in testing mode.
  */
-const getFirebase = () => {
-  if (!db) {
+const getFirebase = (): { app: FirebaseApp; auth: Auth; db: Firestore } => {
+  if (!db || !auth || !firebaseApp) {
     firebaseApp = initializeApp(settings().firebase);
     auth = getAuth(firebaseApp);
     if (settings().mode === "testing") {
-      db = getFirestore();
+      db = getFirestore() as SettableFirestore;
       db._setSettings({ ignoreUndefinedProperties: true });
       connectFirestoreEmulator(db, "127.0.0.1", 8080);
       console.warn("WARNING: using local firestore emulator");
     } else {
-      db = getFirestore(firebaseApp);
+      db = getFirestore(firebaseApp) as SettableFirestore;
       db._setSettings({ ignoreUndefinedProperties: true });
     }
   }
   return { app: firebaseApp, auth, db };
 };
-const getDb = () => getFirebase().db;
-const getAuthHandle = () => getFirebase().auth;
+const getDb = (): Firestore => getFirebase().db;
+const getAuthHandle = (): Auth => getFirebase().auth;
 
 // Records live under `real` in production and under `testing` otherwise
-const bucket = () => {
+const bucket = (): "real" | "testing" => {
   if (settings().mode === "development" || settings().mode === "testing") {
     return "testing";
   }
@@ -97,13 +111,13 @@ const bucket = () => {
  * Get current Firestore timestamp
  * @returns {Timestamp} Current Firestore timestamp
  */
-export const fsnow = () => Timestamp.now();
+export const fsnow = (): Timestamp => Timestamp.now();
 
 /**
  * Authenticate anonymously with Firebase
  * @returns {Promise<Object|null>} Firebase user object if successful, null if failed
  */
-export const anonymousAuth = async () => {
+export const anonymousAuth = async (): Promise<User | null> => {
   const log = useLog();
   try {
     const userCredential = await signInAnonymously(getAuthHandle());
@@ -122,7 +136,7 @@ export const anonymousAuth = async () => {
  * @returns {boolean} True if valid
  * @throws {Error} If data structure is invalid for Firestore
  */
-const validateFirestoreData = (data, path = "") => {
+const validateFirestoreData = (data: unknown, path = ""): boolean => {
   // Check if value is null or undefined
   if (data === null || data === undefined) {
     return true;
@@ -188,14 +202,14 @@ const validateFirestoreData = (data, path = "") => {
  * @returns {Promise<void>}
  * @throws {Error} If update fails
  */
-export const updateSubjectDataRecord = async (data, docid) => {
+export const updateSubjectDataRecord = async (data: DocumentData, docid: string): Promise<void> => {
   const log = useLog();
   try {
     validateFirestoreData(data);
     const docRef = doc(getDb(), `${bucket()}/${settings().project.ref}/data/`, docid);
     await setDoc(docRef, data, { merge: true });
   } catch (e) {
-    log.error("FIRESTORE-DB: Error updating document:", e.message);
+    log.error("FIRESTORE-DB: Error updating document:", (e as Error).message);
     throw e; // Re-throw to allow caller to handle the error
   }
 };
@@ -207,7 +221,10 @@ export const updateSubjectDataRecord = async (data, docid) => {
  * @returns {Promise<void>}
  * @throws {Error} If update fails
  */
-export const updatePrivateSubjectDataRecord = async (data, docid) => {
+export const updatePrivateSubjectDataRecord = async (
+  data: DocumentData,
+  docid: string,
+): Promise<void> => {
   const log = useLog();
   // is it weird to have a async method that doesn't return anything?
   try {
@@ -230,7 +247,7 @@ export const updatePrivateSubjectDataRecord = async (data, docid) => {
  * @param {string} docid - Document ID to load
  * @returns {Promise<Object|undefined>} Document data if found and authorized, undefined otherwise
  */
-export const loadDoc = async (docid) => {
+export const loadDoc = async (docid: string): Promise<DocumentData | undefined> => {
   const log = useLog();
 
   try {
@@ -262,7 +279,7 @@ export const loadDoc = async (docid) => {
  * @param {Object} data - Data to store in new document
  * @returns {Promise<string|null>} Document ID if created successfully, null if failed
  */
-export const createDoc = async (data) => {
+export const createDoc = async (data: DocumentData): Promise<string | null> => {
   const log = useLog();
   try {
     const user = await anonymousAuth();
@@ -304,7 +321,7 @@ export const createDoc = async (data) => {
     log.log(`FIRESTORE-DB: New document written with ID: ${docRef.id} for user ${user.uid})`);
     return docRef.id;
   } catch (e) {
-    log.error("FIRESTORE-DB: Error creating document:", e.message);
+    log.error("FIRESTORE-DB: Error creating document:", (e as Error).message);
     return null;
   }
 };
@@ -315,7 +332,10 @@ export const createDoc = async (data) => {
  * @param {string} docId - Parent document ID
  * @returns {Promise<string|null>} Document ID if created successfully, null if failed
  */
-export const createPrivateDoc = async (data, docId) => {
+export const createPrivateDoc = async (
+  data: DocumentData,
+  docId: string,
+): Promise<string | null> => {
   const log = useLog();
   log.log(`FIRESTORE-DB: trying to create a private document in ${docId}`);
   try {
@@ -344,9 +364,8 @@ export const createPrivateDoc = async (data, docId) => {
 /**
  * The Firestore implementation of the participant data interface the store
  * programs against.
- * @type {ParticipantDataService}
  */
-export const firestoreService = {
+export const firestoreService: ParticipantDataService = {
   createRecord: createDoc,
   createPrivateRecord: createPrivateDoc,
   updateRecord: updateSubjectDataRecord,
@@ -354,23 +373,3 @@ export const firestoreService = {
   loadRecord: loadDoc,
   now: fsnow,
 };
-
-// const db_type = collection(db, mode) // or should this be collection?
-
-// first get mode (development or live)
-// next try to see if a document exists in that collection or not
-// if not create one with the name of the experiment
-// add code name to the document as well
-
-// setDoc - write if document doesn't exist, or replace if there is one at that name
-// updateDoc - only overwrite fields you specify but error if doesn't exist
-// setDoc(,,{merge: true}) - create document if doesn't exist, or update if it does
-// each as async away or .then()
-// addDoc gives you a random reference
-// getDoc to read in with document snamshop
-//   async function readASingleDocument() {
-//     const mySnapshot = await getDoc(specialofthedata)
-//     if (mydoc.exists()) {  // if it exists
-//         const mydata = mydown.data() // method
-//     }
-// }

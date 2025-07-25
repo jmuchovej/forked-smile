@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const VERBOSE = false;
@@ -34,11 +33,11 @@ vi.mock("firebase/firestore", () => ({
 
 vi.mock("../../../../../modules/smile/runtime/stores/log", () => ({
   default: () => ({
-    log: (...args) => {
+    log: (...args: unknown[]) => {
       if (VERBOSE) console.log("LOG:", ...args);
       return vi.fn();
     },
-    error: (...args) => {
+    error: (...args: unknown[]) => {
       if (VERBOSE) console.error("ERROR:", ...args);
       return vi.fn();
     },
@@ -46,7 +45,7 @@ vi.mock("../../../../../modules/smile/runtime/stores/log", () => ({
 }));
 
 import { initializeApp } from "firebase/app";
-import { getAuth, signInAnonymously } from "firebase/auth";
+import { getAuth, signInAnonymously, type UserCredential } from "firebase/auth";
 import {
   doc,
   getDoc,
@@ -55,6 +54,8 @@ import {
   updateDoc,
   Timestamp,
   connectFirestoreEmulator,
+  type DocumentReference,
+  type DocumentSnapshot,
 } from "firebase/firestore";
 
 import {
@@ -66,11 +67,12 @@ import {
   updateSubjectDataRecord,
   updatePrivateSubjectDataRecord,
   fsnow,
+  type FirestoreSettings,
 } from "../../../../../modules/smile/runtime/services/firestore";
 
 // Placeholder settings: the Firebase modules are mocked, so no credentials,
 // network access or emulator are needed.
-const testSettings = (overrides = {}) => ({
+const testSettings = (overrides: Partial<FirestoreSettings> = {}): FirestoreSettings => ({
   mode: "production",
   activeExperiment: "stroop@pilot",
   project: {
@@ -80,7 +82,14 @@ const testSettings = (overrides = {}) => ({
     minWriteInterval: 2000,
     anonymousMode: false,
   },
-  firebase: {},
+  firebase: {
+    apiKey: "",
+    authDomain: "",
+    projectId: "",
+    storageBucket: "",
+    messagingSenderId: "",
+    appId: "",
+  },
   ...overrides,
 });
 
@@ -104,7 +113,7 @@ describe("firestore-db", () => {
         user: mockUser,
         providerId: "anonymous",
         operationType: "signIn",
-      };
+      } as unknown as UserCredential;
       vi.mocked(signInAnonymously).mockResolvedValueOnce(mockCredential);
 
       const result = await anonymousAuth();
@@ -133,7 +142,7 @@ describe("firestore-db", () => {
         user: mockUser,
         providerId: "anonymous",
         operationType: "signIn",
-      };
+      } as unknown as UserCredential;
       const mockDocId = "test-doc-id";
       const mockData = { field: "value" };
 
@@ -151,14 +160,14 @@ describe("firestore-db", () => {
         ref: {},
         id: mockDocId,
         get: () => undefined,
-      };
+      } as unknown as DocumentSnapshot;
 
       vi.mocked(getDoc).mockResolvedValueOnce(mockDocSnapshot);
 
       const mockDocRef = {
         id: mockDocId,
         path: `test/${mockDocId}`,
-      };
+      } as unknown as DocumentReference;
       vi.mocked(addDoc).mockResolvedValueOnce(mockDocRef);
 
       const result = await createDoc(mockData);
@@ -182,7 +191,7 @@ describe("firestore-db", () => {
         user: mockUser,
         providerId: "anonymous",
         operationType: "signIn",
-      };
+      } as unknown as UserCredential;
       const mockData = {
         field: "value",
         firebaseAnonAuthID: "test-uid",
@@ -203,7 +212,7 @@ describe("firestore-db", () => {
         ref: {},
         id: "test-doc-id",
         get: () => mockData,
-      };
+      } as unknown as DocumentSnapshot;
 
       vi.mocked(getDoc).mockResolvedValueOnce(mockDocSnapshot);
 
@@ -223,7 +232,7 @@ describe("firestore-db", () => {
         user: mockUser,
         providerId: "anonymous",
         operationType: "signIn",
-      };
+      } as unknown as UserCredential;
       const mockData = {
         field: "value",
         firebaseAnonAuthID: "different-uid",
@@ -244,7 +253,7 @@ describe("firestore-db", () => {
         ref: {},
         id: "test-doc-id",
         get: () => mockData,
-      };
+      } as unknown as DocumentSnapshot;
 
       vi.mocked(getDoc).mockResolvedValueOnce(mockDocSnapshot);
 
@@ -282,7 +291,7 @@ describe("firestore-db", () => {
         user: mockUser,
         providerId: "anonymous",
         operationType: "signIn",
-      };
+      } as unknown as UserCredential;
       const mockData = { field: "value" };
 
       vi.mocked(signInAnonymously).mockResolvedValueOnce(mockCredential);
@@ -342,9 +351,13 @@ describe("firestore-db", () => {
     });
 
     it("registers the project document with the active experiment", async () => {
-      vi.mocked(signInAnonymously).mockResolvedValueOnce({ user: { uid: "test-uid" } });
-      vi.mocked(getDoc).mockResolvedValueOnce({ exists: () => false });
-      vi.mocked(addDoc).mockResolvedValueOnce({ id: "new-doc" });
+      vi.mocked(signInAnonymously).mockResolvedValueOnce({
+        user: { uid: "test-uid" },
+      } as unknown as UserCredential);
+      vi.mocked(getDoc).mockResolvedValueOnce({
+        exists: () => false,
+      } as unknown as DocumentSnapshot);
+      vi.mocked(addDoc).mockResolvedValueOnce({ id: "new-doc" } as unknown as DocumentReference);
 
       await createDoc({ field: "value" });
 
