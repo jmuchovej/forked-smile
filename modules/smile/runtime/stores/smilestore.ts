@@ -1,5 +1,6 @@
 // @ts-nocheck
 import { useStorage } from "@vueuse/core";
+import type { RemovableRef } from "@vueuse/core";
 import sizeof from "firestore-size";
 /**
  * @module smilestore
@@ -18,11 +19,151 @@ import { v4 as uuidv4 } from "uuid";
 
 import { useSmileSettings } from "../composables/useSmileSettings";
 import { firestoreService as service } from "../services/firestore";
+import type { SmileSettings } from "../settings";
+import type { Stepper } from "../stepper/Stepper";
+import type { SerializedStepper } from "../stepper/StepperSerializer";
 import useLog from "./log";
 
 // Resolved on use rather than at import: the runtime config is only reachable
 // once the Nuxt app exists.
 const settings = () => useSmileSettings();
+
+/** Position and visibility of a developer-mode panel. */
+export interface DevPanelState {
+  type?: string;
+  visible: boolean;
+  x: number;
+  y: number;
+}
+
+/** Developer-mode state; persisted in the browser in development only. */
+export interface DevState {
+  viewProvidesAutofill: (() => void) | null;
+  viewProvidesStepper: boolean;
+  showConsoleBar: boolean;
+  showSideBar: boolean;
+  pinnedRoute: string | null;
+  consoleBarHeight: number;
+  consoleBarTab: string;
+  searchParams: string | Record<string, unknown>;
+  logFilter: string;
+  notificationFilter: string;
+  lastViewLimit: boolean;
+  dataPath: string | null;
+  configPath: string | null;
+  configPanel: DevPanelState;
+  randomizationPanel: DevPanelState;
+  routePanel: DevPanelState;
+}
+
+/** A view's slot for its stepper's serialised state. */
+export interface StepperSlot {
+  data?: { stepperState: SerializedStepper };
+}
+
+/** Participant state that survives a page reload. */
+export interface BrowserPersistedState {
+  knownUser: boolean;
+  lastRoute: string;
+  docRef: string | null;
+  privateDocRef: string | null;
+  completionCode: string | null;
+  currentViewDone: boolean;
+  consented: boolean;
+  withdrawn: boolean;
+  done: boolean;
+  reset: boolean;
+  totalWrites: number;
+  lastWrite: number | null;
+  approxDataSize: number;
+  useSeed: boolean;
+  seedID: string;
+  seedSet: boolean;
+  viewSteppers: Record<string, StepperSlot>;
+  possibleConditions: Record<string, unknown>;
+  seqtimeline: unknown[];
+  routes: unknown[];
+  conditions: Record<string, unknown>;
+  randomizedRoutes: Record<string, unknown>;
+}
+
+/** State that starts over on every page load. */
+export interface BrowserEphemeralState {
+  forceNavigate: boolean;
+  steppers: Record<string, Stepper>;
+  dbConnected: boolean;
+  dbChanges: boolean;
+  urls: Record<string, string>;
+}
+
+/** What the browser reports about itself, with the looked-up IP address. */
+export interface BrowserFingerprint {
+  ip: string;
+  userAgent: string;
+  language: string;
+  webdriver: boolean;
+}
+
+/** Data kept apart from the public record. */
+export interface PrivateData {
+  recruitmentInfo: Record<string, unknown>;
+  withdrawData: Record<string, unknown>;
+  browserFingerprint: BrowserFingerprint | Record<string, never>;
+}
+
+/** One visited route with the time spent on it. */
+export interface RouteRecord {
+  route: string;
+  timestamp: number;
+  timeDelta: number | null;
+}
+
+/** A window event with the data service's timestamp. */
+export interface WindowEventRecord {
+  event_type: string;
+  timestamp: unknown;
+  event_data?: unknown;
+}
+
+/** The participant's public record as written to the data service. */
+export interface DataRecord {
+  appStartTime: number;
+  seedID: string;
+  firebaseAnonAuthID: string;
+  firebaseDocID: string;
+  trialNum: number;
+  consented: boolean;
+  verifiedVisibility: boolean;
+  done: boolean;
+  /** Data-service timestamp of consent, stored opaquely. */
+  starttime: unknown;
+  /** Data-service timestamp of completion or withdrawal, stored opaquely. */
+  endtime: unknown;
+  recruitmentService: string;
+  browserData: WindowEventRecord[];
+  withdrawn: boolean;
+  routeOrder: RouteRecord[];
+  conditions: Record<string, unknown>;
+  randomizedRoutes: Record<string, unknown>;
+  /** The resolved settings without the Firebase credentials. */
+  smileConfig: Omit<SmileSettings, "firebase">;
+  studyData: unknown[];
+  /** Properties added with `recordProperty`. */
+  [property: string]: unknown;
+}
+
+/**
+ * The store's state as the factory returns it. The browser-backed namespaces
+ * are storage refs, which Pinia unwraps on the store.
+ */
+export interface SmileStoreState {
+  browserPersisted: RemovableRef<BrowserPersistedState>;
+  browserEphemeral: BrowserEphemeralState;
+  dev: RemovableRef<DevState> | DevState;
+  private: PrivateData;
+  data: DataRecord;
+  config: SmileSettings;
+}
 
 ////////////  SET THE SEED FOR RANDOMIZATION //////////
 
@@ -83,7 +224,7 @@ export function initializeSeed(storageKey) {
  * - 'presentation_home' for presentation mode
  * - 'landing' for all other modes
  */
-function initLastRoute(mode) {
+function initLastRoute(mode: string): string {
   if (mode === "development") {
     return "recruit";
   }
@@ -99,7 +240,7 @@ function initLastRoute(mode) {
  * @param {Object} [config.firebase] - Firebase settings to remove
  * @returns {Object} Settings object with Firebase settings removed
  */
-function removeFirestore(config) {
+function removeFirestore(config: SmileSettings): Omit<SmileSettings, "firebase"> {
   const { firebase, ...rest } = config;
   return rest;
 }
@@ -112,7 +253,7 @@ function removeFirestore(config) {
  * - Global settings (initGlobal): Ephemeral state that resets on page refresh
  */
 
-const initDev = {
+const initDev: DevState = {
   // syncs with local storage
   viewProvidesAutofill: null, // does current page offer autofil (transient)
   viewProvidesStepper: false, // does current page provide a trial stepper (transient)
@@ -133,7 +274,7 @@ const initDev = {
   routePanel: { visible: false, x: -0, y: -3 },
 };
 
-const initBrowserPersisted = (mode) => ({
+const initBrowserPersisted = (mode: string): BrowserPersistedState => ({
   // syncs with local storage
   knownUser: false,
   lastRoute: initLastRoute(mode),
@@ -159,7 +300,7 @@ const initBrowserPersisted = (mode) => ({
   randomizedRoutes: {}, // tracking randomized route assignments both locally and remotely
 });
 
-const initBrowserEphemeral = {
+const initBrowserEphemeral: BrowserEphemeralState = {
   // ephemeral state, resets on browser refresh
   forceNavigate: false,
   steppers: {}, // Store for HStepper instances
@@ -198,7 +339,7 @@ const initBrowserEphemeral = {
  */
 export const useSmileStore = defineStore("smilestore", {
   // arrow function recommended for full type inference
-  state: () => ({
+  state: (): SmileStoreState => ({
     browserPersisted: useStorage(
       settings().localStorageKey,
       initBrowserPersisted(settings().mode),
