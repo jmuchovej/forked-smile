@@ -6,22 +6,14 @@ import { vi, describe, beforeEach, afterEach, it, expect } from "vitest";
 import { defineComponent, h, markRaw } from "vue";
 import { createRouter, createWebHashHistory } from "vue-router";
 
+import { setTestRouter } from "#app";
+
 // import shared mocks
 import "../../../setup/mocks"; // Import shared mocks
-import { setupBrowserEnvironment } from "../../../setup/mocks";
-
 /* eslint-disable no-undef */
-// Mock the config import before any other imports
-vi.mock("@/core/config", () => ({
-  default: {
-    mode: "production",
-    localStorageKey: "smile_test",
-    devLocalStorageKey: "smile_dev_test",
-  },
-}));
-
 // import the composable
 import useViewAPI from "../../../../../modules/smile/runtime/composables/useViewAPI";
+import { setTestSettings, setupBrowserEnvironment } from "../../../setup/mocks";
 
 // Helper function to set up Pinia
 const setupPinia = () => {
@@ -96,6 +88,8 @@ describe("useViewAPI composable", () => {
     useViewAPI._reset();
     // Reset mock state
     vi.clearAllMocks();
+    // This suite exercises the view API outside development mode
+    setTestSettings({ mode: "production" });
 
     // Create pinia instance
     const pinia = setupPinia();
@@ -105,6 +99,7 @@ describe("useViewAPI composable", () => {
       history: createWebHashHistory(),
       routes,
     });
+    setTestRouter(router);
 
     // Mount the test component
     wrapper = mount(TestComponent, {
@@ -131,6 +126,7 @@ describe("useViewAPI composable", () => {
     }
 
     wrapper.unmount();
+    setTestSettings();
   });
 
   it("should provide all core API functionality plus view-specific features", () => {
@@ -1128,6 +1124,7 @@ describe("useViewAPI composable", () => {
       history: createWebHashHistory(),
       routes,
     });
+    setTestRouter(router);
 
     // Remount the component
     wrapper = mount(TestComponent, {

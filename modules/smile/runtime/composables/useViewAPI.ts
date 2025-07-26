@@ -7,15 +7,14 @@ import { onKeyDown, onKeyPressed, onKeyUp, useMouse, useMousePressed } from "@vu
  * - All methods and properties from the stepper
  */
 import { ref, reactive, computed, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
 
-import useTimeline from "@/core/composables/useTimeline";
-import config from "@/core/config";
+import { useRoute, useRouter } from "#app";
 
 import useLog from "../stores/log";
 import useSmileStore from "../stores/smilestore";
 import { SmileAPI } from "./useAPI";
 import { useStepper } from "./useStepper";
+import { useTimeline } from "./useTimeline";
 
 // Singleton instance
 let viewAPIInstance = null;
@@ -881,16 +880,15 @@ class ViewAPI extends SmileAPI {
  */
 export default function useViewAPI() {
   if (!viewAPIInstance) {
-    const { goNextView, goPrevView, goToView, nextView, prevView } = useTimeline();
+    const timeline = useTimeline();
     const route = useRoute();
     const router = useRouter();
     const store = useSmileStore();
     const logStore = useLog();
-    const timeline = { goNextView, goPrevView, goToView, nextView, prevView };
     viewAPIInstance = new ViewAPI(store, logStore, route, router, timeline);
 
     // Add shortcuts for arrow keys
-    if (config.mode == "development") {
+    if (store.config.mode === "development") {
       /**
        * Handle right arrow key press to advance to next step
        * @listens keydown.ArrowRight

@@ -6,20 +6,14 @@ import { vi, describe, beforeEach, afterEach, it, expect } from "vitest";
 import { defineComponent, h } from "vue";
 import { createRouter, createWebHashHistory } from "vue-router";
 
+import { setTestRouter } from "#app";
+
 // import shared mocks
 import "../../../setup/mocks"; // Import shared mocks
-import { setupBrowserEnvironment } from "../../../setup/mocks";
-
 /* eslint-disable no-undef */
-// Mock the config import before any other imports
-vi.mock("@/core/config", () => ({
-  default: {
-    mode: "development",
-  },
-}));
-
 // import the composable
 import useViewAPI from "../../../../../modules/smile/runtime/composables/useViewAPI";
+import { setupBrowserEnvironment } from "../../../setup/mocks";
 
 // Helper function to set up Pinia
 const setupPinia = () => {
@@ -103,6 +97,7 @@ describe("useViewAPI composable in development mode", () => {
       history: createWebHashHistory(),
       routes,
     });
+    setTestRouter(router);
 
     // Mount the test component
     wrapper = mount(TestComponent, {
