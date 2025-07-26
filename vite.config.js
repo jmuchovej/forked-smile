@@ -59,6 +59,15 @@ export default ({ mode }) => {
     test: {
       globals: true,
       environment: "happy-dom",
+      // The module's composables import Nuxt's virtual modules; the unit
+      // tests resolve them to small stand-ins instead of booting a Nuxt build.
+      alias: {
+        "#app": path.resolve(__dirname, "./tests/vitest/setup/nuxt-app.js"),
+        "#build/smile/timeline": path.resolve(
+          __dirname,
+          "./tests/vitest/setup/timeline-fixture.js",
+        ),
+      },
       coverage: {
         enabled: false,
         src: path.resolve(__dirname, "./src"),
