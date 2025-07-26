@@ -6,6 +6,8 @@ import { vi, describe, beforeEach, afterEach, it, expect } from "vitest";
 import { defineComponent, h } from "vue";
 import { createRouter, createWebHashHistory } from "vue-router";
 
+import { setTestRouter } from "#app";
+
 // import shared mocks
 import "../../../setup/mocks"; // Import shared mocks
 // import the composable
@@ -70,6 +72,7 @@ describe("useAPI composable", () => {
       history: createWebHashHistory(),
       routes,
     });
+    setTestRouter(router);
 
     // Create a fresh pinia for each test with initial state
 
@@ -201,55 +204,55 @@ describe("useAPI composable", () => {
   });
 
   it("should handle timeline methods correctly", async () => {
-    // Create spies for the API methods
-    const goNextViewSpy = vi.spyOn(api, "goNextView");
-    const goPrevViewSpy = vi.spyOn(api, "goPrevView");
-    const gotoViewSpy = vi.spyOn(api, "goToView");
-
     // Navigate to the landing page
-    api.goToView("landing");
+    await api.goToView("landing");
     await flushPromises();
+    expect(router.currentRoute.value.name).toBe("landing");
 
-    // Check if the route meta is correctly set
-    expect(router.currentRoute.value.meta).toBeDefined();
-    expect(router.currentRoute.value.meta.next).toBeDefined();
+    // The neighbours come from the scanned timeline fixture
+    expect(api.nextView()).toMatchObject({ name: "test" });
+    expect(api.prevView()).toMatchObject({ name: "welcome_anonymous" });
 
-    // Test goNextView
-    api.goNextView();
-    expect(goNextViewSpy).toHaveBeenCalled();
+    // goNextView runs the callback, then steps to the next entry
+    const beforeNext = vi.fn();
+    await expect(api.goNextView(beforeNext)).resolves.toBe(true);
+    await flushPromises();
+    expect(beforeNext).toHaveBeenCalled();
+    expect(router.currentRoute.value.name).toBe("test");
 
-    // Test goPrevView
-    api.goPrevView();
-    expect(goPrevViewSpy).toHaveBeenCalled();
+    // At the end there is no next entry and goNextView refuses to move
+    expect(api.nextView()).toBeNull();
+    await expect(api.goNextView()).resolves.toBe(false);
+    expect(router.currentRoute.value.name).toBe("test");
 
-    // Test gotoView
-    api.goToView("test");
-    expect(gotoViewSpy).toHaveBeenCalledWith("test");
+    // goPrevView steps back
+    await expect(api.goPrevView()).resolves.toBe(true);
+    await flushPromises();
+    expect(router.currentRoute.value.name).toBe("landing");
   });
 
   it("should check if next and previous views are available", async () => {
     // Navigate to the landing page
-    api.goToView("landing");
+    await api.goToView("landing");
     await flushPromises();
-
-    // Check if the route meta is correctly set
-    expect(router.currentRoute.value.meta).toBeDefined();
-    expect(router.currentRoute.value.meta.next).toBeDefined();
-    expect(router.currentRoute.value.meta.prev).toBeDefined();
-    expect(router.currentRoute.value.meta.sequential).toBeDefined();
 
     // Check if next and previous views are available
     expect(api.hasNextView()).toBe(true);
     expect(api.hasPrevView()).toBe(true);
 
     // Navigate to the test page
-
-    api.goToView("test");
+    await api.goToView("test");
     await flushPromises();
 
     // Check if only previous view is available
     expect(api.hasNextView()).toBe(false);
     expect(api.hasPrevView()).toBe(true);
+
+    // Back at the start only the next view is available
+    await api.goToView("welcome_anonymous");
+    await flushPromises();
+    expect(api.hasNextView()).toBe(true);
+    expect(api.hasPrevView()).toBe(false);
   });
 
   it("should get URL helpers correctly", () => {

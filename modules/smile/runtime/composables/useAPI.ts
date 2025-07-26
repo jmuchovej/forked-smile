@@ -18,9 +18,8 @@
 import seedrandom from "seedrandom";
 import { v4 as uuidv4 } from "uuid";
 import { reactive } from "vue";
-import { useRoute, useRouter } from "vue-router";
 
-import useTimeline from "@/core/composables/useTimeline";
+import { navigateTo, useRoute, useRouter } from "#app";
 
 import useLog from "../stores/log";
 import useSmileStore from "../stores/smilestore";
@@ -31,6 +30,7 @@ import {
   sampleWithoutReplacement,
   fakerDistributions,
 } from "../utils/randomization";
+import { useTimeline } from "./useTimeline";
 
 /**
  * SmileAPI class provides core functionality for SMILE experiments
@@ -106,54 +106,70 @@ export class SmileAPI {
 
   // Router related methods
   /**
-   * Navigate to the next view in the timeline sequence
-   * @returns {void}
+   * Navigate to the next view in the timeline sequence, optionally running a
+   * callback first and auto-saving when the experiment asks for it
+   * @param {Function} [fn] - Optional callback to execute before navigation
+   * @returns {Promise<boolean>} Resolves to false when there is no next view
    */
-  goNextView = () => this.timeline.goNextView();
+  goNextView = (fn) => {
+    if (fn) fn();
+    this.autoSaveOnNavigation();
+    return this.timeline.goNext();
+  };
   /**
-   * Navigate to the previous view in the timeline sequence
-   * @returns {void}
+   * Navigate to the previous view in the timeline sequence, optionally running a
+   * callback first and auto-saving when the experiment asks for it
+   * @param {Function} [fn] - Optional callback to execute before navigation
+   * @returns {Promise<boolean>} Resolves to false when there is no previous view
    */
-  goPrevView = () => this.timeline.goPrevView();
+  goPrevView = (fn) => {
+    if (fn) fn();
+    this.autoSaveOnNavigation();
+    return this.timeline.goPrev();
+  };
   /**
    * Navigate to a specific view in the application
    * @param {string} view - The name of the view to navigate to
-   * @param {boolean} [force=true] - Whether to force navigation by temporarily disabling navigation guards
    * @returns {Promise<void>}
    */
-  goToView = async (view, force = true) => {
-    if (force) {
-      this.store.browserEphemeral.forceNavigate = true;
-      await this.router.push({ name: view });
-      this.store.browserEphemeral.forceNavigate = false;
-    } else {
-      await this.router.push({ name: view });
-    }
+  goToView = async (view) => {
+    await navigateTo({ name: view });
   };
 
   /**
-   * Check if there is a next view available in the sequential navigation
-   * @returns {boolean} True if there is a next view and sequential navigation is enabled
+   * Save the participant's data before a timeline step when the experiment enables auto-saving
+   * @private
    */
-  hasNextView = () => !!this.route.meta.next && this.route.meta.sequential;
+  autoSaveOnNavigation() {
+    if (this.store.config.experiment?.autoSave) {
+      this.log.log("TIMELINE: auto saving before navigation");
+      this.store.saveData();
+    }
+  }
 
   /**
-   * Check if there is a previous view available in the sequential navigation
-   * @returns {boolean} True if there is a previous view and sequential navigation is enabled
+   * Check if there is a next view in the timeline
+   * @returns {boolean} True if the current view is followed by another
    */
-  hasPrevView = () => !!this.route.meta.prev && this.route.meta.sequential;
+  hasNextView = () => this.timeline.hasNext.value;
 
   /**
-   * Get the next view in the navigation sequence
-   * @returns {Object|null} Route object with name and query params, or null if no next view
+   * Check if there is a previous view in the timeline
+   * @returns {boolean} True if the current view is preceded by another
    */
-  nextView = () => this.timeline.nextView();
+  hasPrevView = () => this.timeline.hasPrev.value;
 
   /**
-   * Get the previous view in the navigation sequence
-   * @returns {Object|null} Route object with name and query params, or null if no previous view
+   * Get the next view in the timeline
+   * @returns {Object|null} Route target with name, params and path, or null if no next view
    */
-  prevView = () => this.timeline.prevView();
+  nextView = () => this.timeline.next();
+
+  /**
+   * Get the previous view in the timeline
+   * @returns {Object|null} Route target with name, params and path, or null if no previous view
+   */
+  prevView = () => this.timeline.prev();
 
   // Randomization utilities
   /**
