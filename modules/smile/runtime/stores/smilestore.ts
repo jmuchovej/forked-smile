@@ -1,4 +1,3 @@
-// @ts-nocheck
 import { useStorage } from "@vueuse/core";
 import type { RemovableRef } from "@vueuse/core";
 import sizeof from "firestore-size";
@@ -175,9 +174,9 @@ export interface SmileStoreState {
  * `storageKey` and seeds the global random number generator with it.
  * @param {string} storageKey - localStorage key of the participant's persisted state
  */
-export function initializeSeed(storageKey) {
+export function initializeSeed(storageKey: string): void {
   // get local storage
-  const existingLocalStorage = JSON.parse(localStorage.getItem(storageKey));
+  const existingLocalStorage = JSON.parse(localStorage.getItem(storageKey) ?? "null");
 
   let seed;
   // if there is no local storage, then definitely have to set seed
@@ -440,7 +439,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @description Updates the dev state's searchParams property with the provided search parameters.
      * Used to track and access URL query parameters throughout the application.
      */
-    setSearchParams(searchParams) {
+    setSearchParams(searchParams: string | Record<string, unknown>) {
       this.dev.searchParams = searchParams;
     },
 
@@ -470,7 +469,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @description Updates both local and remote data stores to indicate participant has withdrawn.
      * Also records the current timestamp as the withdrawal time in the remote data store.
      */
-    setWithdrawn(forminfo) {
+    setWithdrawn(forminfo: Record<string, unknown>) {
       this.browserPersisted.withdrawn = true;
       this.data.withdrawn = true;
       this.private.withdrawData = forminfo;
@@ -493,7 +492,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @param {string} code - Completion code to set
      * @description Updates the local state with the provided completion code.
      */
-    setCompletionCode(code) {
+    setCompletionCode(code: string) {
       this.browserPersisted.completionCode = code;
     },
 
@@ -510,7 +509,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @param {string} seed - Seed ID to set
      * @description Updates the local state with the provided seed ID.
      */
-    setSeedID(seed) {
+    setSeedID(seed: string) {
       if (seed === this.browserPersisted.seedID) {
         console.debug("SMILESTORE: seed already set to", seed);
         return;
@@ -533,7 +532,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @description Adds a new stepper object to the local state's viewSteppers array and optionally registers a Stepper instance in global state.
      * @returns {Stepper} The registered stepper instance
      */
-    registerStepper(view, stepper = null) {
+    registerStepper(view: string, stepper: Stepper | null = null): Stepper | undefined {
       // allocate a new serialization space
       this.browserPersisted.viewSteppers[view] = {};
 
@@ -558,7 +557,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @description Returns the stepper object for the specified view from the local state.
      */
 
-    getStepper(view) {
+    getStepper(view: string): StepperSlot | undefined {
       return this.browserPersisted.viewSteppers[view];
     },
 
@@ -567,7 +566,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @param {string} view - View name to reset stepper for
      * @description Resets the stepper object for the specified view in the local state.
      */
-    resetStepper(view) {
+    resetStepper(view: string) {
       if (this.browserPersisted.viewSteppers[view]) {
         this.browserPersisted.viewSteppers[view] = {};
       }
@@ -579,7 +578,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @param {Object} [event_data] - Optional event data object
      * @description Records a window event in the browserData array.
      */
-    recordWindowEvent(type, event_data = null) {
+    recordWindowEvent(type: string, event_data: unknown = null) {
       if (event_data) {
         this.data.browserData.push({
           event_type: type,
@@ -608,7 +607,7 @@ export const useSmileStore = defineStore("smilestore", {
       let ip = "unknown";
       const log = useLog();
       // Make a request for a user with a given ID
-      $fetch("https://api.ipify.org/?format=json")
+      $fetch<{ ip?: string }>("https://api.ipify.org/?format=json")
         .then((response) => {
           // handle success
 
@@ -639,7 +638,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @param {boolean} webdriver - Webdriver status
      * @description Sets the browser fingerprint information in the private state.
      */
-    setFingerPrint(ip, userAgent, language, webdriver) {
+    setFingerPrint(ip: string, userAgent: string, language: string, webdriver: boolean) {
       const log = useLog();
       this.private.browserFingerprint = {
         ip,
@@ -655,7 +654,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @param {Function} fn - Autofill function to set
      * @description Sets the autofill status in the dev state.
      */
-    setAutofill(fn) {
+    setAutofill(fn: () => void) {
       this.dev.viewProvidesAutofill = fn;
     },
 
@@ -673,7 +672,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @param {Object} info - Recruitment information object
      * @description Sets the recruitment service and information in the data and private states.
      */
-    setRecruitmentService(service, info) {
+    setRecruitmentService(service: string, info: Record<string, unknown>) {
       this.data.recruitmentService = service;
       this.private.recruitmentInfo = info;
     },
@@ -695,7 +694,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @param {Object} data - Data to record
      * @description Records the provided data in the data state.
      */
-    recordData(data) {
+    recordData(data: unknown) {
       this.data.studyData.push(JSON.parse(JSON.stringify(data)));
     },
 
@@ -705,7 +704,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @param {Object} data - Data to record
      * @description Records the provided data in the data state under the specified property name.
      */
-    recordProperty(name, data) {
+    recordProperty(name: string, data: unknown) {
       this.data[name] = JSON.parse(JSON.stringify(data));
     },
 
@@ -714,7 +713,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @param {boolean} value - Visibility value
      * @description Records the provided visibility value in the data state.
      */
-    verifyVisibility(value) {
+    verifyVisibility(value: boolean) {
       this.data.verifiedVisibility = value;
     },
 
@@ -724,7 +723,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @param {Object} cond - Condition object
      * @description Sets the condition in the local and data states.
      */
-    setCondition(name, cond) {
+    setCondition(name: string, cond: unknown) {
       this.browserPersisted.conditions[name] = cond;
       this.data.conditions[name] = cond;
     },
@@ -735,7 +734,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @param {Object} route - Route object
      * @description Sets the randomized route in the local and data states.
      */
-    setRandomizedRoute(name, route) {
+    setRandomizedRoute(name: string, route: unknown) {
       this.browserPersisted.randomizedRoutes[name] = route;
       this.data.randomizedRoutes[name] = route;
     },
@@ -753,7 +752,7 @@ export const useSmileStore = defineStore("smilestore", {
       this.browserPersisted.docRef = await service.createRecord(this.data);
       this.browserPersisted.privateDocRef = await service.createPrivateRecord(
         this.private,
-        this.browserPersisted.docRef,
+        this.browserPersisted.docRef as string, // null only when the record failed to create
       );
       if (this.browserPersisted.docRef) {
         this.setDBConnected();
@@ -773,7 +772,7 @@ export const useSmileStore = defineStore("smilestore", {
         // ALSO WHAT IF THIS FAILS?
       }
       if (data) {
-        this.data = data;
+        this.data = data as DataRecord;
         this.browserPersisted.approxDataSize = sizeof(data);
         this.setDBConnected();
       }
@@ -784,7 +783,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @param {string} route - Route to set
      * @description Sets the last route in the local state.
      */
-    setLastRoute(route) {
+    setLastRoute(route: string) {
       this.browserPersisted.lastRoute = route;
       // if (route !== 'config') {
       //   this.browserPersisted.lastRoute = route
@@ -796,13 +795,13 @@ export const useSmileStore = defineStore("smilestore", {
      * @param {string} route - Route to record
      * @description Records a route in the data state.
      */
-    recordRoute(route) {
+    recordRoute(route: string) {
       const currentTime = Date.now();
 
       // If there's a previous route, update its delta
       if (this.data.routeOrder.length > 0) {
         const lastIndex = this.data.routeOrder.length - 1;
-        const lastRoute = this.data.routeOrder[lastIndex];
+        const lastRoute = this.data.routeOrder[lastIndex]!;
 
         // Calculate and update the delta for the previous route
         this.data.routeOrder[lastIndex] = {
@@ -848,8 +847,10 @@ export const useSmileStore = defineStore("smilestore", {
           return;
         }
 
-        await service.updateRecord(this.data, this.browserPersisted.docRef);
-        await service.updatePrivateRecord(this.private, this.browserPersisted.docRef);
+        // connected implies a record reference
+        const docRef = this.browserPersisted.docRef as string;
+        await service.updateRecord(this.data, docRef);
+        await service.updatePrivateRecord(this.private, docRef);
         //console.log('data size = ', sizeof(data))
         this.browserPersisted.approxDataSize = sizeof(this.data);
         this.browserPersisted.totalWrites += 1;
@@ -883,7 +884,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @returns {Object} Condition object
      * @description Returns the condition object for the specified name from the local state.
      */
-    getConditionByName(name) {
+    getConditionByName(name: string): unknown {
       return this.browserPersisted.conditions[name];
     },
 
@@ -893,7 +894,7 @@ export const useSmileStore = defineStore("smilestore", {
      * @returns {Object} Route object
      * @description Returns the route object for the specified name from the local state.
      */
-    getRandomizedRouteByName(name) {
+    getRandomizedRouteByName(name: string): unknown {
       return this.browserPersisted.randomizedRoutes[name];
     },
   },
