@@ -8,8 +8,8 @@ import { defineComponent } from "vue";
 import { createRouter, createWebHashHistory, useRoute } from "vue-router";
 
 // import shared mocks
-import "../../setup/mocks"; // Import shared mocks
-import { setupBrowserEnvironment } from "../../setup/mocks";
+import "../../../setup/mocks"; // Import shared mocks
+import { setupBrowserEnvironment } from "../../../setup/mocks";
 
 // Mock the config import
 vi.mock("@/core/config", () => ({
@@ -19,9 +19,9 @@ vi.mock("@/core/config", () => ({
 }));
 
 // import the composable
-import useStepper from "@/core/composables/useStepper";
-import useLog from "@/core/stores/log";
-import useSmileStore from "@/core/stores/smilestore";
+import useStepper from "../../../../../modules/smile/runtime/composables/useStepper";
+import useLog from "../../../../../modules/smile/runtime/stores/log";
+import useSmileStore from "../../../../../modules/smile/runtime/stores/smilestore";
 
 // Create a test component that uses the composable
 const TestComponent = defineComponent({

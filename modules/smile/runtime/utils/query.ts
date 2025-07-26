@@ -3,13 +3,13 @@
  * @module utils
  */
 
-import useLog from "@/core/stores/log";
+import useLog from "../stores/log";
 /**
  * Import store composables
  * @requires useSmileStore Global store composable for managing application state
  * @requires useLog Logging store composable for application logging
  */
-import useSmileStore from "@/core/stores/smilestore";
+import useSmileStore from "../stores/smilestore";
 
 /**
  * Gets URL query parameters from the current window location

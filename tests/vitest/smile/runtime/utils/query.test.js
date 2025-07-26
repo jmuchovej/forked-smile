@@ -2,8 +2,10 @@
 import { createTestingPinia } from "@pinia/testing";
 import { setActivePinia } from "pinia";
 
-import useSmileStore from "@/core/stores/smilestore"; // get access to the global store
-import { processQuery } from "@/core/utils/utils";
+// import shared mocks (settings, log store, data service)
+import "../../../setup/mocks";
+import useSmileStore from "../../../../../modules/smile/runtime/stores/smilestore"; // get access to the global store
+import { processQuery } from "../../../../../modules/smile/runtime/utils/query";
 
 describe("processQuery tests", () => {
   beforeEach(() => {

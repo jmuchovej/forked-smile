@@ -21,15 +21,16 @@ import { reactive } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
 import useTimeline from "@/core/composables/useTimeline";
-import useLog from "@/core/stores/log";
-import useSmileStore from "@/core/stores/smilestore";
+
+import useLog from "../stores/log";
+import useSmileStore from "../stores/smilestore";
 import {
   randomInt,
   shuffle,
   sampleWithReplacement,
   sampleWithoutReplacement,
   fakerDistributions,
-} from "@/core/utils/randomization";
+} from "../utils/randomization";
 
 /**
  * SmileAPI class provides core functionality for SMILE experiments

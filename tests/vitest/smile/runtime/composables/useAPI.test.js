@@ -7,11 +7,10 @@ import { defineComponent, h } from "vue";
 import { createRouter, createWebHashHistory } from "vue-router";
 
 // import shared mocks
-import "../../setup/mocks"; // Import shared mocks
+import "../../../setup/mocks"; // Import shared mocks
 // import the composable
-import useAPI from "@/core/composables/useAPI";
-
-import { setupBrowserEnvironment } from "../../setup/mocks";
+import useAPI from "../../../../../modules/smile/runtime/composables/useAPI";
+import { setupBrowserEnvironment } from "../../../setup/mocks";
 
 // Create a test component that uses the composable
 const TestComponent = defineComponent({

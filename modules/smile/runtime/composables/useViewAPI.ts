@@ -9,12 +9,13 @@ import { onKeyDown, onKeyPressed, onKeyUp, useMouse, useMousePressed } from "@vu
 import { ref, reactive, computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 
-import { SmileAPI } from "@/core/composables/useAPI";
-import { useStepper } from "@/core/composables/useStepper";
 import useTimeline from "@/core/composables/useTimeline";
 import config from "@/core/config";
-import useLog from "@/core/stores/log";
-import useSmileStore from "@/core/stores/smilestore";
+
+import useLog from "../stores/log";
+import useSmileStore from "../stores/smilestore";
+import { SmileAPI } from "./useAPI";
+import { useStepper } from "./useStepper";
 
 // Singleton instance
 let viewAPIInstance = null;

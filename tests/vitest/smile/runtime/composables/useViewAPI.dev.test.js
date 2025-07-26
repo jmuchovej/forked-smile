@@ -7,8 +7,8 @@ import { defineComponent, h } from "vue";
 import { createRouter, createWebHashHistory } from "vue-router";
 
 // import shared mocks
-import "../../setup/mocks"; // Import shared mocks
-import { setupBrowserEnvironment } from "../../setup/mocks";
+import "../../../setup/mocks"; // Import shared mocks
+import { setupBrowserEnvironment } from "../../../setup/mocks";
 
 /* eslint-disable no-undef */
 // Mock the config import before any other imports
@@ -19,7 +19,7 @@ vi.mock("@/core/config", () => ({
 }));
 
 // import the composable
-import useViewAPI from "@/core/composables/useViewAPI";
+import useViewAPI from "../../../../../modules/smile/runtime/composables/useViewAPI";
 
 // Helper function to set up Pinia
 const setupPinia = () => {

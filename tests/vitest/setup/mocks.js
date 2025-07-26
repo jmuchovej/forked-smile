@@ -4,21 +4,63 @@ import { computed, ref } from "vue";
 // Debug flag for controlling console output in tests
 export const DEBUG = false;
 
-// Mock Firebase-related methods
-vi.mock("@/core/stores/firestore-db", () => {
-  if (DEBUG) console.log("Mocking firestore-db...");
+// Fixed settings in place of the Nuxt runtime config; tests adjust them with
+// setTestSettings(partial) and restore the defaults with setTestSettings().
+const { settingsState } = vi.hoisted(() => {
+  const defaults = () => ({
+    mode: "development",
+    activeExperiment: "fixture@test",
+    experiment: null,
+    availableExperiments: ["fixture@test"],
+    project: {
+      name: "smile",
+      ref: "smile-fixture-test",
+      maxWrites: 1000,
+      minWriteInterval: 2000,
+      anonymousMode: false,
+    },
+    firebase: {
+      apiKey: "",
+      authDomain: "",
+      projectId: "",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: "",
+    },
+    localStorageKey: "smilestore-smile",
+    devLocalStorageKey: "smilestore-smile_dev",
+  });
+  return { settingsState: { defaults, current: defaults() } };
+});
+
+export function setTestSettings(partial) {
+  settingsState.current = partial
+    ? { ...settingsState.defaults(), ...partial }
+    : settingsState.defaults();
+}
+
+vi.mock("../../../modules/smile/runtime/composables/useSmileSettings", () => {
+  if (DEBUG) console.log("Mocking settings...");
+  return { useSmileSettings: () => settingsState.current };
+});
+
+// Mock the Firestore service behind the participant data interface
+vi.mock("../../../modules/smile/runtime/services/firestore", () => {
+  if (DEBUG) console.log("Mocking firestore service...");
   return {
-    createDoc: vi.fn().mockResolvedValue({ id: "test-doc-id" }),
-    createPrivateDoc: vi.fn().mockResolvedValue({ id: "test-private-doc-id" }),
-    updateSubjectDataRecord: vi.fn().mockResolvedValue(true),
-    updatePrivateSubjectDataRecord: vi.fn().mockResolvedValue(true),
-    loadDoc: vi.fn().mockResolvedValue({ data: () => ({ test: "data" }) }),
-    fsnow: vi.fn().mockReturnValue(new Date().toISOString()),
+    firestoreService: {
+      createRecord: vi.fn().mockResolvedValue({ id: "test-doc-id" }),
+      createPrivateRecord: vi.fn().mockResolvedValue({ id: "test-private-doc-id" }),
+      updateRecord: vi.fn().mockResolvedValue(true),
+      updatePrivateRecord: vi.fn().mockResolvedValue(true),
+      loadRecord: vi.fn().mockResolvedValue({ data: () => ({ test: "data" }) }),
+      now: vi.fn().mockReturnValue(new Date().toISOString()),
+    },
   };
 });
 
 // Mock log store
-vi.mock("@/core/stores/log", () => {
+vi.mock("../../../modules/smile/runtime/stores/log", () => {
   if (DEBUG) console.log("Mocking log store...");
   const mockLogFn =
     (type) =>
@@ -42,33 +84,25 @@ vi.mock("@/core/stores/log", () => {
       }
     };
 
-  return {
-    default: vi.fn().mockReturnValue({
-      history: [],
-      page_history: [],
-      addToHistory: vi.fn(),
-      clearPageHistory: vi.fn(),
-      log: vi.fn(mockLogFn("log")),
-      debug: vi.fn(mockLogFn("debug")),
-      warn: vi.fn(mockLogFn("warn")),
-      error: vi.fn(mockLogFn("error")),
-      success: vi.fn(mockLogFn("success")),
-    }),
-  };
+  const useLog = vi.fn().mockReturnValue({
+    history: [],
+    page_history: [],
+    addToHistory: vi.fn(),
+    clearPageHistory: vi.fn(),
+    log: vi.fn(mockLogFn("log")),
+    debug: vi.fn(mockLogFn("debug")),
+    warn: vi.fn(mockLogFn("warn")),
+    error: vi.fn(mockLogFn("error")),
+    success: vi.fn(mockLogFn("success")),
+  });
+  return { default: useLog, useLog };
 });
 
-// Mock axios for getBrowserFingerprint
-vi.mock("axios", () => {
-  if (DEBUG) console.log("Mocking axios...");
-  return {
-    default: {
-      get: vi.fn().mockResolvedValue({ data: { ip: "127.0.0.1" } }),
-    },
-  };
-});
+// Stub Nuxt's global HTTP client, used for getBrowserFingerprint
+vi.stubGlobal("$fetch", vi.fn().mockResolvedValue({ ip: "127.0.0.1" }));
 
 // Mock randomization functions
-vi.mock("@/core/utils/randomization", () => {
+vi.mock("../../../modules/smile/runtime/utils/randomization", () => {
   if (DEBUG) console.log("Mocking randomization...");
   return {
     randomInt: vi.fn(),
