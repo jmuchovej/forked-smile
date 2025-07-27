@@ -19,7 +19,7 @@ import seedrandom from "seedrandom";
 import { v4 as uuidv4 } from "uuid";
 import { reactive } from "vue";
 
-import { navigateTo, useRoute, useRouter } from "#app";
+import { navigateTo, useRoute, useRouter, useRuntimeConfig } from "#app";
 
 import useLog from "../stores/log";
 import useSmileStore from "../stores/smilestore";
@@ -211,25 +211,11 @@ export class SmileAPI {
 
   // URL helpers
   /**
-   * Get the URL for a public asset using the deployment base path
-   * @param {string} name - The name/path of the public asset
-   * @returns {string} The complete URL for the public asset
+   * Get the URL for a file in the public directory under the app's base URL
+   * @param {string} name - The path of the public file
+   * @returns {string} The complete URL for the public file
    */
-  getPublicUrl = (name) => import.meta.env.VITE_DEPLOY_BASE_PATH + name;
-
-  /**
-   * Get the URL for a core static asset from the core assets directory
-   * @param {string} name - The name/path of the core static asset
-   * @returns {string} The complete URL for the core static asset
-   */
-  getCoreStaticUrl = (name) => new URL(`../../assets/${name}`, import.meta.url).href;
-
-  /**
-   * Get the URL for a user static asset from the user assets directory
-   * @param {string} name - The name/path of the user static asset
-   * @returns {string} The complete URL for the user static asset
-   */
-  getStaticUrl = (name) => new URL(`../../user/assets/${name}`, import.meta.url).href;
+  getPublicUrl = (name) => useRuntimeConfig().app.baseURL + name;
 
   /**
    * Reset the entire application state
@@ -257,8 +243,7 @@ export class SmileAPI {
   resetLocalState() {
     localStorage.removeItem(this.config.localStorageKey);
     this.store.resetLocal();
-    const url = window.location.href;
-    window.location.href = url.substring(0, url.lastIndexOf("#/"));
+    window.location.href = useRuntimeConfig().app.baseURL;
   }
 
   /**
@@ -614,43 +599,31 @@ export class SmileAPI {
   }
 
   /**
-   * Preloads all images from the user assets directory
-   * @returns {void}
+   * Preloads images so they are cached before a view needs them
+   * @param {string[]} urls - The image URLs to fetch, typically from getPublicUrl
+   * @returns {HTMLImageElement[]} The detached image elements that hold the requests
    */
-  preloadAllImages() {
-    this.logStore.debug("Preloading images");
-    setTimeout(() => {
-      Object.values(
-        import.meta.glob("@/user/assets/**/*.{png,jpg,jpeg,svg,SVG,JPG,PNG,JPEG}", {
-          eager: true,
-          query: "?url",
-          import: "default",
-        }),
-      ).forEach((url) => {
-        const image = new Image();
-        image.src = url;
-      });
-    }, 1);
+  preloadImages(urls) {
+    this.logStore.debug("Preloading images", urls);
+    return urls.map((url) => {
+      const image = new Image();
+      image.src = url;
+      return image;
+    });
   }
 
   /**
-   * Preloads all videos from the user assets directory
-   * @returns {void}
+   * Preloads videos so they are cached before a view needs them
+   * @param {string[]} urls - The video URLs to fetch, typically from getPublicUrl
+   * @returns {HTMLVideoElement[]} The detached video elements that hold the requests
    */
-  preloadAllVideos() {
-    this.logStore.debug("Preloading videos");
-    setTimeout(() => {
-      Object.values(
-        import.meta.glob("@/user/assets/**/*.{mp4,mov,avi,m4v}", {
-          eager: true,
-          query: "?url",
-          import: "default",
-        }),
-      ).forEach((url) => {
-        const video = document.createElement("video");
-        video.src = url;
-      });
-    }, 1);
+  preloadVideos(urls) {
+    this.logStore.debug("Preloading videos", urls);
+    return urls.map((url) => {
+      const video = document.createElement("video");
+      video.src = url;
+      return video;
+    });
   }
 
   /**

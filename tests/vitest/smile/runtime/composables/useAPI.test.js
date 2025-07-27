@@ -141,8 +141,9 @@ describe("useAPI composable", () => {
     // Check URL helpers
     expect(api.urls).toBeDefined();
     expect(api.getPublicUrl).toBeInstanceOf(Function);
-    expect(api.getCoreStaticUrl).toBeInstanceOf(Function);
-    expect(api.getStaticUrl).toBeInstanceOf(Function);
+    // The Vite asset-directory helpers are gone; public files go through getPublicUrl
+    expect(api.getCoreStaticUrl).toBeUndefined();
+    expect(api.getStaticUrl).toBeUndefined();
 
     // Check app state management
     expect(api.resetApp).toBeInstanceOf(Function);
@@ -196,8 +197,9 @@ describe("useAPI composable", () => {
     expect(api.randomSeed).toBeInstanceOf(Function);
     expect(api.randomAssignCondition).toBeInstanceOf(Function);
 
-    // Check image preloading
-    expect(api.preloadAllImages).toBeInstanceOf(Function);
+    // Check asset preloading
+    expect(api.preloadImages).toBeInstanceOf(Function);
+    expect(api.preloadVideos).toBeInstanceOf(Function);
 
     // Check consent management
     expect(api.completeConsent).toBeInstanceOf(Function);
@@ -256,9 +258,24 @@ describe("useAPI composable", () => {
   });
 
   it("should get URL helpers correctly", () => {
-    expect(api.getPublicUrl("test.png")).toMatch(/^\/[^/]+\/[^/]+\/[^/]+\/test\.png$/);
-    //expect(api.getCoreStaticUrl('test.png')).toContain('test.png')
-    //expect(api.getStaticUrl('test.png')).toContain('test.png')
+    // The test runtime config sets the app's base URL to /test/
+    expect(api.getPublicUrl("test.png")).toBe("/test/test.png");
+  });
+
+  it("should preload the given image and video URLs", () => {
+    const images = api.preloadImages(["a.png"]);
+    expect(images).toHaveLength(1);
+    expect(images[0]).toBeInstanceOf(HTMLImageElement);
+    expect(images[0].src).toMatch(/a\.png$/);
+
+    const videos = api.preloadVideos(["b.mp4", "c.mp4"]);
+    expect(videos).toHaveLength(2);
+    expect(videos[0]).toBeInstanceOf(HTMLVideoElement);
+    expect(videos[1].src).toMatch(/c\.mp4$/);
+
+    // The directory-scanning preloaders are gone
+    expect(api.preloadAllImages).toBeUndefined();
+    expect(api.preloadAllVideos).toBeUndefined();
   });
 
   it("should reset app state correctly", () => {

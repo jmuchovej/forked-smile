@@ -155,14 +155,6 @@ export function setupBrowserEnvironment() {
     },
     writable: true,
   });
-
-  // Mock import.meta.env
-  import.meta.env = {
-    VITE_DEPLOY_BASE_PATH: "/test/",
-  };
-
-  // Mock import.meta.url
-  import.meta.url = "http://localhost:3000/src/core/composables/useAPI.js";
 }
 
 // Export mock implementations for direct access if needed
