@@ -1,24 +1,24 @@
 /**
  * Gets random integer between min (inclusive) and max (inclusive)
- * @param {number} min - Minimum value (inclusive)
- * @param {number} max - Maximum value (inclusive)
- * @returns {number} Random integer between min and max
+ * @param min - Minimum value (inclusive)
+ * @param max - Maximum value (inclusive)
+ * @returns Random integer between min and max
  */
-export function randomInt(min, max) {
+export function randomInt(min: number, max: number): number {
   return Math.floor(Math.random() * (Math.floor(max) - Math.ceil(min) + 1) + Math.ceil(min));
 }
 
 /**
  * Shuffles array in place using Fisher-Yates algorithm
- * @param {Array} array - Array to shuffle
- * @returns {Array} New shuffled array
+ * @param array - Array to shuffle
+ * @returns New shuffled array
  */
-export function shuffle(array) {
+export function shuffle<T>(array: readonly T[]): T[] {
   const arrayCopy = array.slice(0);
   for (let i = arrayCopy.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    const temp = arrayCopy[i];
-    arrayCopy[i] = arrayCopy[j];
+    const temp = arrayCopy[i]!;
+    arrayCopy[i] = arrayCopy[j]!;
     arrayCopy[j] = temp;
   }
   return arrayCopy;
@@ -26,11 +26,11 @@ export function shuffle(array) {
 
 /**
  * Samples elements from array without replacement
- * @param {Array} array - Array to sample from
- * @param {number} sampleSize - Number of elements to sample
- * @returns {Array} Array of sampled elements
+ * @param array - Array to sample from
+ * @param sampleSize - Number of elements to sample
+ * @returns Array of sampled elements
  */
-export function sampleWithoutReplacement(array, sampleSize) {
+export function sampleWithoutReplacement<T>(array: readonly T[], sampleSize: number): T[] {
   if (sampleSize > array.length) {
     console.error("sample size larger than array length");
   }
@@ -39,18 +39,22 @@ export function sampleWithoutReplacement(array, sampleSize) {
 
 /**
  * Samples elements from array with replacement, optionally using weights
- * @param {Array} array - Array to sample from
- * @param {number} sampleSize - Number of elements to sample
- * @param {Array<number>} [weights] - Optional array of weights for weighted sampling
- * @returns {Array} Array of sampled elements
+ * @param array - Array to sample from
+ * @param sampleSize - Number of elements to sample
+ * @param weights - Optional array of weights for weighted sampling
+ * @returns Array of sampled elements
  */
-export function sampleWithReplacement(array, sampleSize, weights = undefined) {
+export function sampleWithReplacement<T>(
+  array: readonly T[],
+  sampleSize: number,
+  weights: readonly number[] | undefined = undefined,
+): T[] {
   // if weights are not provided, normal sample with replacement
   if (!weights) {
-    const sample = [];
+    const sample: T[] = [];
     let s = sampleSize;
     while (s > 0) {
-      sample.push(array[randomInt(0, array.length - 1)]);
+      sample.push(array[randomInt(0, array.length - 1)]!);
       s -= 1;
     }
     return sample;
@@ -62,17 +66,17 @@ export function sampleWithReplacement(array, sampleSize, weights = undefined) {
   // divide each weight by the sum of all weights
   const normalizedWeights = weights.map((weight) => weight / sumOfWeights);
 
-  const sample = [];
+  const sample: T[] = [];
   let s = sampleSize;
   while (s > 0) {
     const random = Math.random();
     let i = 0;
-    let sum = normalizedWeights[i];
+    let sum = normalizedWeights[i] ?? 0;
     while (random > sum) {
       i += 1;
-      sum += normalizedWeights[i];
+      sum += normalizedWeights[i] ?? 0;
     }
-    sample.push(array[i]);
+    sample.push(array[i]!);
     s -= 1;
   }
   return sample;
@@ -80,10 +84,10 @@ export function sampleWithReplacement(array, sampleSize, weights = undefined) {
 
 /**
  * Computes Cartesian product of input arrays
- * @param {...Array} arr - Arrays to compute product of
- * @returns {Array} Array containing all combinations
+ * @param arr - Arrays to compute product of
+ * @returns Array containing all combinations
  */
-export function expandProduct(...arr) {
+export function expandProduct(...arr: unknown[][]): unknown[][] {
   // get length of each sub array in arr
   const lengths = arr.map((x) => x.length);
   // get product of lengths
@@ -91,7 +95,13 @@ export function expandProduct(...arr) {
   if (product > 1000) {
     console.warn("That's a whole lot of combinations! Are you sure you want to do that?");
   }
-  return arr.reduce((a, b) => a.flatMap((d) => b.map((e) => [d, e].flat())));
+  return arr.reduce((a, b) => a.flatMap((d) => b.map((e) => [d, e].flat()))) as unknown[][];
+}
+
+/** A value drawn by one of the fakers, tagged so trial renderers can tell it from real data. */
+export interface FakeValue<T = number> {
+  val: T;
+  type: "fake";
 }
 
 /**
@@ -101,11 +111,11 @@ export function expandProduct(...arr) {
 export const fakerDistributions = {
   /**
    * Generates random number from normal distribution
-   * @param {number} mean - Mean of distribution
-   * @param {number} sd - Standard deviation of distribution
-   * @returns {{val: number, type: string}} Object containing random value and type
+   * @param mean - Mean of distribution
+   * @param sd - Standard deviation of distribution
+   * @returns Object containing random value and type
    */
-  rnorm: (mean, sd) => {
+  rnorm: (mean: number, sd: number): FakeValue => {
     let u = 0,
       v = 0;
     while (u === 0) u = Math.random();
@@ -118,36 +128,36 @@ export const fakerDistributions = {
 
   /**
    * Generates random number from uniform distribution
-   * @param {number} min - Minimum value
-   * @param {number} max - Maximum value
-   * @returns {{val: number, type: string}} Object containing random value and type
+   * @param min - Minimum value
+   * @param max - Maximum value
+   * @returns Object containing random value and type
    */
-  runif: (min, max) => ({
+  runif: (min: number, max: number): FakeValue => ({
     val: Math.random() * (max - min) + min,
     type: "fake",
   }),
 
   /**
    * Generates random number from binomial distribution
-   * @param {number} n - Number of trials
-   * @param {number} p - Probability of success
-   * @returns {{val: number, type: string}} Object containing random value and type
+   * @param n - Number of trials
+   * @param p - Probability of success
+   * @returns Object containing random value and type
    */
-  rbinom: (n, p) => ({
+  rbinom: (n: number, p: number): FakeValue => ({
     val: Array(n)
       .fill(0)
-      .reduce((acc) => acc + (Math.random() < p ? 1 : 0), 0),
+      .reduce((acc: number) => acc + (Math.random() < p ? 1 : 0), 0),
     type: "fake",
   }),
 
   /**
    * Generates random number from ex-Gaussian distribution
-   * @param {number} mu - Mean of normal component
-   * @param {number} sigma - Standard deviation of normal component
-   * @param {number} tau - Rate parameter of exponential component
-   * @returns {{val: number, type: string}} Object containing random value and type
+   * @param mu - Mean of normal component
+   * @param sigma - Standard deviation of normal component
+   * @param tau - Rate parameter of exponential component
+   * @returns Object containing random value and type
    */
-  rexGaussian: (mu, sigma, tau) => {
+  rexGaussian: (mu: number, sigma: number, tau: number): FakeValue => {
     const x = distributions.rnorm(0, 1).val;
     const z = distributions.runif(0, 1).val;
     return {
@@ -158,30 +168,30 @@ export const fakerDistributions = {
 
   /**
    * Randomly selects an element from an array of options
-   * @param {Array} options - Array of options to choose from
-   * @returns {{val: *, type: string}} Object containing selected value and type
+   * @param options - Array of options to choose from
+   * @returns Object containing selected value and type
    * @throws {Error} If options array is empty or not an array
    */
-  rchoice: (options) => {
+  rchoice: <T>(options: readonly T[]): FakeValue<T> => {
     if (!Array.isArray(options) || options.length === 0) {
       throw new Error("rchoice requires a non-empty array of options");
     }
     const index = Math.floor(Math.random() * options.length);
     return {
-      val: options[index],
+      val: options[index]!,
       type: "fake",
     };
   },
 
   /**
    * Evaluates any function values in a trial object
-   * @param {Object} trial - Trial object potentially containing function values
-   * @returns {Object} Trial object with functions evaluated
+   * @param trial - Trial object potentially containing function values
+   * @returns Trial object with functions evaluated
    */
-  render: (trial) => {
-    for (let [key, value] of Object.entries(trial)) {
+  render: (trial: Record<string, unknown>): Record<string, unknown> => {
+    for (const [key, value] of Object.entries(trial)) {
       if (typeof value === "function") {
-        trial[key] = value();
+        trial[key] = (value as () => unknown)();
       }
     }
     return trial;
