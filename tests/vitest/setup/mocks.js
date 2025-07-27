@@ -109,6 +109,7 @@ vi.mock("../../../modules/smile/runtime/utils/randomization", () => {
     shuffle: vi.fn(),
     sampleWithReplacement: vi.fn((arr) => arr[0]),
     sampleWithoutReplacement: vi.fn(),
+    createFakerDistributions: vi.fn(() => ({})),
     fakerDistributions: {},
   };
 });

@@ -1,4 +1,6 @@
 /* eslint-disable no-undef */
+import seedrandom from "seedrandom";
+
 import * as random from "../../../../../modules/smile/runtime/utils/randomization";
 
 describe("Randomization tests", () => {
@@ -94,5 +96,33 @@ describe("Randomization tests", () => {
     const combos2 = random.expandProduct([1, 2, 3, 4], [3, 4, 7, 10], [5, 6]);
     // should have 32 combos
     expect(combos2.length).toBe(32);
+  });
+
+  it("should shuffle the same way twice from the same seeded source", () => {
+    const first = random.shuffle([1, 2, 3, 4, 5], seedrandom("s"));
+    const second = random.shuffle([1, 2, 3, 4, 5], seedrandom("s"));
+    expect(first).toEqual(second);
+  });
+
+  it("should never draw a zero-weighted option", () => {
+    const sample = random.sampleWithReplacement(["a", "b"], 1000, [1, 0]);
+    expect(sample).toHaveLength(1000);
+    expect(sample).not.toContain("b");
+  });
+
+  it("should draw the fakers from an injected source", () => {
+    const first = random.createFakerDistributions(seedrandom("f")).runif(0, 1).val;
+    const second = random.createFakerDistributions(seedrandom("f")).runif(0, 1).val;
+    expect(first).toBe(second);
+  });
+
+  it("should reproduce same random number when seed is reset", () => {
+    seedrandom("testseed", { global: true });
+    const testrand1 = Math.random();
+
+    seedrandom("testseed", { global: true });
+    const testrand2 = Math.random();
+
+    expect(testrand1).toBe(testrand2);
   });
 });
