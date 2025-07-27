@@ -12,20 +12,6 @@ import useLog from "../stores/log";
 import useSmileStore from "../stores/smilestore";
 
 /**
- * Gets URL query parameters from the current window location
- * @returns {Object} Dictionary of query parameter key-value pairs
- */
-export function getQueryParams() {
-  const queryString = window.location.search;
-  const urlParams = new URLSearchParams(queryString);
-  const queryDict = {};
-  for (const [key, value] of urlParams.entries()) {
-    queryDict[key] = value;
-  }
-  return queryDict;
-}
-
-/**
  * Processes URL query parameters to determine recruitment service and store participant info
  * @param {Object} query - Query parameters object
  * @param {string} service - Recruitment service name ('prolific', 'cloudresearch', 'mturk', 'citizensci')
