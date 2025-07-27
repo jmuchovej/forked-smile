@@ -263,10 +263,7 @@ export class SmileAPI {
    * @returns {void}
    */
   setAppComponent(key, value) {
-    if (!this.store.config.global_app_components) {
-      this.store.config.global_app_components = {};
-    }
-    this.store.config.global_app_components[key] = value;
+    this.store.browserEphemeral.appComponents[key] = value;
   }
 
   /**
@@ -275,48 +272,42 @@ export class SmileAPI {
    * @returns {Object|undefined} The component if found, undefined otherwise
    */
   getAppComponent(key) {
-    if (
-      !this.store.config.global_app_components ||
-      !(key in this.store.config.global_app_components)
-    ) {
+    if (!(key in this.store.browserEphemeral.appComponents)) {
       this.logStore.error("SMILE API: getAppComponent() key not found:", key);
       return undefined;
     }
-    return this.store.config.global_app_components[key];
+    return this.store.browserEphemeral.appComponents[key];
   }
 
   // Config management
   /**
-   * Sets a runtime configuration value. If the key exists in the main config,
-   * updates it there. Otherwise stores it in the runtime config object.
-   * Also updates the smileConfig in store data without global components.
+   * Sets a runtime configuration value. The resolved settings are read-only, so
+   * the value goes into the runtime section of the ephemeral state, and the
+   * configuration snapshot recorded with the participant's data is refreshed to
+   * carry that section.
    * @param {string} key - The configuration key to set
    * @param {*} value - The value to set for the configuration key
    * @returns {void}
    */
   setRuntimeConfig(key, value) {
-    if (key in this.store.config) {
-      this.store.config[key] = value;
-    } else {
-      if (!this.store.config.runtime) {
-        this.store.config.runtime = {};
-      }
-      this.store.config.runtime[key] = value;
-    }
-    const { global_app_components, ...configWithoutComponents } = this.store.config;
-    this.store.data.smileConfig = configWithoutComponents;
+    this.store.browserEphemeral.runtimeConfig[key] = value;
+    const { firebase, ...settings } = this.store.config;
+    this.store.data.smileConfig = {
+      ...settings,
+      runtime: { ...this.store.browserEphemeral.runtimeConfig },
+    };
   }
 
   /**
-   * Gets a configuration value by key, checking both main config and runtime config
+   * Gets a configuration value by key, checking the resolved settings and then the runtime section
    * @param {string} key - The configuration key to retrieve
    * @returns {*|null} The configuration value if found, null otherwise
    */
   getConfig(key) {
     if (key in this.store.config) {
       return this.store.config[key];
-    } else if (key in this.store.config.runtime) {
-      return this.store.config.runtime[key];
+    } else if (key in this.store.browserEphemeral.runtimeConfig) {
+      return this.store.browserEphemeral.runtimeConfig[key];
     } else {
       this.logStore.error("SMILE API: getConfig() key not found", key);
       return null;
@@ -414,12 +405,11 @@ export class SmileAPI {
   isBrowserTooSmall() {
     let val = false;
     if (
-      this.store.config.windowsizerAggressive === true &&
+      this.getConfig("windowsizerAggressive") === true &&
       this.store.data.verifiedVisibility === true
     ) {
-      val =
-        window.innerWidth < this.store.config.windowsizerRequest.width + 40 ||
-        window.innerHeight < this.store.config.windowsizerRequest.height + 40;
+      const request = this.getConfig("windowsizerRequest");
+      val = window.innerWidth < request.width + 40 || window.innerHeight < request.height + 40;
     }
     return val;
   }

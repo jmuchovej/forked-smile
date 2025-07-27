@@ -164,6 +164,20 @@ describe("smilestore", () => {
       expect(reloaded.isDBConnected).toBe(false);
     });
 
+    it("starts with no runtime overrides or app components and keeps neither across a page load", async () => {
+      expect(store.browserEphemeral.runtimeConfig).toEqual({});
+      expect(store.browserEphemeral.appComponents).toEqual({});
+
+      store.browserEphemeral.runtimeConfig.payrate = "$15/hour";
+      store.browserEphemeral.appComponents.banner = { name: "Banner" };
+      await nextTick();
+      expect(localStorage.getItem(STORAGE_KEY) ?? "").not.toContain("payrate");
+
+      const reloaded = await freshStore();
+      expect(reloaded.browserEphemeral.runtimeConfig).toEqual({});
+      expect(reloaded.browserEphemeral.appComponents).toEqual({});
+    });
+
     it("does not persist developer state outside development", async () => {
       store.dev.showConsoleBar = true;
       store.dev.notificationFilter = "All";

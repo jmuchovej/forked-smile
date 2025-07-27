@@ -294,30 +294,40 @@ describe("useAPI composable", () => {
   });
 
   it("should manage app components correctly", () => {
-    api.setAppComponent("test", "TestComponent");
-    expect(api.config.global_app_components.test).toBe("TestComponent");
+    const Banner = { name: "Banner" };
+    api.setAppComponent("banner", Banner);
+    expect(api.getAppComponent("banner")).toEqual(Banner);
+    expect(api.store.browserEphemeral.appComponents.banner).toEqual(Banner);
 
-    expect(api.getAppComponent("test")).toBe("TestComponent");
+    // Components are registered, never written into the settings
+    expect(api.config.global_app_components).toBeUndefined();
+    expect(api.getAppComponent("missing")).toBeUndefined();
+    expect(api.logStore.error).toHaveBeenCalled();
   });
 
   it("should manage runtime config correctly", () => {
-    // Test setting existing config
-    api.setRuntimeConfig("mode", "testing");
-    expect(api.config.mode).toBe("testing");
+    // Overrides live in the runtime section; the resolved settings stay read-only
+    api.setRuntimeConfig("autoSave", false);
+    api.setRuntimeConfig("payrate", "$15/hour");
+    expect(api.getConfig("autoSave")).toBe(false);
+    expect(api.getConfig("payrate")).toBe("$15/hour");
+    expect(api.config.runtime).toBeUndefined();
+    expect(api.store.browserEphemeral.runtimeConfig).toEqual({
+      autoSave: false,
+      payrate: "$15/hour",
+    });
 
-    // Test setting new runtime config
-    api.setRuntimeConfig("newSetting", "value");
-    expect(api.config.runtime.newSetting).toBe("value");
+    // Top-level settings are read from the resolved settings
+    expect(api.getConfig("mode")).toBe("development");
 
-    // Test getting existing config
-    expect(api.getConfig("mode")).toBe("testing");
+    // The recorded configuration snapshot carries the runtime section and no credentials
+    expect(api.data.smileConfig.runtime).toEqual({ autoSave: false, payrate: "$15/hour" });
+    expect(api.data.smileConfig.firebase).toBeUndefined();
+    expect(api.data.smileConfig.mode).toBe("development");
 
-    // Test getting runtime config
-    expect(api.getConfig("newSetting")).toBe("value");
-
-    // Test getting non-existent config
-    expect(api.getConfig("nonExistent")).toBeNull();
-    //expect(errorSpy).toHaveBeenCalled()
+    // Unknown keys are null and logged
+    expect(api.getConfig("missing")).toBeNull();
+    expect(api.logStore.error).toHaveBeenCalled();
   });
 
   it("should handle logging correctly", () => {

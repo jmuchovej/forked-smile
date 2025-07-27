@@ -93,6 +93,10 @@ export interface BrowserEphemeralState {
   dbConnected: boolean;
   dbChanges: boolean;
   urls: Record<string, string>;
+  /** Values set with `setRuntimeConfig`, kept apart from the resolved settings. */
+  runtimeConfig: Record<string, unknown>;
+  /** Components registered with `setAppComponent`. */
+  appComponents: Record<string, unknown>;
 }
 
 /** What the browser reports about itself, with the looked-up IP address. */
@@ -144,8 +148,8 @@ export interface DataRecord {
   routeOrder: RouteRecord[];
   conditions: Record<string, unknown>;
   randomizedRoutes: Record<string, unknown>;
-  /** The resolved settings without the Firebase credentials. */
-  smileConfig: Omit<SmileSettings, "firebase">;
+  /** The resolved settings without the Firebase credentials, plus any runtime overrides. */
+  smileConfig: Omit<SmileSettings, "firebase"> & { runtime?: Record<string, unknown> };
   studyData: unknown[];
   /** Properties added with `recordProperty`. */
   [property: string]: unknown;
@@ -305,6 +309,8 @@ const initBrowserEphemeral: BrowserEphemeralState = {
   steppers: {}, // Store for HStepper instances
   dbConnected: false,
   dbChanges: true,
+  runtimeConfig: {},
+  appComponents: {},
   urls: {
     prolific: "?PROLIFIC_PID=XXXX&STUDY_ID=XXXX&SESSION_ID=XXXXX#/welcome/prolific/",
     cloudresearch:
