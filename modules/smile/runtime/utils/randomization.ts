@@ -122,7 +122,7 @@ export interface FakeValue<T = number> {
  * @returns The faker object
  */
 export function createFakerDistributions(rng: Rng = Math.random) {
-  return {
+  const faker = {
     /**
      * Generates random number from normal distribution
      * @param mean - Mean of distribution
@@ -172,8 +172,8 @@ export function createFakerDistributions(rng: Rng = Math.random) {
      * @returns Object containing random value and type
      */
     rexGaussian: (mu: number, sigma: number, tau: number): FakeValue => {
-      const x = distributions.rnorm(0, 1).val;
-      const z = distributions.runif(0, 1).val;
+      const x = faker.rnorm(0, 1).val;
+      const z = faker.runif(0, 1).val;
       return {
         val: mu + sigma * x + tau * -Math.log(z),
         type: "fake",
@@ -211,6 +211,7 @@ export function createFakerDistributions(rng: Rng = Math.random) {
       return trial;
     },
   };
+  return faker;
 }
 
 /**

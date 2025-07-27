@@ -110,6 +110,12 @@ describe("Randomization tests", () => {
     expect(sample).not.toContain("b");
   });
 
+  it("should draw a finite ex-Gaussian value", () => {
+    const { val, type } = random.fakerDistributions.rexGaussian(0, 1, 1);
+    expect(Number.isFinite(val)).toBe(true);
+    expect(type).toBe("fake");
+  });
+
   it("should draw the fakers from an injected source", () => {
     const first = random.createFakerDistributions(seedrandom("f")).runif(0, 1).val;
     const second = random.createFakerDistributions(seedrandom("f")).runif(0, 1).val;
