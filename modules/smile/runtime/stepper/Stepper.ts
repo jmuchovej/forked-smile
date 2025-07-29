@@ -21,7 +21,7 @@ export interface StepperLog {
 export interface StepperStore {
   config: { localStorageKey: string };
   browserPersisted: {
-    viewSteppers: Record<string, { data: { stepperState: SerializedStepper } }>;
+    viewSteppers: Record<string, { data?: { stepperState: SerializedStepper } }>;
   };
 }
 

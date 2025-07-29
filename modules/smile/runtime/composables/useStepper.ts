@@ -27,7 +27,7 @@ import useSmileStore from "../stores/smilestore";
  * The stepper provides functionality for managing multi-step processes and
  * tracking state within experiment views.
  */
-export function useStepper(view) {
+export function useStepper(view: string): Stepper {
   const smilestore = useSmileStore();
   const log = useLog();
 
@@ -44,8 +44,9 @@ export function useStepper(view) {
       try {
         log.debug("STEPPER: Loading saved stepper state from smilestore for view", view);
         stepper = new Stepper({ serializedState: savedState.stepperState, store: smilestore, log });
-      } catch (error) {
-        log.error("STEPPER: Failed to load saved state, creating new stepper:", error.message);
+      } catch (error: unknown) {
+        const message = error instanceof Error ? error.message : String(error);
+        log.error("STEPPER: Failed to load saved state, creating new stepper:", message);
         stepper = new Stepper({
           id: "/",
           parent: null,
@@ -62,7 +63,7 @@ export function useStepper(view) {
     // Register stepper if not already registered
     //console.log('STEPPER: Registering stepper for view', stepper.name)
     if (view) {
-      stepper = smilestore.registerStepper(view, stepper);
+      stepper = smilestore.registerStepper(view, stepper) ?? stepper;
     }
   }
 
