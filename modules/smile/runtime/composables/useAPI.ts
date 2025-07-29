@@ -18,11 +18,19 @@
 import seedrandom from "seedrandom";
 import { v4 as uuidv4 } from "uuid";
 import { reactive } from "vue";
+import type { RouteLocationNormalizedLoaded, Router } from "vue-router";
 
 import { navigateTo, useRoute, useRouter, useRuntimeConfig } from "#app";
 
+import type { SmileSettings } from "../settings";
 import useLog from "../stores/log";
 import useSmileStore from "../stores/smilestore";
+import type {
+  BrowserPersistedState,
+  DataRecord,
+  DevState,
+  PrivateData,
+} from "../stores/smilestore";
 import {
   randomInt,
   shuffle,
@@ -31,6 +39,12 @@ import {
   fakerDistributions,
 } from "../utils/randomization";
 import { useTimeline } from "./useTimeline";
+import type { TimelineAccess } from "./useTimeline";
+
+/** The smile store as the composable returns it. */
+export type SmileStore = ReturnType<typeof useSmileStore>;
+/** The log store as the composable returns it. */
+export type LogStore = ReturnType<typeof useLog>;
 
 /**
  * SmileAPI class provides core functionality for SMILE experiments
@@ -39,29 +53,47 @@ import { useTimeline } from "./useTimeline";
  * and other core functionality needed for running SMILE experiments. It serves as the primary interface
  * between experiment components and the underlying application infrastructure.
  *
- * @property {Object} store - Smile store instance containing application state
- * @property {Object} logStore - Logging store for application logging
- * @property {Object} route - Vue Router route object for current route
- * @property {Object} router - Vue Router instance for navigation
- * @property {Object} timeline - Timeline instance for managing view sequence
- * @property {Object} config - Application configuration from store
- * @property {Object} data - Application data from store
- * @property {Object} private - Private data from store
- * @property {Object} all_data - Combined private and public data
- * @property {Object} all_config - Combined bro, dev, github and main configs
- * @property {Object} urls - Global URL configurations
- * @property {Object} log - Logging methods interface
+ * @property store - Smile store instance containing application state
+ * @property logStore - Logging store for application logging
+ * @property route - Vue Router route object for current route
+ * @property router - Vue Router instance for navigation
+ * @property timeline - Timeline instance for managing view sequence
+ * @property config - Application configuration from store
+ * @property data - Application data from store
+ * @property private - Private data from store
+ * @property all_data - Combined private and public data
+ * @property all_config - Combined browser-persisted, dev and main configs
+ * @property urls - Global URL configurations
+ * @property log - Logging methods interface
  */
 export class SmileAPI {
+  store: SmileStore;
+  logStore: LogStore;
+  route: RouteLocationNormalizedLoaded;
+  router: Router;
+  timeline: TimelineAccess;
+  config: SmileSettings;
+  data: DataRecord;
+  private: PrivateData;
+  all_data: { private: PrivateData; data: DataRecord };
+  all_config: { browserPersisted: BrowserPersistedState; dev: DevState; config: SmileSettings };
+  urls: Record<string, string>;
+
   /**
    * Creates a new SmileAPI instance
-   * @param {Object} store - The Smile store instance containing application state
-   * @param {Object} logStore - The logging store for application logging
-   * @param {Object} route - Vue Router route object for current route
-   * @param {Object} router - Vue Router instance for navigation
-   * @param {Object} timeline - Timeline instance for managing view sequence
+   * @param store - The Smile store instance containing application state
+   * @param logStore - The logging store for application logging
+   * @param route - Vue Router route object for current route
+   * @param router - Vue Router instance for navigation
+   * @param timeline - Timeline instance for managing view sequence
    */
-  constructor(store, logStore, route, router, timeline) {
+  constructor(
+    store: SmileStore,
+    logStore: LogStore,
+    route: RouteLocationNormalizedLoaded,
+    router: Router,
+    timeline: TimelineAccess,
+  ) {
     this.store = store;
     this.logStore = logStore;
     this.route = route;
@@ -76,7 +108,6 @@ export class SmileAPI {
     this.all_config = {
       browserPersisted: store.browserPersisted,
       dev: store.dev,
-      code: store.config.github,
       config: store.config,
     };
     this.urls = store.browserEphemeral.urls;
