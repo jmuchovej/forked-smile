@@ -7,17 +7,23 @@ import { onKeyDown, onKeyPressed, onKeyUp, useMouse, useMousePressed } from "@vu
  * - All methods and properties from the stepper
  */
 import { ref, reactive, computed, watch } from "vue";
+import type { Component, ComputedRef, Ref } from "vue";
+import type { RouteLocationNormalizedLoaded, Router } from "vue-router";
 
 import { useRoute, useRouter } from "#app";
 
+import type { Stepper, VisualizedStep } from "../stepper/Stepper";
+import type { StepData, StepId } from "../stepper/StepState";
 import useLog from "../stores/log";
 import useSmileStore from "../stores/smilestore";
 import { SmileAPI } from "./useAPI";
+import type { LogStore, SmileStore } from "./useAPI";
 import { useStepper } from "./useStepper";
 import { useTimeline } from "./useTimeline";
+import type { TimelineAccess } from "./useTimeline";
 
 // Singleton instance
-let viewAPIInstance = null;
+let viewAPIInstance: ViewAPI | null = null;
 
 /**
  * ViewAPI class extends SmileAPI with view-specific functionality
@@ -28,17 +34,40 @@ let viewAPIInstance = null;
  * - Data recording capabilities
  * - Mouse and keyboard event handlers
  */
-class ViewAPI extends SmileAPI {
-  constructor(store, logStore, route, router, timeline) {
+export class ViewAPI extends SmileAPI {
+  _route: RouteLocationNormalizedLoaded;
+  /** The current route's name, which keys the view's stepper. */
+  _page: ComputedRef<string>;
+  _stepper: ComputedRef<Stepper>;
+  _dataAlongPath: Ref<StepData[] | null>;
+  _path: Ref<StepId[] | null>;
+  _pathString: Ref<string>;
+  _index: Ref<number | null>;
+  _stateMachine: Ref<VisualizedStep | null>;
+  _gvars: Ref<StepData>;
+  componentRegistry: Map<string, Component>;
+  onKeyDown: typeof onKeyDown;
+  onKeyPressed: typeof onKeyPressed;
+  onKeyUp: typeof onKeyUp;
+  useMouse: typeof useMouse;
+  useMousePressed: typeof useMousePressed;
+
+  constructor(
+    store: SmileStore,
+    logStore: LogStore,
+    route: RouteLocationNormalizedLoaded,
+    router: Router,
+    timeline: TimelineAccess,
+  ) {
     super(store, logStore, route, router, timeline);
 
     // Store route as a class property
     this._route = route;
 
     // Make page reactive using computed
-    this._page = computed(() => this._route.name);
+    this._page = computed(() => String(this._route.name ?? ""));
     this._stepper = computed(() => {
-      const stepper = useStepper(this._route.name, this.update);
+      const stepper = useStepper(this._page.value);
       stepper.setOnModify(() => this.updateStepper());
       return stepper;
     });
