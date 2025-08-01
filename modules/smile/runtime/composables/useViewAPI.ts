@@ -2,7 +2,7 @@ import { onKeyDown, onKeyPressed, onKeyUp, useMouse, useMousePressed } from "@vu
 /**
  * @module useViewAPI
  * @description Creates a view-specific API instance that combines core API functionality with stepper controls
- * @returns {Object} A reactive object containing:
+ * @returns A reactive object containing:
  * - All methods and properties from the core API
  * - All methods and properties from the stepper
  */
@@ -13,7 +13,7 @@ import type { RouteLocationNormalizedLoaded, Router } from "vue-router";
 import { useRoute, useRouter } from "#app";
 
 import type { Stepper, VisualizedStep } from "../stepper/Stepper";
-import type { StepData, StepId } from "../stepper/StepState";
+import type { StepData, StepId, StepState } from "../stepper/StepState";
 import useLog from "../stores/log";
 import useSmileStore from "../stores/smilestore";
 import { SmileAPI } from "./useAPI";
@@ -21,6 +21,18 @@ import type { LogStore, SmileStore } from "./useAPI";
 import { useStepper } from "./useStepper";
 import { useTimeline } from "./useTimeline";
 import type { TimelineAccess } from "./useTimeline";
+
+/** Variables kept in the stepper's root data, which survive a page reload. */
+export type PersistedVars = Record<string, unknown> & {
+  /** Whether a persisted variable has been set */
+  isDefined: (key: string) => boolean;
+};
+
+/** A step's data value that stands for a registered component. */
+interface ComponentPlaceholder {
+  __vueComponent?: boolean;
+  componentName?: string;
+}
 
 // Singleton instance
 let viewAPIInstance: ViewAPI | null = null;
@@ -107,43 +119,42 @@ export class ViewAPI extends SmileAPI {
    * @name steps
    * @memberof ViewAPI
    * @instance
-   * @type {Stepper}
    * @description Provides direct access to the underlying Stepper state machine instance.
    * This allows advanced manipulation of the state machine when needed.
    */
-  get steps() {
+  get steps(): Stepper | null {
     if (!this._stepper.value) return null;
     return this._stepper.value;
   }
 
   /**
    * Checks if there is a next step available in the stepper.
-   * @returns {boolean} True if there is a next step available, false otherwise.
+   * @returns True if there is a next step available, false otherwise.
    * @memberof ViewAPI
    * @instance
    */
-  hasNextStep() {
+  hasNextStep(): boolean {
     return this._stepper.value.hasNext();
   }
 
   /**
    * Checks if there is a previous step available in the stepper.
-   * @returns {boolean} True if there is a previous step available, false otherwise.
+   * @returns True if there is a previous step available, false otherwise.
    * @memberof ViewAPI
    * @instance
    */
-  hasPrevStep() {
+  hasPrevStep(): boolean {
     return this._stepper.value.hasPrev();
   }
 
   /**
    * Checks if there are any steps in the stepper.
    * Calls on the root stepper to check for steps, avoiding leaf node checks if none exist.
-   * @returns {boolean} True if there are steps in the stepper, false otherwise.
+   * @returns True if there are steps in the stepper, false otherwise.
    * @memberof ViewAPI
    * @instance
    */
-  hasSteps() {
+  hasSteps(): boolean {
     // has steps calls on the root to find if it has steps
     // if not then no need to check for leaves
     return this._stepper.value.hasSteps();
@@ -152,11 +163,11 @@ export class ViewAPI extends SmileAPI {
   /**
    * Advances to the next step in the stepper.
    * Updates the stepper state if a next step exists.
-   * @returns {Object|null} The next state object if one exists, null otherwise
+   * @returns The next state object if one exists, null otherwise
    * @memberof ViewAPI
    * @instance
    */
-  goNextStep() {
+  goNextStep(): StepState | null {
     let next = this._stepper.value.next();
     if (next !== null) {
       this._updateStepperState(next);
@@ -167,11 +178,11 @@ export class ViewAPI extends SmileAPI {
   /**
    * Returns to the previous step in the stepper.
    * Updates the stepper state if a previous step exists.
-   * @returns {Object|null} The previous state object if one exists, null otherwise
+   * @returns The previous state object if one exists, null otherwise
    * @memberof ViewAPI
    * @instance
    */
-  goPrevStep() {
+  goPrevStep(): StepState | null {
     let prev = this._stepper.value.prev();
     if (prev !== null) {
       this._updateStepperState(prev);
@@ -182,11 +193,10 @@ export class ViewAPI extends SmileAPI {
   /**
    * Resets the stepper to its first step.
    * Updates the stepper state after resetting to the initial position.
-   * @returns {void}
    * @memberof ViewAPI
    * @instance
    */
-  goFirstStep() {
+  goFirstStep(): void {
     this._stepper.value.reset();
     this._updateStepperState(this._stepper.value);
   }
@@ -194,12 +204,11 @@ export class ViewAPI extends SmileAPI {
   /**
    * Navigates to a specific step by path.
    * Updates the stepper state after navigating to the specified path.
-   * @param {string} path - The path of the step to navigate to
-   * @returns {void}
+   * @param path - The path of the step to navigate to
    * @memberof ViewAPI
    * @instance
    */
-  goToStep(path) {
+  goToStep(path: StepId[] | string): void {
     this._stepper.value.goTo(path);
     this._updateStepperState(this._stepper.value);
   }
@@ -208,11 +217,11 @@ export class ViewAPI extends SmileAPI {
    * Gets the current step index among leaf nodes in the stepper.
    * The step index represents the position of the current path string
    * within the flattened array of leaf nodes.
-   * @returns {number} The zero-based index of the current step, or -1 if not found
+   * @returns The zero-based index of the current step, or -1 if not found
    * @memberof ViewAPI
    * @instance
    */
-  get stepIndex() {
+  get stepIndex(): number {
     const leafNodes = this._stepper.value.leafNodes;
     return leafNodes.indexOf(this._pathString.value);
   }
@@ -220,11 +229,11 @@ export class ViewAPI extends SmileAPI {
   /**
    * Gets the current block index in the stepper.
    * The block index represents the position within the current block of steps.
-   * @returns {number} The zero-based index within the current block
+   * @returns The zero-based index within the current block
    * @memberof ViewAPI
    * @instance
    */
-  get blockIndex() {
+  get blockIndex(): number | null {
     return this._stepper.value.blockIndex;
   }
 
@@ -232,11 +241,11 @@ export class ViewAPI extends SmileAPI {
    * Gets the current path as a string representation.
    * The path string is a forward-slash delimited string of step names representing
    * the current location in the stepper (e.g. "trial/block1/step2").
-   * @returns {string} The current path string
+   * @returns The current path string
    * @memberof ViewAPI
    * @instance
    */
-  get pathString() {
+  get pathString(): string {
     return this._pathString.value;
   }
 
@@ -244,79 +253,79 @@ export class ViewAPI extends SmileAPI {
    * Gets the current path as an array.
    * The path array contains the sequence of step names representing the current
    * location in the stepper (e.g. ['trial', 'block1', 'step2']).
-   * @returns {string[]} The current path array
+   * @returns The current path array
    * @memberof ViewAPI
    * @instance
    */
-  get path() {
+  get path(): StepId[] | null {
     return this._path.value;
   }
 
   /**
    * Gets the total number of leaf nodes in the stepper.
    * This represents the total number of steps in the sequence, excluding any parent/container nodes.
-   * @returns {number} The total number of leaf nodes
+   * @returns The total number of leaf nodes
    * @memberof ViewAPI
    * @instance
    */
-  get length() {
+  get length(): number {
     return this._stepper.value.countLeafNodes;
   }
 
   /**
    * Checks if the current step is the last step in the sequence.
    * This compares the current step index against the total number of steps.
-   * @returns {boolean} True if this is the last step, false otherwise
+   * @returns True if this is the last step, false otherwise
    * @memberof ViewAPI
    * @instance
    */
-  isLastStep() {
+  isLastStep(): boolean {
     return this.stepIndex === this.nSteps - 1;
   }
 
   /**
    * Checks if the current step is the last step in the current block.
    * This compares the current block index against the total length of the block.
-   * @returns {boolean} True if this is the last step in the block, false otherwise
+   * @returns True if this is the last step in the block, false otherwise
    * @memberof ViewAPI
    * @instance
    */
-  isLastBlockStep() {
+  isLastBlockStep(): boolean {
     return this.blockIndex === this.blockLength - 1;
   }
 
   /**
    * Gets the number of steps in the current block.
    * This represents the total number of steps at the current level in the stepper hierarchy.
-   * @returns {number} The number of steps in the current block
+   * @returns The number of steps in the current block
    * @memberof ViewAPI
    * @instance
    */
-  get blockLength() {
+  get blockLength(): number {
     return this._stepper.value.blockLength;
   }
 
   /**
    * Gets the total number of leaf nodes in the stepper.
    * This is an alias for nSteps that represents the total number of steps in the sequence.
-   * @returns {number} The total number of leaf nodes
+   * @returns The total number of leaf nodes
    * @memberof ViewAPI
    * @instance
    * @see nSteps
    */
-  get stepLength() {
+  get stepLength(): number {
     return this._stepper.value.countLeafNodes;
   }
 
   /**
    * Alias for stepLength.
    * Returns the total number of leaf nodes in the stepper.
-   * @returns {number} The total number of leaf nodes
+   * @returns The total number of leaf nodes
    * @memberof ViewAPI
    * @instance
    * @see stepLength
    */
-  get nSteps() {
+  get nSteps(): number {
     return this.stepLength;
   }
 
@@ -351,7 +360,7 @@ export class ViewAPI extends SmileAPI {
    * Getter that provides access to persisted variables stored in the stepper's root data.
    * Creates a recursive proxy to handle nested object access and updates.
    *
-   * @returns {Proxy} A proxy object that provides access to persisted variables with:
+   * @returns A proxy object that provides access to persisted variables with:
    *   - get: Returns persisted values and the isDefined() helper method
    *   - set: Updates persisted values and triggers stepper update
    * @memberof ViewAPI
@@ -369,37 +378,38 @@ export class ViewAPI extends SmileAPI {
    *   // Variable exists
    * }
    */
-  get persist() {
+  get persist(): PersistedVars {
     if (!this._stepper.value.root.data.gvars) {
       this._stepper.value.root.data.gvars = {};
     }
     const self = this; // capture the outer this context
+    const gvars = this._stepper.value.root.data.gvars as Record<string, unknown>;
 
-    const isDefined = (key) => key in this._stepper.value.root.data.gvars;
+    const isDefined = (key: string) => key in gvars;
 
-    const createRecursiveProxy = (target) => {
+    const createRecursiveProxy = (target: Record<string, unknown>): PersistedVars => {
       return new Proxy(target, {
         get: (target, prop) => {
           if (prop === "isDefined") {
             return isDefined;
           }
-          const value = target[prop];
+          const value = Reflect.get(target, prop);
           if (value && typeof value === "object" && !Array.isArray(value)) {
-            return createRecursiveProxy(value);
+            return createRecursiveProxy(value as Record<string, unknown>);
           }
           return value;
         },
         set: (target, prop, value) => {
-          target[prop] = value;
+          Reflect.set(target, prop, value);
           setTimeout(() => {
             self.updateStepper();
           }, 2);
           return true;
         },
-      });
+      }) as PersistedVars;
     };
 
-    return createRecursiveProxy(this._stepper.value.root.data.gvars);
+    return createRecursiveProxy(gvars);
   }
 
   /**
@@ -408,12 +418,11 @@ export class ViewAPI extends SmileAPI {
    * @method clearPersist
    * @memberof ViewAPI
    * @instance
-   * @returns {void}
    * @example
    * // Clear all persisted variables
    * api.clearPersist()
    */
-  clearPersist() {
+  clearPersist(): void {
     this._gvars.value = reactive({});
     this._stepper.value.root.data.gvars = {};
     this._saveStepperState();
@@ -438,58 +447,57 @@ export class ViewAPI extends SmileAPI {
 
   /**
    * Starts a named timer by storing the current timestamp in persisted variables
-   * @param {string} [name='default'] - The name of the timer to start
-   * @returns {void}
+   * @param name - The name of the timer to start
    * @memberof ViewAPI
    * @instance
    */
-  startTimer(name = "default") {
+  startTimer(name = "default"): void {
     this.persist[`startTime_${name}`] = Date.now();
   }
 
   /**
    * Checks if a named timer has been started
-   * @param {string} [name='default'] - The name of the timer to check
-   * @returns {boolean} True if the timer exists and has been started, false otherwise
+   * @param name - The name of the timer to check
+   * @returns The timer's start time if it has been started, false otherwise
    * @memberof ViewAPI
    * @instance
    */
-  isTimerStarted(name = "default") {
+  isTimerStarted(name = "default"): number | false {
     const timerKey = `startTime_${name}`;
-    return this.persist.isDefined(timerKey) ? this.persist[timerKey] : false;
+    return this.persist.isDefined(timerKey) ? (this.persist[timerKey] as number) : false;
   }
 
   /**
    * Gets the elapsed time in milliseconds since a named timer was started
-   * @param {string} [name='default'] - The name of the timer to check
-   * @returns {number} Elapsed time in milliseconds
+   * @param name - The name of the timer to check
+   * @returns Elapsed time in milliseconds
    * @memberof ViewAPI
    * @instance
    */
-  elapsedTime(name = "default") {
-    return Date.now() - this.persist[`startTime_${name}`];
+  elapsedTime(name = "default"): number {
+    return Date.now() - (this.persist[`startTime_${name}`] as number);
   }
 
   /**
    * Gets the elapsed time in seconds since a named timer was started
-   * @param {string} [name='default'] - The name of the timer to check
-   * @returns {number} Elapsed time in seconds
+   * @param name - The name of the timer to check
+   * @returns Elapsed time in seconds
    * @memberof ViewAPI
    * @instance
    */
-  elapsedTimeInSeconds(name = "default") {
-    return (Date.now() - this.persist[`startTime_${name}`]) / 1000;
+  elapsedTimeInSeconds(name = "default"): number {
+    return (Date.now() - (this.persist[`startTime_${name}`] as number)) / 1000;
   }
 
   /**
    * Gets the elapsed time in minutes since a named timer was started
-   * @param {string} [name='default'] - The name of the timer to check
-   * @returns {number} Elapsed time in minutes
+   * @param name - The name of the timer to check
+   * @returns Elapsed time in minutes
    * @memberof ViewAPI
    * @instance
    */
-  elapsedTimeInMinutes(name = "default") {
-    return (Date.now() - this.persist[`startTime_${name}`]) / 60000;
+  elapsedTimeInMinutes(name = "default"): number {
+    return (Date.now() - (this.persist[`startTime_${name}`] as number)) / 60000;
   }
 
   /**
@@ -528,7 +536,7 @@ export class ViewAPI extends SmileAPI {
 
   /**
    * Gets merged data from all steps in the current path (parent blocks + current step)
-   * @returns {Object|null} Merged data object containing properties from all steps in current path, or null if no path data exists
+   * @returns Merged data object containing properties from all steps in current path, or null if no path data exists
    * @memberof ViewAPI
    * @instance
    * @example
@@ -540,16 +548,17 @@ export class ViewAPI extends SmileAPI {
    * // Modify data (changes are saved to current step)
    * api.stepData.response = 'new value'
    */
-  get stepData() {
-    if (!this._dataAlongPath.value) return null;
+  get stepData(): StepData | null {
+    const dataAlongPath = this._dataAlongPath.value;
+    if (!dataAlongPath) return null;
 
     const mergedData = computed(() => {
-      return this._dataAlongPath.value.reduce((merged, item) => {
+      return dataAlongPath.reduce<StepData>((merged, item) => {
         return { ...merged, ...item };
       }, {});
     });
 
-    const createRecursiveProxy = (obj) => {
+    const createRecursiveProxy = (obj: unknown): unknown => {
       if (obj === null || typeof obj !== "object") {
         return obj;
       }
@@ -557,16 +566,16 @@ export class ViewAPI extends SmileAPI {
       if (Array.isArray(obj)) {
         return new Proxy(obj, {
           get: (target, prop) => {
-            const value = target[prop];
-            if (typeof prop === "string" && !isNaN(prop)) {
+            const value = Reflect.get(target, prop);
+            if (typeof prop === "string" && !isNaN(Number(prop))) {
               return createRecursiveProxy(value);
             }
             return value;
           },
           set: (target, prop, value) => {
-            target[prop] = value;
+            Reflect.set(target, prop, value);
             if (this._stepper.value.currentData) {
-              this._stepper.value.currentData[prop] = value;
+              Reflect.set(this._stepper.value.currentData, prop, value);
               this._saveStepperState();
             }
             return true;
@@ -576,13 +585,13 @@ export class ViewAPI extends SmileAPI {
 
       return new Proxy(obj, {
         get: (target, prop) => {
-          const value = target[prop];
+          const value = Reflect.get(target, prop);
           return createRecursiveProxy(value);
         },
         set: (target, prop, value) => {
-          target[prop] = value;
+          Reflect.set(target, prop, value);
           if (this._stepper.value.currentData) {
-            this._stepper.value.currentData[prop] = value;
+            Reflect.set(this._stepper.value.currentData, prop, value);
             this._saveStepperState();
           }
           return true;
@@ -590,14 +599,14 @@ export class ViewAPI extends SmileAPI {
       });
     };
 
-    return createRecursiveProxy(mergedData.value);
+    return createRecursiveProxy(mergedData.value) as StepData;
   }
 
   /**
    * Gets the data only from the current leaf node of the current path.
    * This is similar to stepData but only includes data from the current leaf node,
    * not the entire path. Works with nested objects and arrays through a proxy.
-   * @returns {Proxy|null} A proxy object for the current leaf node's data, or null if no data exists
+   * @returns A proxy object for the current leaf node's data, or null if no data exists
    * @memberof ViewAPI
    * @instance
    * @example
@@ -613,10 +622,11 @@ export class ViewAPI extends SmileAPI {
    * // Work with arrays
    * api.stepDataLeaf.myArray[0] = 'first item'
    */
-  get stepDataLeaf() {
-    if (!this._stepper.value?.currentData) return null;
+  get stepDataLeaf(): StepData | null {
+    const currentData = this._stepper.value?.currentData;
+    if (!currentData) return null;
 
-    const createRecursiveProxy = (obj) => {
+    const createRecursiveProxy = (obj: unknown): unknown => {
       if (obj === null || typeof obj !== "object") {
         return obj;
       }
@@ -624,15 +634,15 @@ export class ViewAPI extends SmileAPI {
       if (Array.isArray(obj)) {
         return new Proxy(obj, {
           get: (target, prop) => {
-            const value = target[prop];
-            if (typeof prop === "string" && !isNaN(prop)) {
+            const value = Reflect.get(target, prop);
+            if (typeof prop === "string" && !isNaN(Number(prop))) {
               return createRecursiveProxy(value);
             }
             return value;
           },
           set: (target, prop, value) => {
-            target[prop] = value;
-            this._stepper.value.currentData[prop] = value;
+            Reflect.set(target, prop, value);
+            Reflect.set(currentData, prop, value);
             this._saveStepperState();
             return true;
           },
@@ -641,34 +651,36 @@ export class ViewAPI extends SmileAPI {
 
       return new Proxy(obj, {
         get: (target, prop) => {
-          const value = target[prop];
+          const value = Reflect.get(target, prop);
           return createRecursiveProxy(value);
         },
         set: (target, prop, value) => {
-          target[prop] = value;
-          this._stepper.value.currentData[prop] = value;
+          Reflect.set(target, prop, value);
+          Reflect.set(currentData, prop, value);
           this._saveStepperState();
           return true;
         },
       });
     };
 
-    return createRecursiveProxy(this._stepper.value.currentData);
+    return createRecursiveProxy(currentData) as StepData;
   }
 
   /**
    * Gets the path data for the current step, with component types resolved from the registry
-   * @returns {Array|null} Array of path data objects with resolved component types, or null if no path data exists
+   * @returns Array of path data objects with resolved component types, or null if no path data exists
    */
-  get dataAlongPath() {
+  get dataAlongPath(): StepData[] | null {
     if (this._dataAlongPath.value === null) return null;
 
     return this._dataAlongPath.value.map((item) => {
-      if (item?.type?.__vueComponent) {
+      const type = item?.type as ComponentPlaceholder | undefined;
+      if (type?.__vueComponent) {
+        const componentName = type.componentName ?? "";
         return {
           ...item,
-          type: this.componentRegistry.get(item.type.componentName) || {
-            template: `<div>Component ${item.type.componentName} not found</div>`,
+          type: this.componentRegistry.get(componentName) || {
+            template: `<div>Component ${componentName} not found</div>`,
           },
         };
       }
@@ -679,8 +691,8 @@ export class ViewAPI extends SmileAPI {
   /**
    * Gets data for all leaf nodes in the stepper, optionally filtered by path pattern.
    * Returns only the data directly associated with each leaf node, without merging parent block data.
-   * @param {string|null} pathFilter - Optional path pattern to filter nodes (e.g. 'trial/block*')
-   * @returns {Array} Array of data objects for each matching leaf node
+   * @param pathFilter - Optional path pattern to filter nodes (e.g. 'trial/block*')
+   * @returns Array of data objects for each matching leaf node
    * @memberof ViewAPI
    * @instance
    * @example
@@ -690,8 +702,8 @@ export class ViewAPI extends SmileAPI {
    * // Get data for nodes matching a pattern
    * const trialData = api.queryStepDataLeaf('trial/block*')
    */
-  queryStepDataLeaf(pathFilter = null) {
-    const matchesFilter = (path, filter) => {
+  queryStepDataLeaf(pathFilter: string | null = null): StepData | StepData[] {
+    const matchesFilter = (path: string, filter: string | null) => {
       if (!filter) return true;
 
       let pattern = filter.replace(/\*/g, ".*");
@@ -700,14 +712,14 @@ export class ViewAPI extends SmileAPI {
       return regex.test(path);
     };
 
-    const getLeafData = (state) => {
+    const getLeafData = (state: StepState): StepData | StepData[] => {
       if (state.isLeaf) {
         if (matchesFilter(state.pathString, pathFilter)) {
           return state.data;
         }
         return [];
       }
-      return state.states.flatMap(getLeafData);
+      return state.states.flatMap<StepData>(getLeafData);
     };
 
     return getLeafData(this._stepper.value);
@@ -716,8 +728,8 @@ export class ViewAPI extends SmileAPI {
   /**
    * Gets merged data for all leaf nodes in the stepper, optionally filtered by path pattern.
    * Similar to queryStepData but returns the merged data for each leaf node (including parent block data).
-   * @param {string|null} pathFilter - Optional path pattern to filter nodes (e.g. 'trial/block*')
-   * @returns {Array} Array of merged data objects for each matching leaf node
+   * @param pathFilter - Optional path pattern to filter nodes (e.g. 'trial/block*')
+   * @returns Array of merged data objects for each matching leaf node
    * @memberof ViewAPI
    * @instance
    * @example
@@ -727,8 +739,8 @@ export class ViewAPI extends SmileAPI {
    * // Get merged data for nodes matching a pattern
    * const trialData = api.queryStepDataMerge('trial/block*')
    */
-  queryStepData(pathFilter = null) {
-    const matchesFilter = (path, filter) => {
+  queryStepData(pathFilter: string | null = null): StepData | StepData[] {
+    const matchesFilter = (path: string, filter: string | null) => {
       if (!filter) return true;
 
       let pattern = filter.replace(/\*/g, ".*");
@@ -737,7 +749,7 @@ export class ViewAPI extends SmileAPI {
       return regex.test(path);
     };
 
-    const getLeafData = (state) => {
+    const getLeafData = (state: StepState): StepData | StepData[] => {
       if (state.isLeaf) {
         if (matchesFilter(state.pathString, pathFilter)) {
           // Only return the node's own data, not including root properties
@@ -746,7 +758,7 @@ export class ViewAPI extends SmileAPI {
         }
         return [];
       }
-      return state.states.flatMap(getLeafData);
+      return state.states.flatMap<StepData>(getLeafData);
     };
 
     return getLeafData(this._stepper.value);
@@ -759,16 +771,14 @@ export class ViewAPI extends SmileAPI {
    * @instance
    * @description Removes the stepper state from browser storage, clears the stepper's data subtree,
    * clears the component registry, and saves the cleared state
-   * @returns {void}
    * @example
    * // Clear all data for current view
    * api.clear()
    */
-  clear() {
-    if (this.store.browserPersisted.viewSteppers[this._page.value]) {
-      const pageData = this.store.browserPersisted.viewSteppers[this._page.value].data || {};
-      delete pageData.stepperState;
-      this.store.browserPersisted.viewSteppers[this._page.value].data = pageData;
+  clear(): void {
+    const slot = this.store.browserPersisted.viewSteppers[this._page.value];
+    if (slot) {
+      delete slot.data;
 
       this._stepper.value.clearSubTree();
       this.componentRegistry.clear();
@@ -783,12 +793,11 @@ export class ViewAPI extends SmileAPI {
    * @instance
    * @description Clears only the data for the current step, leaving other step data intact,
    * then saves the updated stepper state
-   * @returns {void}
    * @example
    * // Clear data for current step
    * api.clearCurrentStepData()
    */
-  clearCurrentStepData() {
+  clearCurrentStepData(): void {
     this._stepper.value.clearCurrentStepData();
     this._saveStepperState();
   }
@@ -799,10 +808,9 @@ export class ViewAPI extends SmileAPI {
    * @memberof ViewAPI
    * @instance
    * @description Logs the current step data and records it to the experiment data store using recordData
-   * @returns {void}
    */
-  recordStep() {
-    this.recordData(this.stepData);
+  recordStep(): void {
+    this.recordData(this.stepData as StepData);
   }
 
   /**
@@ -828,9 +836,8 @@ export class ViewAPI extends SmileAPI {
    * @instance
    * @description Persists the current stepper state to storage using the current page name as the key.
    * Only saves if there is an active stepper instance.
-   * @returns {void}
    */
-  _saveStepperState() {
+  _saveStepperState(): void {
     if (this._stepper.value) {
       this._stepper.value.save(this._page.value);
     }
@@ -839,23 +846,18 @@ export class ViewAPI extends SmileAPI {
   /**
    * Updates the internal stepper state with new data
    * @private
-   * @param {Object} data - The new stepper state data
-   * @param {Object} data.dataAlongPath - Data collected along the current path
-   * @param {string} data.currentPathString - String representation of current path
-   * @param {string[]} data.currentPath - Array of steps in current path
-   * @param {number} data.index - Current step index
-   * @param {Object} data.data - Stepper data object
-   * @param {Object} data.data.gvars - Global variables object
-   * @param {boolean} [save=true] - Whether to persist state changes
+   * @param data - The stepper state to mirror: its data along the current path,
+   * current path (as array and string), index and root data with the persisted variables
+   * @param save - Whether to persist state changes
    * @memberof ViewAPI
    * @instance
    */
-  _updateStepperState(data, save = true) {
+  _updateStepperState(data: StepState, save = true): void {
     this._dataAlongPath.value = data.dataAlongPath;
     this._pathString.value = data.currentPathString;
     this._path.value = data.currentPath;
     this._index.value = data.index;
-    this._gvars.value = reactive(data.data?.gvars || {});
+    this._gvars.value = reactive((data.data?.gvars as StepData | undefined) || {});
     this._stateMachine.value = this._visualizeStateMachine();
     if (save) {
       this._saveStepperState();
@@ -868,20 +870,20 @@ export class ViewAPI extends SmileAPI {
    * @memberof ViewAPI
    * @instance
    */
-  updateStepper() {
+  updateStepper(): void {
     this._updateStepperState(this._stepper.value);
   }
 
   /**
    * Creates a clean visualization of the state machine structure
    * @private
-   * @returns {Object} Processed state machine representation
+   * @returns Processed state machine representation
    * @memberof ViewAPI
    * @instance
    */
-  _visualizeStateMachine() {
-    const processState = (state, level = 0) => {
-      const cleanState = {
+  _visualizeStateMachine(): VisualizedStep {
+    const processState = (state: StepState, level = 0): VisualizedStep => {
+      const cleanState: VisualizedStep = {
         data: state.data,
         path: state.pathString,
         index: state.index,
@@ -904,38 +906,39 @@ export class ViewAPI extends SmileAPI {
 }
 
 /**
- * Creates and returns a reactive ViewAPI instance
- * @returns {ViewAPI} A reactive ViewAPI instance with all view-specific functionality
+ * Creates and returns the view's API instance
+ * @returns The ViewAPI instance with all view-specific functionality
  */
-export default function useViewAPI() {
+export function useViewAPI(): ViewAPI {
   if (!viewAPIInstance) {
     const timeline = useTimeline();
     const route = useRoute();
     const router = useRouter();
     const store = useSmileStore();
     const logStore = useLog();
-    viewAPIInstance = new ViewAPI(store, logStore, route, router, timeline);
+    const instance = new ViewAPI(store, logStore, route, router, timeline);
+    viewAPIInstance = instance;
 
     // Add shortcuts for arrow keys
     if (store.config.mode === "development") {
       /**
        * Handle right arrow key press to advance to next step
        * @listens keydown.ArrowRight
-       * @param {KeyboardEvent} e - The keyboard event
+       * @param e - The keyboard event
        */
       onKeyDown(["ArrowRight"], (e) => {
         e.preventDefault();
-        viewAPIInstance.goNextStep();
+        instance.goNextStep();
       });
 
       /**
        * Handle left arrow key press to go back to previous step
        * @listens keydown.ArrowLeft
-       * @param {KeyboardEvent} e - The keyboard event
+       * @param e - The keyboard event
        */
       onKeyDown(["ArrowLeft"], (e) => {
         e.preventDefault();
-        viewAPIInstance.goPrevStep();
+        instance.goPrevStep();
       });
     }
   }
@@ -952,3 +955,5 @@ export default function useViewAPI() {
 useViewAPI._reset = () => {
   viewAPIInstance = null;
 };
+
+export default useViewAPI;
