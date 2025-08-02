@@ -9,19 +9,11 @@ import { createRouter, createWebHashHistory, useRoute } from "vue-router";
 
 // import shared mocks
 import "../../../setup/mocks"; // Import shared mocks
-import { setupBrowserEnvironment } from "../../../setup/mocks";
-
-// Mock the config import
-vi.mock("@/core/config", () => ({
-  default: {
-    maxStepperRows: 5000,
-  },
-}));
-
 // import the composable
 import useStepper from "../../../../../modules/smile/runtime/composables/useStepper";
 import useLog from "../../../../../modules/smile/runtime/stores/log";
 import useSmileStore from "../../../../../modules/smile/runtime/stores/smilestore";
+import { setupBrowserEnvironment } from "../../../setup/mocks";
 
 // Create a test component that uses the composable
 const TestComponent = defineComponent({

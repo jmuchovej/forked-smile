@@ -114,22 +114,6 @@ vi.mock("../../../modules/smile/runtime/utils/randomization", () => {
   };
 });
 
-// Mock meta.env
-// vi.mock('@/core/config', () => {
-//   if (DEBUG) console.log('Mocking config...')
-//   return {
-//     default: {
-//       mode: 'development',
-//       localStorageKey: 'smile_test',
-//       windowsizerAggressive: false,
-//       windowsizerRequest: { width: 800, height: 600 },
-//       maxWrites: 100,
-//       minWriteInterval: 1000,
-//       devLocalStorageKey: 'smile_dev_test',
-//     },
-//   }
-// })
-
 // Setup global browser APIs
 export function setupBrowserEnvironment() {
   // Mock localStorage
