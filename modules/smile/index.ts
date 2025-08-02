@@ -9,6 +9,7 @@
 import { existsSync } from "node:fs";
 
 import {
+  addComponentsDir,
   addImports,
   addImportsDir,
   addLayout,
@@ -272,6 +273,13 @@ export default defineNuxtModule<SmileModuleOptions>({
       { name: "useSmileStore", from: resolve("./runtime/stores/smilestore") },
       { name: "useLog", from: resolve("./runtime/stores/log") },
     ]);
+    // The built-in views, usable from pages as <SmileInformedConsentView>
+    // and so on. The directory a view lives in is not part of its name.
+    addComponentsDir({
+      path: resolve("./runtime/components"),
+      prefix: "Smile",
+      pathPrefix: false,
+    });
 
     // The shell every experiment page renders inside.
     addLayout(resolve("./runtime/layouts/smile.vue"), "smile");
