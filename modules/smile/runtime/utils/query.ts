@@ -11,12 +11,15 @@ import useLog from "../stores/log";
  */
 import useSmileStore from "../stores/smilestore";
 
+/** The query parameters a recruitment service appends to the participant's URL. */
+export type RecruitmentQuery = Record<string, string | undefined>;
+
 /**
  * Processes URL query parameters to determine recruitment service and store participant info
- * @param {Object} query - Query parameters object
- * @param {string} service - Recruitment service name ('prolific', 'cloudresearch', 'mturk', 'citizensci')
+ * @param query - Query parameters object
+ * @param service - Recruitment service name ('prolific', 'cloudresearch', 'mturk', 'citizensci')
  */
-export function processQuery(query, service) {
+export function processQuery(query: RecruitmentQuery | null | undefined, service: string): void {
   const smilestore = useSmileStore();
   const urlParams = query;
   const log = useLog();
