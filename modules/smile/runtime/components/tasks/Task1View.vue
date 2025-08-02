@@ -15,12 +15,12 @@
   <div class="space-y-4 select-none" data-smile="task1">
     <h1 class="text-2xl font-semibold">Task 1</h1>
 
-    <div class="formcontent">
+    <div class="mx-auto w-full max-w-xs space-y-4 text-left">
       <UFormField name="ntrials" label="Number of trials" help="How many trials do you want to do?">
         <UInput v-model="ntrials" type="number" min="1" data-smile="ntrials" />
       </UFormField>
 
-      <div class="formbutton">
+      <div class="flex justify-end">
         <UButton
           id="finish"
           icon="i-lucide-arrow-right"
@@ -32,19 +32,3 @@
     </div>
   </div>
 </template>
-
-<style scoped>
-  .formcontent {
-    width: 25%;
-    margin: auto;
-    margin-bottom: 40px;
-    padding-bottom: 200px;
-    text-align: left;
-  }
-
-  .formbutton {
-    margin-top: 1px solid #ccc;
-    padding-top: 10px;
-    text-align: right;
-  }
-</style>
