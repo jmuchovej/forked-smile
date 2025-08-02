@@ -1,9 +1,10 @@
 <script setup>
   import { computed } from "vue";
 
-  import useViewAPI from "@/core/composables/useViewAPI";
   const api = useViewAPI();
 
+  // The condition value is handed to the default slot so a page can vary
+  // its text by version; the placeholder below is what shows without one.
   const cond = api.getConditionByName("instructionsVersion");
 
   // computed property based on condition in data
@@ -22,19 +23,24 @@
     return "no condition set";
   });
 
-  function finish(goto) {
+  function finish() {
     api.goNextView();
   }
 </script>
 
 <template>
-  <div class="page prevent-select">
-    <h1 class="title is-3">Instructions</h1>
-    <p class="has-text-center is-size-5">{{ instText }}</p>
-    <hr />
-    <button class="button is-success" id="finish" @click="finish()">
-      next &nbsp;
-      <FAIcon icon="fa-solid fa-arrow-right" />
-    </button>
+  <div class="space-y-4 select-none" data-smile="instructions">
+    <h1 class="text-2xl font-semibold">Instructions</h1>
+    <slot :version="cond">
+      <p class="text-center text-lg" data-smile="instructions-text">{{ instText }}</p>
+    </slot>
+    <USeparator />
+    <UButton
+      id="finish"
+      icon="i-lucide-arrow-right"
+      label="next"
+      trailing
+      data-smile="next"
+      @click="finish()" />
   </div>
 </template>
