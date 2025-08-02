@@ -7,6 +7,7 @@ import vue from "@vitejs/plugin-vue";
 import { defineConfig, loadEnv } from "vite";
 import handlebars from "vite-plugin-handlebars";
 import Inspect from "vite-plugin-inspect";
+import { configDefaults } from "vitest/config";
 
 import generateQRCode from "./plugins/generate-qr.js";
 //import preLoaderPlugin from './plugins/preloader'
@@ -59,6 +60,9 @@ export default ({ mode }) => {
     test: {
       globals: true,
       environment: "happy-dom",
+      // Component and end-to-end tests under tests/nuxt/ need the Nuxt
+      // environment; tests/nuxt/vitest.config.ts runs them.
+      exclude: [...configDefaults.exclude, "tests/nuxt/**"],
       // The module's composables import Nuxt's virtual modules; the unit
       // tests resolve them to small stand-ins instead of booting a Nuxt build.
       alias: {
