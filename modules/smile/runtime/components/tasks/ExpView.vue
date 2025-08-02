@@ -1,7 +1,4 @@
 <script setup>
-  import { onMounted } from "vue";
-
-  import useViewAPI from "@/core/composables/useViewAPI";
   const api = useViewAPI();
 
   function finish() {
@@ -11,12 +8,15 @@
 </script>
 
 <template>
-  <div class="page prevent-select">
-    <h1 class="title is-3">Experiment</h1>
-    <hr />
-    <button class="button is-success" id="finish" @click="finish()">
-      next &nbsp;
-      <FAIcon icon="fa-solid fa-arrow-right" />
-    </button>
+  <div class="space-y-4 select-none" data-smile="experiment">
+    <h1 class="text-2xl font-semibold">Experiment</h1>
+    <USeparator />
+    <UButton
+      id="finish"
+      icon="i-lucide-arrow-right"
+      label="next"
+      trailing
+      data-smile="next"
+      @click="finish()" />
   </div>
 </template>

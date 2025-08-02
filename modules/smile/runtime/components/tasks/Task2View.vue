@@ -1,8 +1,5 @@
 <script setup>
-  import { ref, computed } from "vue";
-
   // import and initialize smile API
-  import useViewAPI from "@/core/composables/useViewAPI";
   const api = useViewAPI();
 
   const trials = api.steps.append([
@@ -58,16 +55,25 @@
 </script>
 
 <template>
-  <div class="page prevent-select">
-    <h1 class="title is-3">Task 2</h1>
-    {{ api.stepData.sentence }}/{{ api.stepIndex }}<br /><br />
-    <button class="button is-success is-light" id="finish" @click="prev()" v-if="api.stepIndex > 0">
-      <FAIcon icon="fa-solid fa-arrow-left" />&nbsp; prev
-    </button>
-    &nbsp;&nbsp;&nbsp;
-    <button class="button is-success" id="finish" @click="next()">
-      next &nbsp;
-      <FAIcon icon="fa-solid fa-arrow-right" />
-    </button>
+  <div class="space-y-4 select-none" data-smile="task2">
+    <h1 class="text-2xl font-semibold">Task 2</h1>
+    <p data-smile="sentence">{{ api.stepData.sentence }}/{{ api.stepIndex }}</p>
+    <div class="flex gap-3">
+      <UButton
+        v-if="api.stepIndex > 0"
+        id="finish"
+        icon="i-lucide-arrow-left"
+        label="prev"
+        variant="soft"
+        data-smile="prev"
+        @click="prev()" />
+      <UButton
+        id="finish"
+        icon="i-lucide-arrow-right"
+        label="next"
+        trailing
+        data-smile="next"
+        @click="next()" />
+    </div>
   </div>
 </template>

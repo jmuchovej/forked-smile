@@ -2,7 +2,6 @@
   import { ref } from "vue";
 
   // import and initialize smile API
-  import useViewAPI from "@/core/composables/useViewAPI";
   const api = useViewAPI();
   const ntrials = ref(1);
 
@@ -13,24 +12,22 @@
 </script>
 
 <template>
-  <div class="page prevent-select">
-    <h1 class="title is-3">Task 1</h1>
+  <div class="space-y-4 select-none" data-smile="task1">
+    <h1 class="text-2xl font-semibold">Task 1</h1>
 
     <div class="formcontent">
-      <FormKit
-        type="text"
-        name="zipcode"
-        label="Number of trials"
-        placeholder="Enter zip or postal code"
-        validation="optional"
-        v-model="ntrials"
-        help="How many trials do you want to do?" />
+      <UFormField name="ntrials" label="Number of trials" help="How many trials do you want to do?">
+        <UInput v-model="ntrials" type="number" min="1" data-smile="ntrials" />
+      </UFormField>
 
       <div class="formbutton">
-        <button class="button is-success" id="finish" @click="finish()">
-          next &nbsp;
-          <FAIcon icon="fa-solid fa-arrow-right" />
-        </button>
+        <UButton
+          id="finish"
+          icon="i-lucide-arrow-right"
+          label="next"
+          trailing
+          data-smile="next"
+          @click="finish()" />
       </div>
     </div>
   </div>
