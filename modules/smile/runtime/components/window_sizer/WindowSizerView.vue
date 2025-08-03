@@ -1,15 +1,21 @@
 <script setup>
-  import { reactive } from "vue";
+  import { computed } from "vue";
 
   // import and initialize smile API
-  import useViewAPI from "@/core/composables/useViewAPI";
   const api = useViewAPI();
-  const props = defineProps(["triggered"]);
-
-  const sizer = reactive({
-    w: api.config.windowsizerRequest.width + "px",
-    h: api.config.windowsizerRequest.height + "px",
+  const props = defineProps({
+    // The box the participant must be able to see in full, in pixels.
+    width: { type: Number, default: 800 },
+    height: { type: Number, default: 600 },
+    // Set by the shell when the viewport shrank after the participant had
+    // already confirmed: the wording changes and there is nothing to confirm.
+    triggered: { type: Boolean, default: false },
   });
+
+  const sizer = computed(() => ({
+    width: props.width + "px",
+    height: props.height + "px",
+  }));
 
   function finish() {
     // smilestore.setConsented()
@@ -20,39 +26,37 @@
 </script>
 
 <template>
-  <div class="page prevent-select">
-    <div class="sizer border-animation">
-      <div class="info" v-if="!props.triggered">
-        <span class="is-size-2">
-          <FAIcon icon="fa-solid fa-arrows-up-down-left-right "></FAIcon>
-        </span>
-        <h1 class="is-size-4">
+  <div class="select-none" data-smile="window-sizer">
+    <div class="sizer border-animation" :style="sizer" data-smile="sizer-box">
+      <div class="mx-auto w-2/3 space-y-4 pt-8 text-center" v-if="!props.triggered">
+        <UIcon name="i-lucide-move" class="size-10" />
+        <h1 class="text-xl font-semibold">
           Please adjust the size of your browser window until <b>ALL</b> four edges of this box are
           visible.
         </h1>
-        <hr />
-        <div class="is-8 is-size-7 has-text-left note">
+        <USeparator />
+        <div class="text-muted text-left text-xs">
           <b>Warning</b>: If you can't resize your window and see the entire box please click the
           red "withdraw" button at the top of the page and return the task. You need to be able view
           the entire page at once.
         </div>
-        <hr />
-        <br /><br />
-        <button class="button is-info" id="finish" @click="finish()">
-          It is visible now, I'm ready &nbsp;
-          <FAIcon icon="fa-solid fa-arrow-right" />
-        </button>
+        <USeparator />
+        <UButton
+          id="finish"
+          icon="i-lucide-arrow-right"
+          label="It is visible now, I'm ready"
+          trailing
+          data-smile="confirm"
+          @click="finish()" />
       </div>
-      <div class="info" v-else>
-        <span class="is-size-2">
-          <FAIcon icon="fa-solid fa-arrows-up-down-left-right "></FAIcon>
-        </span>
-        <h1 class="is-size-4">
+      <div class="mx-auto w-2/3 space-y-4 pt-8 text-center" v-else>
+        <UIcon name="i-lucide-move" class="size-10" />
+        <h1 class="text-xl font-semibold" data-smile="readjust">
           <b>We don't want you to miss anything!</b><br />Please re-adjust the size of your browser
           window until <b>ALL</b> four edges of this box are visible.
         </h1>
-        <hr />
-        <div class="is-8 is-size-7 has-text-left note">
+        <USeparator />
+        <div class="text-muted text-left text-xs">
           <b>Warning</b>: If you can't resize your window and see the entire box please click the
           red "withdraw" button at the top of the page and return the task. You need to be able view
           the entire page at once.
@@ -63,32 +67,12 @@
 </template>
 
 <style scoped>
-  .info {
-    width: 65%;
-    padding-top: 30px;
-    margin: auto;
-    color: rgb(18, 53, 90);
-  }
-
-  .note {
-    color: rgb(64, 91, 121);
-  }
-
-  hr {
-    background-color: rgb(18, 53, 90);
-  }
-
   .sizer {
     background-color: rgb(208, 242, 251);
-    /*border: 2px dashed red;*/
-    width: v-bind(sizer.w);
-    height: v-bind(sizer.h);
+    color: rgb(18, 53, 90);
     margin-left: auto;
     margin-right: auto;
-    vertical-align: center;
-    padding-top: auto;
     padding: 20px;
-    align: center;
   }
 
   .border-animation {
