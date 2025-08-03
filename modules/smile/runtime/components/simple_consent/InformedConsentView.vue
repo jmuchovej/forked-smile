@@ -1,8 +1,5 @@
 <script setup>
-  import { animate } from "motion";
-  import { ref, watch, onBeforeUnmount } from "vue";
-
-  import appconfig from "@/core/config";
+  import { ref } from "vue";
 
   //import InformedConsentText from '@/user/components/InformedConsentText.vue'
   const props = defineProps({
@@ -12,52 +9,23 @@
     },
   });
   // import and initialize smile API
-  import useViewAPI from "@/core/composables/useViewAPI";
   const api = useViewAPI();
 
   function finish() {
     api.goNextView();
   }
 
-  if (appconfig.anonymousMode) {
+  if (api.config.project.anonymousMode) {
     // Skip the consent form if in anonymous mode
     finish();
   }
 
-  function wiggle() {
-    if (api.persist.agree) {
-      animate(button.value, { rotate: [0, 5, -5, 5, -5, 0] }, { duration: 1.25 }).finished.then(
-        () => {
-          timer = setTimeout(wiggle, 2000); // Reinitialize the timer after animation
-        },
-      );
-    }
-  }
-
-  // if (!api.persist.agree?.value) {
-  //   api.persist.agree = ref(false)
-  // }
   const name = ref("enter your name");
-  const button = ref(null);
-  let timer;
 
+  // The agreement lives in the view's persisted variables so a reload keeps it.
   if (!("agree" in api.persist)) {
-    api.persist.agree = ref(false);
+    api.persist.agree = false;
   }
-
-  if (api.persist.agree) {
-    watch(api.persist.agree, (newVal) => {
-      if (newVal) {
-        console.log("agree changed");
-        //button.value.focus()
-        timer = setTimeout(wiggle, 3000);
-      }
-    });
-  }
-
-  onBeforeUnmount(() => {
-    clearTimeout(timer);
-  });
 </script>
 
 <template>
@@ -109,29 +77,3 @@
     </div>
   </div>
 </template>
-
-<style scoped>
-  .bumper {
-    border-radius: 2%;
-  }
-  .consentbox {
-    margin-bottom: 20px;
-    margin-top: 30px;
-    margin-right: 2vw;
-    margin-left: 2vw;
-  }
-
-  .consenttext {
-    margin-right: 2vw;
-    margin-left: 2vw;
-  }
-
-  .widetoggle {
-    --toggle-width: 5.9rem;
-  }
-
-  .hname {
-    visibility: hidden;
-    display: none;
-  }
-</style>
