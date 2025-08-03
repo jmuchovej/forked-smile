@@ -1,29 +1,37 @@
 <script setup>
-  import useAPI from "@/core/composables/useAPI";
-  const api = useAPI();
-  //import InformedConsentText from '@/user/components/InformedConsentText.vue'
+  import { resolveComponent } from "vue";
+
+  const open = defineModel("open", { type: Boolean, default: false });
+
+  // The study provides its consent text as a component named
+  // InformedConsentText, which Nuxt registers from app/components; without
+  // one the dialog says what is missing instead of rendering nothing.
+  const consentText = resolveComponent("InformedConsentText");
+  const hasConsentText = typeof consentText !== "string";
 </script>
 
 <template>
-  <article class="message">
-    <div class="message-header">
-      <p>Informed Consent</p>
-    </div>
-    <div class="message-body has-text-left mr-7 pb-8">
-      <template v-if="api.getAppComponent">
-        <component :is="api.getAppComponent('informed_consent_text')" />
-      </template>
-      <template v-else>
-        <div class="notification is-danger">
-          Error: Unable to load consent form text. Please contact the study administrator.
-        </div>
-      </template>
-      <!-- load text of consent form -->
-      <div class="has-text-right mt-5">
-        <button class="button" aria-label="close" @click="$emit('toggleConsent')">
-          Thanks, take me back to the study!
-        </button>
+  <UModal v-model:open="open" title="Informed Consent" data-smile="consent-modal">
+    <template #body>
+      <div class="text-left" data-smile="consent-text">
+        <component :is="consentText" v-if="hasConsentText" />
+        <UAlert
+          v-else
+          color="error"
+          title="Error: Unable to load consent form text. Please contact the study administrator."
+          data-smile="consent-missing" />
       </div>
-    </div>
-  </article>
+    </template>
+    <template #footer>
+      <div class="flex w-full justify-end">
+        <UButton
+          label="Thanks, take me back to the study!"
+          aria-label="close"
+          color="neutral"
+          variant="outline"
+          data-smile="consent-close"
+          @click="open = false" />
+      </div>
+    </template>
+  </UModal>
 </template>
