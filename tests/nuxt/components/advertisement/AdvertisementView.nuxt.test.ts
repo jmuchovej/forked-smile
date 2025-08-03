@@ -1,62 +1,48 @@
-import { createTestingPinia } from "@pinia/testing";
-import { mount } from "@vue/test-utils";
-import { setActivePinia } from "pinia";
-/* eslint-disable import/no-unresolved */
-import { describe, it, expect, beforeEach, vi } from "vitest";
+import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import Advertisement from "@/builtins/advertisement/AdvertisementView.vue";
+import AdvertisementView from "../../../../modules/smile/runtime/components/advertisement/AdvertisementView.vue";
 
-// Mock API with goNextView method
-const mockGoNextView = vi.fn();
-const mockPreloadAllImages = vi.fn();
-const mockPreloadAllVideos = vi.fn();
-
-vi.mock("@/core/composables/useViewAPI", () => ({
-  default: () => ({
-    get: vi.fn().mockResolvedValue({ data: {} }),
-    post: vi.fn().mockResolvedValue({ data: {} }),
-    goNextView: mockGoNextView,
-    preloadAllImages: mockPreloadAllImages,
-    preloadAllVideos: mockPreloadAllVideos,
-  }),
+const { api } = vi.hoisted(() => ({
+  api: {
+    goNextView: vi.fn(),
+    preloadImages: vi.fn(),
+    preloadVideos: vi.fn(),
+  },
 }));
 
-let pinia;
+mockNuxtImport("useViewAPI", () => () => api);
 
-describe("Advertisement tests", () => {
+describe("AdvertisementView", () => {
   beforeEach(() => {
-    pinia = createTestingPinia({ stubActions: true });
-    setActivePinia(pinia);
-    // Clear mock calls between tests
-    mockGoNextView.mockClear();
-    mockPreloadAllImages.mockClear();
-    mockPreloadAllVideos.mockClear();
+    vi.clearAllMocks();
   });
 
-  it("should render", async () => {
-    const wrapper = mount(Advertisement, {
-      global: {
-        plugins: [pinia],
-        stubs: ["FAIcon"],
-      },
-    });
-    await new Promise((r) => setTimeout(r, 200)); // wait for db connection
+  it("renders the invitation", async () => {
+    const wrapper = await mountSuspended(AdvertisementView);
+
     expect(wrapper.html()).toContain("Please help us");
   });
 
-  it("should call goNextView when button is clicked", async () => {
-    const wrapper = mount(Advertisement, {
-      global: {
-        plugins: [pinia],
-        stubs: ["FAIcon"],
-      },
+  it("preloads the listed assets and advances on begin", async () => {
+    const wrapper = await mountSuspended(AdvertisementView, {
+      props: { preload: { images: ["/a.png", "/b.png"], videos: ["/c.mp4"] } },
     });
 
-    // Find and click the button
-    const button = wrapper.find("#begintask");
-    await button.trigger("click");
+    await wrapper.find("#begintask").trigger("click");
 
-    // Verify goNextView was called
-    expect(mockGoNextView).toHaveBeenCalledTimes(1);
+    expect(api.preloadImages).toHaveBeenCalledWith(["/a.png", "/b.png"]);
+    expect(api.preloadVideos).toHaveBeenCalledWith(["/c.mp4"]);
+    expect(api.goNextView).toHaveBeenCalledTimes(1);
+  });
+
+  it("preloads nothing when no assets are listed", async () => {
+    const wrapper = await mountSuspended(AdvertisementView);
+
+    await wrapper.find("#begintask").trigger("click");
+
+    expect(api.preloadImages).not.toHaveBeenCalled();
+    expect(api.preloadVideos).not.toHaveBeenCalled();
+    expect(api.goNextView).toHaveBeenCalledTimes(1);
   });
 });

@@ -3,14 +3,20 @@
   import { ref } from "vue";
 
   // import and initialize smile API
-  import useViewAPI from "@/core/composables/useViewAPI";
   const api = useViewAPI();
+
+  const props = defineProps({
+    // URL of the image shown above the headline; nothing is shown without one.
+    image: { type: String, default: null },
+    // URLs of the study's images and videos to warm when the participant begins.
+    preload: { type: Object, default: null },
+  });
 
   const button = ref(null); // reference to button
 
   function finish() {
-    api.preloadAllImages();
-    api.preloadAllVideos();
+    if (props.preload?.images?.length) api.preloadImages(props.preload.images);
+    if (props.preload?.videos?.length) api.preloadVideos(props.preload.videos);
     api.goNextView();
   }
 </script>
@@ -18,7 +24,7 @@
 <template>
   <div class="page prevent-select">
     <br /><br /><br />
-    <img ref="logo" src="@/user/assets/brain.svg" width="220" />
+    <img ref="logo" :src="image" width="220" />
     <h1 ref="title" class="title is-3">Please help us understand the mind!</h1>
     <p>Take part in a short experiment where you play some games.</p>
     <br />
