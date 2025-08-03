@@ -1,13 +1,6 @@
 <script setup>
-  import { ref } from "vue";
+  import { resolveComponent } from "vue";
 
-  //import InformedConsentText from '@/user/components/InformedConsentText.vue'
-  const props = defineProps({
-    informedConsentText: {
-      type: Object,
-      required: true,
-    },
-  });
   // import and initialize smile API
   const api = useViewAPI();
 
@@ -15,28 +8,37 @@
     api.goNextView();
   }
 
-  if (api.config.project.anonymousMode) {
+  const anonymous = api.config.project.anonymousMode;
+  if (anonymous) {
     // Skip the consent form if in anonymous mode
     finish();
   }
-
-  const name = ref("enter your name");
 
   // The agreement lives in the view's persisted variables so a reload keeps it.
   if (!("agree" in api.persist)) {
     api.persist.agree = false;
   }
+
+  // Without slot content the view falls back to the study's InformedConsentText
+  // component, the same one the shell's review dialog shows.
+  const consentText = resolveComponent("InformedConsentText");
+  const hasConsentText = typeof consentText !== "string";
 </script>
 
 <template>
-  <div class="page">
+  <div v-if="!anonymous" data-smile="consent">
     <div class="pagecontent">
-      <div class="has-background-light bumper">
-        <div class="columns">
-          <div class="column is-7">
-            <div class="consenttext pt-5">
-              <component :is="informedConsentText" />
-            </div>
+      <div class="bg-elevated rounded-lg">
+        <div class="grid grid-cols-[7fr_5fr] gap-6">
+          <div class="pt-5 text-left" data-smile="consent-text">
+            <slot>
+              <component :is="consentText" v-if="hasConsentText" />
+              <UAlert
+                v-else
+                color="error"
+                title="Error: Unable to load consent form text. Please contact the study administrator."
+                data-smile="consent-missing" />
+            </slot>
           </div>
           <div class="column is-5">
             <div class="box consentbox">
@@ -54,10 +56,6 @@
                 validation="accepted"
                 validation-visibility="dirty"
                 label-class="has-text-left" />
-              <div class="hname">
-                Required! Please enter your name:
-                <input type="text" name="your_name" label="enter your name" v-model="name" />
-              </div>
 
               <br />
 
