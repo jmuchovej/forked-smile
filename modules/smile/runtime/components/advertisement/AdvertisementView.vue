@@ -22,15 +22,20 @@
 </script>
 
 <template>
-  <div class="page prevent-select">
-    <br /><br /><br />
-    <img ref="logo" :src="image" width="220" />
-    <h1 ref="title" class="title is-3">Please help us understand the mind!</h1>
-    <p>Take part in a short experiment where you play some games.</p>
-    <br />
-    <button ref="button" class="button is-warning" id="begintask" @click="finish()">
-      I'm ready! &nbsp;
-      <FAIcon icon="fa-solid fa-arrow-right" />
-    </button>
+  <div class="space-y-6 pt-12 text-center select-none" data-smile="advertisement">
+    <img v-if="image" :src="image" width="220" class="mx-auto" data-smile="image" />
+    <slot>
+      <h1 class="text-2xl font-semibold">Please help us understand the mind!</h1>
+      <p>Take part in a short experiment where you play some games.</p>
+    </slot>
+    <UButton
+      id="begintask"
+      ref="button"
+      icon="i-lucide-arrow-right"
+      label="I'm ready!"
+      color="warning"
+      trailing
+      data-smile="begin"
+      @click="finish()" />
   </div>
 </template>
