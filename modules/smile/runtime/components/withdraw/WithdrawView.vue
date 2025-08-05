@@ -18,8 +18,8 @@
 </script>
 
 <template>
-  <div class="page prevent-select" data-smile="withdraw">
-    <div class="withdraw">
+  <div class="select-none" data-smile="withdraw">
+    <div class="mx-auto w-3/5 space-y-4">
       <h1 class="text-error text-2xl font-semibold">
         You have successfully withdrawn from the study.
       </h1>
@@ -33,10 +33,3 @@
     </div>
   </div>
 </template>
-
-<style scoped>
-  .withdraw {
-    width: 60%;
-    margin: auto;
-  }
-</style>
