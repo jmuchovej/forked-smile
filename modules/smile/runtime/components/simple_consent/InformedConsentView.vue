@@ -40,35 +40,32 @@
                 data-smile="consent-missing" />
             </slot>
           </div>
-          <div class="column is-5">
-            <div class="box consentbox">
-              <p class="has-text-left has-text-weight-semibold">
+          <div class="px-4">
+            <UCard class="my-6" data-smile="consent-box">
+              <p class="text-left font-semibold">
                 We first must verify that you are participating willingly and know your rights.
                 Please take the time to read the consent form (you can scroll the page).
               </p>
-              <hr />
+              <USeparator class="my-4" />
 
-              <FormKit
+              <UCheckbox
                 v-model="api.persist.agree"
-                type="checkbox"
                 name="consent_toggle"
                 label="I consent and am over 18 years old."
-                validation="accepted"
-                validation-visibility="dirty"
-                label-class="has-text-left" />
+                data-smile="agree" />
 
-              <br />
-
-              <button
-                ref="button"
-                class="button is-warning is-fullwidth"
-                id="finish"
+              <UButton
                 v-if="api.persist.agree"
-                @click="finish()">
-                Let's start &nbsp;
-                <FAIcon icon="fa-solid fa-arrow-right" />
-              </button>
-            </div>
+                id="finish"
+                class="mt-4"
+                block
+                color="warning"
+                icon="i-lucide-arrow-right"
+                label="Let's start"
+                trailing
+                data-smile="continue"
+                @click="finish()" />
+            </UCard>
           </div>
         </div>
       </div>
