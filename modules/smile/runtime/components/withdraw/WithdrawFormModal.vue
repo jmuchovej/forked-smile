@@ -1,12 +1,12 @@
 <script setup>
-  import { reactive, onMounted } from "vue";
+  import { reactive } from "vue";
 
   // import and initialize smile API
-  import useAPI from "@/core/composables/useAPI";
   const api = useAPI();
   // get access to the global store
-  const emit = defineEmits(["toggleWithdraw", "submitWithdraw"]);
+  const emit = defineEmits(["submitWithdraw"]);
   const props = defineProps(["prefillEmail"]);
+  const open = defineModel("open", { type: Boolean, default: false });
 
   const forminfo = reactive({
     reason_select: "",
@@ -17,17 +17,14 @@
   function withdraw() {
     api.setWithdrawn(forminfo); // set withdraw data fields
     api.saveData(true); // force a data save
-    emit("submit-withdraw");
+    emit("submitWithdraw");
   }
 </script>
 
 <template>
-  <article class="message is-danger">
-    <div class="message-header">
-      <p>Withdraw from study</p>
-    </div>
-    <div class="message-body has-text-left">
-      <p class="has-text-left">
+  <UModal v-model:open="open" title="Withdraw from study" data-smile="withdraw-modal">
+    <template #body>
+      <p class="text-left">
         <b>
           You are free to withdraw from this study at any time. Withdrawing from the study may
           affect the total amount of your compensation. Please complete the following form to
@@ -71,12 +68,23 @@
           validation-visibility="live"
           placeholder="participant@gmail.com" />
       </p>
-      <div class="has-text-right mt-6">
-        <button class="button mr-4" id="nevermind" @click="$emit('toggleWithdraw')">
-          Nevermind, take me back to the study!
-        </button>
-        <button class="button is-danger mr-3" id="finish" @click="withdraw()">Withdraw</button>
+    </template>
+    <template #footer>
+      <div class="flex w-full justify-end gap-3">
+        <UButton
+          id="nevermind"
+          label="Nevermind, take me back to the study!"
+          color="neutral"
+          variant="outline"
+          data-smile="nevermind"
+          @click="open = false" />
+        <UButton
+          id="finish"
+          label="Withdraw"
+          color="error"
+          data-smile="withdraw"
+          @click="withdraw()" />
       </div>
-    </div>
-  </article>
+    </template>
+  </UModal>
 </template>
