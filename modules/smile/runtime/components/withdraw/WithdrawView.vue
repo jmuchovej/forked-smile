@@ -1,8 +1,18 @@
 <script setup>
+  import { computed } from "vue";
+
   // import and initialize smile API
   const api = useAPI();
 
   api.saveData(true); // force a data save
+
+  // How the notice names the study for each recruitment service.
+  const STUDY_LABELS = {
+    mturk: "Amazon Mechanical Turk study",
+    citizensci: "study",
+    web: "web study",
+  };
+  const studyLabel = computed(() => STUDY_LABELS[api.getRecruitmentService()]);
 </script>
 
 <template>
@@ -33,43 +43,17 @@
         class="text-left" />
     </div>
 
-    <div class="withdraw" v-if="api.getRecruitmentService() == 'mturk'">
-      <h1 class="title is-3 has-text-danger">You have successfully withdrawn from the study.</h1>
-      <article class="message is-danger" v-if="api.store.browserPersisted.withdrawn">
-        <div class="message-header">
-          <p>Notice about withdraw from our Amazon Mechanical Turk study</p>
-        </div>
-        <div class="message-body has-text-left">
-          You have indicated that you withdrew from the study. Please return the task and we will
-          contact you for partial payment if you are eligible.
-        </div>
-      </article>
-    </div>
-
-    <div class="withdraw" v-if="api.getRecruitmentService() == 'citizensci'">
-      <h1 class="title is-3 has-text-danger">You have successfully withdrawn from the study.</h1>
-      <article class="message is-danger" v-if="api.store.browserPersisted.withdrawn">
-        <div class="message-header">
-          <p>Notice about withdraw from our study</p>
-        </div>
-        <div class="message-body has-text-left">
-          You have indicated that you withdrew from the study. Please return the task and we will
-          contact you for partial payment if you are eligible.
-        </div>
-      </article>
-    </div>
-
-    <div class="withdraw" v-if="api.getRecruitmentService() == 'web'">
-      <h1 class="title is-3 has-text-danger">You have successfully withdrawn from the study.</h1>
-      <article class="message is-danger" v-if="api.store.browserPersisted.withdrawn">
-        <div class="message-header">
-          <p>Notice about withdraw from our web study</p>
-        </div>
-        <div class="message-body has-text-left">
-          You have indicated that you withdrew from the study. Please return the task and we will
-          contact you for partial payment if you are eligible.
-        </div>
-      </article>
+    <div class="withdraw" v-if="studyLabel">
+      <h1 class="text-error text-2xl font-semibold">
+        You have successfully withdrawn from the study.
+      </h1>
+      <UAlert
+        v-if="api.store.browserPersisted.withdrawn"
+        color="error"
+        variant="subtle"
+        :title="`Notice about withdraw from our ${studyLabel}`"
+        description="You have indicated that you withdrew from the study. Please return the task and we will contact you for partial payment if you are eligible."
+        class="text-left" />
     </div>
   </div>
 </template>
