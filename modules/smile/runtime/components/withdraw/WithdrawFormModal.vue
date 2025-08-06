@@ -5,13 +5,28 @@
   const api = useAPI();
   // get access to the global store
   const emit = defineEmits(["submitWithdraw"]);
-  const props = defineProps(["prefillEmail"]);
+  const props = defineProps({
+    // Shown in the email field so a recruited participant need not type it.
+    prefillEmail: { type: String, default: "" },
+  });
   const open = defineModel("open", { type: Boolean, default: false });
 
+  // The reasons a participant can pick; the chosen strings are what gets recorded.
+  const REASONS = [
+    "I couldn't adjust the size of my browser to make everything visible",
+    "This task is too hard.",
+    "This task is too time consuming.",
+    "This task is boring.",
+    "I do not understand what I am supposed to do.",
+    "I am uncomfortable answering the questions.",
+    "The content of the task is upsetting to me.",
+    "I am having technical issues.",
+  ];
+
   const forminfo = reactive({
-    reason_select: "",
+    reason_select: [],
     reason_comments: "",
-    email: "",
+    email: props.prefillEmail,
   });
 
   function withdraw() {
@@ -33,41 +48,33 @@
           your withdraw.
         </b>
       </p>
-      <br />
-      <p>
-        <FormKit
-          v-model="forminfo.reason_select"
-          type="checkbox"
+      <div class="mt-4 space-y-4 text-left">
+        <UFormField
           label="Why are you withdrawing from the study? (Optional)"
-          :options="[
-            'I couldn\'t adjust the size of my browser to make everything visible',
-            'This task is too hard.',
-            'This task is too time consuming.',
-            'This task is boring.',
-            'I do not understand what I am supposed to do.',
-            'I am uncomfortable answering the questions.',
-            'The content of the task is upsetting to me.',
-            'I am having technical issues.',
-          ]"
-          decorator-icon="happy"
-          help="Select all that apply."
-          validation="required|min:3" />
-        <FormKit
-          v-model="forminfo.reason_comments"
-          type="textarea"
+          help="Select all that apply.">
+          <UCheckboxGroup v-model="forminfo.reason_select" :items="REASONS" data-smile="reasons" />
+        </UFormField>
+        <UFormField
           label="Additional comments. (Optional)"
-          rows="5"
-          placeholder="Enter your comments here."
-          help="Please let us know any additional information you would like to share." />
-        <FormKit
-          v-model="props.prefillEmail"
-          type="email"
+          help="Please let us know any additional information you would like to share.">
+          <UTextarea
+            v-model="forminfo.reason_comments"
+            :rows="5"
+            placeholder="Enter your comments here."
+            class="w-full"
+            data-smile="comments" />
+        </UFormField>
+        <UFormField
           label="Contact email. (Optional)"
-          help="Please enter your email address so we can follow up with you.  This is optional and we otherwise will try to figure out how to reach you.  However, this can help avoid any potential problems.  Feel free to use an anonymized email like your Prolific contact email, Hide my email (Apple), or create a free alias on SimpleLogin.  We will not associate this email with your data nor use it for any purpose other than contacting you to resolve the issue."
-          validation="email"
-          validation-visibility="live"
-          placeholder="participant@gmail.com" />
-      </p>
+          help="Please enter your email address so we can follow up with you.  This is optional and we otherwise will try to figure out how to reach you.  However, this can help avoid any potential problems.  Feel free to use an anonymized email like your Prolific contact email, Hide my email (Apple), or create a free alias on SimpleLogin.  We will not associate this email with your data nor use it for any purpose other than contacting you to resolve the issue.">
+          <UInput
+            v-model="forminfo.email"
+            type="email"
+            placeholder="participant@gmail.com"
+            class="w-full"
+            data-smile="email" />
+        </UFormField>
+      </div>
     </template>
     <template #footer>
       <div class="flex w-full justify-end gap-3">
