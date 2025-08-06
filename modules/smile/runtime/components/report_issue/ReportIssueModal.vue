@@ -1,17 +1,22 @@
-<script setup></script>
+<script setup>
+  const open = defineModel("open", { type: Boolean, default: false });
+</script>
 
 <template>
-  <article class="message is-warning">
-    <div class="message-header">
-      <p>Report Issue</p>
-    </div>
-    <div class="message-body has-text-left mr-7 pb-8">
-      Report issue form goes here.
-      <div class="has-text-right mt-5">
-        <button class="button" aria-label="close" @click="$emit('toggleReport')">
-          Nevermind, take me back to the study!
-        </button>
+  <UModal v-model:open="open" title="Report Issue" data-smile="report-modal">
+    <template #body>
+      <p class="text-left">Report issue form goes here.</p>
+    </template>
+    <template #footer>
+      <div class="flex w-full justify-end">
+        <UButton
+          label="Nevermind, take me back to the study!"
+          aria-label="close"
+          color="neutral"
+          variant="outline"
+          data-smile="report-close"
+          @click="open = false" />
       </div>
-    </div>
-  </article>
+    </template>
+  </UModal>
 </template>
