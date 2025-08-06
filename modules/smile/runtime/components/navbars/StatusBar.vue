@@ -1,20 +1,21 @@
 <script setup>
-  import { ref } from "vue";
-  import { useRouter, useRoute } from "vue-router";
+  import { computed, ref } from "vue";
 
-  import ReportIssueModal from "@/builtins/report_issue/ReportIssueModal.vue";
-  import InformedConsentModal from "@/builtins/simple_consent/InformedConsentModal.vue";
-  // load sub-components used in this compomnents
-  import WithdrawFormModal from "@/builtins/withdraw/WithdrawFormModal.vue";
-  import useAPI from "@/core/composables/useAPI";
-  import appconfig from "@/core/config";
-  import useSmileStore from "@/core/stores/smilestore";
-
-  const router = useRouter();
   const smilestore = useSmileStore(); // get the global store
   const api = useAPI(); // get the api
+  const config = useSmileConfig(); // the active experiment
   const withdrawform = ref(null); // this uses the ref="withdrawform" in the template
   const email = ref("");
+
+  // What the bar shows about the study: the experiment's name and version,
+  // the lab link and logo from the experiment's extra metadata, and whether
+  // the deployment hides participant identity.
+  const studyName = computed(() => config.experiment?.name ?? config.activeExperiment ?? "");
+  const studyVersion = computed(() => config.experiment?.version ?? "");
+  const modeSuffix = api.config.mode === "production" ? "" : `-${api.config.mode}`;
+  const labURL = config.extra("labURL");
+  const brandLogo = config.extra("brandLogo");
+  const anonymousMode = api.config.project.anonymousMode;
 
   // IF OTHER SERVICES PROVIDE EASY EMAIL ADDRESSES, ADD THEM HERE
   function prefill_email() {
@@ -44,61 +45,66 @@
   }
 
   function submitWithdraw() {
-    // submit the withdraw form and jump to the thanks
+    // submit the withdraw form and jump to the withdraw page
     toggleWithdraw();
-    router.push("withdraw"); // should use
+    navigateTo(`/experiment/${studyName.value}/withdraw`);
   }
 </script>
 
 <template>
-  <div class="infobar" role="navigation" aria-label="main navigation">
+  <div class="infobar" role="navigation" aria-label="main navigation" data-smile="status-bar">
     <div class="infobar-brand">
-      <a
+      <NuxtLink
         class="infobar-logo"
-        :href="appconfig.labURL"
-        target="_new"
-        v-if="!appconfig.anonymousMode">
-        <img :src="api.getStaticUrl(appconfig.brandLogoFn)" width="90" />
-      </a>
+        :to="labURL"
+        target="_blank"
+        external
+        v-if="!anonymousMode && labURL"
+        data-smile="lab-link">
+        <img v-if="brandLogo" :src="brandLogo" width="90" />
+      </NuxtLink>
       <div class="infobar-item">
-        <p class="is-size-7 studyinfo pt-2">
-          Study: {{ smilestore.config.codeName }}<br />Version:
-          {{ smilestore.config.github.lastCommitHash
-          }}{{
-            appconfig.mode === "testing" ||
-            appconfig.mode === "development" ||
-            appconfig.mode === "presentation"
-              ? "-" + appconfig.mode
-              : ""
-          }}<br />
+        <p class="studyinfo pt-2 text-left text-xs" data-smile="study-info">
+          Study: <span data-smile="study-name">{{ studyName }}</span
+          ><br />Version: <span data-smile="study-version">{{ studyVersion }}{{ modeSuffix }}</span
+          ><br />
           <template v-if="smilestore.getShortId != 'N/A'">
-            User ID: {{ smilestore.getShortId }}
+            User ID: <span data-smile="participant-id">{{ smilestore.getShortId }}</span>
           </template>
         </p>
       </div>
     </div>
     <div id="infobar" class="infobar-menu is-active">
       <div class="infobar-end">
-        <div class="infobar-item" v-if="!appconfig.anonymousMode">
-          <div class="buttons">
-            <button
-              class="button is-info is-small is-light"
+        <div class="infobar-item" v-if="!anonymousMode">
+          <div class="flex items-center gap-2">
+            <UButton
               v-if="api.store.browserPersisted.consented"
-              @click="toggleConsent()">
-              <FAIcon icon="magnifying-glass" />&nbsp;&nbsp;View consent
-            </button>
-            <button
-              class="button is-danger is-small is-light"
+              size="xs"
+              color="info"
+              variant="soft"
+              icon="i-lucide-search"
+              label="View consent"
+              data-smile="view-consent"
+              @click="toggleConsent()" />
+            <UButton
               v-if="api.store.browserPersisted.consented && !api.store.browserPersisted.withdrawn"
-              @click="toggleWithdraw()">
-              <FAIcon icon="circle-xmark" />&nbsp;&nbsp;Withdraw
-            </button>
-            <button
-              class="button is-warning is-small is-light"
-              @click="toggleReport()"
-              v-if="false">
-              <FAIcon icon="hand" />&nbsp;&nbsp;Report issue
-            </button>
+              size="xs"
+              color="error"
+              variant="soft"
+              icon="i-lucide-circle-x"
+              label="Withdraw"
+              data-smile="withdraw"
+              @click="toggleWithdraw()" />
+            <UButton
+              v-if="false"
+              size="xs"
+              color="warning"
+              variant="soft"
+              icon="i-lucide-hand"
+              label="Report issue"
+              data-smile="report-issue"
+              @click="toggleReport()" />
           </div>
         </div>
       </div>
