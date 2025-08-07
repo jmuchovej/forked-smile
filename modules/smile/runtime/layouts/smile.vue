@@ -7,17 +7,40 @@
    * state, data-save indicators, developer chrome). The page itself is the
    * body.
    */
+  import { useWindowSize } from "@vueuse/core";
   import { computed } from "vue";
 
   import { useRoute } from "#app";
   // Nuxt copies layouts into a virtual template, so relative imports would
   // not resolve from there; go through the module alias instead.
+  import { useAPI } from "#smile/runtime/composables/useAPI";
   import { useSmileConfig } from "#smile/runtime/composables/useSmileConfig";
   import { useTimeline } from "#smile/runtime/composables/useTimeline";
 
   const route = useRoute();
   const config = useSmileConfig();
   const timeline = useTimeline();
+  const api = useAPI();
+
+  // Aggressive window sizing: once the participant has verified visibility,
+  // a viewport smaller than the requested box (plus the 40 pixel margin the
+  // sizer has always allowed) replaces the page body with the triggered
+  // sizer until the window fits again.
+  interface WindowSizerExtra {
+    width?: number;
+    height?: number;
+    aggressive?: boolean;
+  }
+  const windowSizer = config.extra<WindowSizerExtra>("windowSizer") ?? {};
+  const sizerWidth = windowSizer.width ?? 800;
+  const sizerHeight = windowSizer.height ?? 600;
+  const { width: viewportWidth, height: viewportHeight } = useWindowSize();
+  const tooSmall = computed(
+    () =>
+      windowSizer.aggressive === true &&
+      api.store.data.verifiedVisibility === true &&
+      (viewportWidth.value < sizerWidth + 40 || viewportHeight.value < sizerHeight + 40),
+  );
 
   const experimentName = computed(() => {
     const fromRoute = route.meta.smileExperiment;
@@ -57,7 +80,13 @@
 
       <template #body>
         <div class="mx-auto w-full max-w-4xl" data-smile="page">
-          <slot />
+          <SmileWindowSizerView
+            v-if="tooSmall"
+            triggered
+            :width="sizerWidth"
+            :height="sizerHeight"
+            data-smile="sizer-overlay" />
+          <slot v-else />
         </div>
       </template>
 
