@@ -4,7 +4,6 @@
   const smilestore = useSmileStore(); // get the global store
   const api = useAPI(); // get the api
   const config = useSmileConfig(); // the active experiment
-  const withdrawform = ref(null); // this uses the ref="withdrawform" in the template
   const email = ref("");
 
   // What the bar shows about the study: the experiment's name and version,
@@ -29,24 +28,17 @@
 
   /* these just toggle interface elements so are state local to the component */
   const showconsentmodal = ref(false); // reactive
-  function toggleConsent() {
-    showconsentmodal.value = !showconsentmodal.value; // have to use .value in <script> when using ref()
-  }
-
   const showwithdrawmodal = ref(false); // reactive
-  function toggleWithdraw() {
-    showwithdrawmodal.value = !showwithdrawmodal.value; // have to use .value in <script> when using ref()
-    email.value = prefill_email(); // update the value
-  }
-
   const showreportissuemodal = ref(false); // reactive
-  function toggleReport() {
-    showreportissuemodal.value = !showreportissuemodal.value; // have to use .value in <script> when using ref()
+
+  function openWithdraw() {
+    email.value = prefill_email(); // update the value
+    showwithdrawmodal.value = true;
   }
 
   function submitWithdraw() {
     // submit the withdraw form and jump to the withdraw page
-    toggleWithdraw();
+    showwithdrawmodal.value = false;
     navigateTo(`/experiment/${studyName.value}/withdraw`);
   }
 </script>
@@ -86,7 +78,7 @@
               icon="i-lucide-search"
               label="View consent"
               data-smile="view-consent"
-              @click="toggleConsent()" />
+              @click="showconsentmodal = true" />
             <UButton
               v-if="api.store.browserPersisted.consented && !api.store.browserPersisted.withdrawn"
               size="xs"
@@ -95,7 +87,7 @@
               icon="i-lucide-circle-x"
               label="Withdraw"
               data-smile="withdraw"
-              @click="toggleWithdraw()" />
+              @click="openWithdraw()" />
             <UButton
               v-if="false"
               size="xs"
@@ -104,7 +96,7 @@
               icon="i-lucide-hand"
               label="Report issue"
               data-smile="report-issue"
-              @click="toggleReport()" />
+              @click="showreportissuemodal = true" />
           </div>
         </div>
       </div>
@@ -112,41 +104,16 @@
   </div>
 
   <!-- modal for viewing consent form -->
-  <div class="modal" :class="{ 'is-active': showconsentmodal }">
-    <div class="modal-background" @click="toggleConsent()"></div>
-    <div class="modal-content">
-      <div class="modaltext">
-        <InformedConsentModal @toggle-consent="toggleConsent()" />
-      </div>
-    </div>
-    <button class="modal-close is-large" aria-label="close" @click="toggleConsent()"></button>
-  </div>
+  <SmileInformedConsentModal v-model:open="showconsentmodal" />
 
   <!-- modal for withdrawing from study -->
-  <div class="modal" :class="{ 'is-active': showwithdrawmodal }">
-    <div class="modal-background" @click="toggleWithdraw()"></div>
-    <div class="modal-content">
-      <div class="modaltext">
-        <WithdrawFormModal
-          :prefill-email="email"
-          ref="withdrawform"
-          @toggle-withdraw="toggleWithdraw()"
-          @submit-withdraw="submitWithdraw()" />
-      </div>
-    </div>
-    <button class="modal-close is-large" aria-label="close" @click="toggleWithdraw()"></button>
-  </div>
+  <SmileWithdrawFormModal
+    v-model:open="showwithdrawmodal"
+    :prefill-email="email"
+    @submit-withdraw="submitWithdraw()" />
 
   <!-- modal for reporting issues -->
-  <div class="modal" :class="{ 'is-active': showreportissuemodal }">
-    <div class="modal-background" @click="toggleReport()"></div>
-    <div class="modal-content">
-      <div class="modaltext">
-        <ReportIssueModal @toggle-report="toggleReport()" />
-      </div>
-    </div>
-    <button class="modal-close is-large" aria-label="close" @click="toggleReport()"></button>
-  </div>
+  <SmileReportIssueModal v-model:open="showreportissuemodal" />
 </template>
 
 <style scoped>
