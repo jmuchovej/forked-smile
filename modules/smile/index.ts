@@ -197,6 +197,7 @@ export default defineNuxtModule<SmileModuleOptions>({
     const experimentRoutes = scan?.routes.map((r) => r.route) ?? [];
     const launcherPage = resolve("./runtime/pages/launcher.vue");
     const indexPage = resolve("./runtime/pages/experiment-index.vue");
+    const withdrawPage = resolve("./runtime/pages/withdraw.vue");
     const isDev = nuxt.options.dev;
 
     extendPages((pages) => {
@@ -215,6 +216,16 @@ export default defineNuxtModule<SmileModuleOptions>({
           name: "smile-experiment-index",
           path: `/experiment/${scan.experimentName}`,
           redirect: firstEntry.path,
+        });
+      }
+
+      // Where the status bar sends a participant who withdraws. A framework
+      // page outside the timeline, available in development and production.
+      if (scan) {
+        pages.push({
+          name: "smile-withdraw",
+          path: `/experiment/${scan.experimentName}/withdraw`,
+          file: withdrawPage,
         });
       }
     });
