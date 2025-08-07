@@ -43,6 +43,7 @@
         <UDashboardNavbar :title="experimentName" :toggle="false" data-smile="navbar">
           <template #right>
             <div class="flex items-center gap-2" data-smile="status">
+              <SmileStatusBar />
               <UBadge v-if="smileId" color="neutral" variant="outline" data-smile="smile-id">
                 {{ smileId }}
               </UBadge>
@@ -58,6 +59,10 @@
         <div class="mx-auto w-full max-w-4xl" data-smile="page">
           <slot />
         </div>
+      </template>
+
+      <template #footer>
+        <SmileProgressBar />
       </template>
     </UDashboardPanel>
   </UDashboardGroup>
