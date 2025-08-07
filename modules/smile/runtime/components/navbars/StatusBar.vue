@@ -44,10 +44,14 @@
 </script>
 
 <template>
-  <div class="infobar" role="navigation" aria-label="main navigation" data-smile="status-bar">
-    <div class="infobar-brand">
+  <div
+    class="flex items-stretch gap-4"
+    role="navigation"
+    aria-label="main navigation"
+    data-smile="status-bar">
+    <div class="flex shrink-0 items-stretch">
       <NuxtLink
-        class="infobar-logo"
+        class="flex items-center pt-1"
         :to="labURL"
         target="_blank"
         external
@@ -55,8 +59,8 @@
         data-smile="lab-link">
         <img v-if="brandLogo" :src="brandLogo" width="90" />
       </NuxtLink>
-      <div class="infobar-item">
-        <p class="studyinfo pt-2 text-left text-xs" data-smile="study-info">
+      <div class="flex items-center">
+        <p class="hidden pl-2 text-left text-xs sm:block" data-smile="study-info">
           Study: <span data-smile="study-name">{{ studyName }}</span
           ><br />Version: <span data-smile="study-version">{{ studyVersion }}{{ modeSuffix }}</span
           ><br />
@@ -66,9 +70,9 @@
         </p>
       </div>
     </div>
-    <div id="infobar" class="infobar-menu is-active">
-      <div class="infobar-end">
-        <div class="infobar-item" v-if="!anonymousMode">
+    <div class="flex grow items-stretch">
+      <div class="ms-auto flex items-stretch justify-end">
+        <div class="flex items-center" v-if="!anonymousMode">
           <div class="flex items-center gap-2">
             <UButton
               v-if="api.store.browserPersisted.consented"
@@ -115,86 +119,3 @@
   <!-- modal for reporting issues -->
   <SmileReportIssueModal v-model:open="showreportissuemodal" />
 </template>
-
-<style scoped>
-  .infobar {
-    display: flex;
-    flex-flow: row nowrap;
-    align-items: stretch;
-    position: relative;
-  }
-
-  .infobar-brand {
-    align-items: stretch;
-    display: flex;
-    flex-shrink: 0;
-    min-height: var(--bulma-navbar-height);
-  }
-
-  .infobar {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-
-  .infobar-logo {
-    align-items: center;
-    padding-top: 12px;
-  }
-
-  .infobar-item {
-    align-items: center;
-    display: flex;
-    padding-top: 3px;
-  }
-
-  .infobar-end {
-    justify-content: flex-end;
-    margin-inline-start: auto;
-    display: flex;
-    align-items: stretch;
-  }
-
-  .infobar-menu {
-    flex-grow: 1;
-    flex-shrink: 0;
-    align-items: stretch;
-    display: flex;
-    z-index: 999;
-  }
-
-  /* scoped css for this component */
-  .modaltext {
-    background-color: #fff;
-    padding: 30px;
-  }
-
-  .navbar {
-    z-index: 10;
-    background-color: var(--status-bar-bg-color);
-    color: var(--status-bar-text-color);
-  }
-
-  .modal-content {
-    width: 80%;
-  }
-
-  .studyinfo {
-    text-align: left;
-    padding-left: 10px;
-    color: var(--status-bar-text-color);
-  }
-
-  .navbar-start {
-    margin-right: 10px;
-  }
-
-  .navbar-end {
-    margin-left: auto;
-  }
-
-  @media screen and (max-width: 560px) {
-    .studyinfo {
-      display: none;
-    }
-  }
-</style>
