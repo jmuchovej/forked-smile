@@ -1,7 +1,6 @@
 <script setup>
-  import { reactive, computed, ref, onMounted, nextTick } from "vue";
+  import { computed } from "vue";
 
-  import useViewAPI from "@/core/composables/useViewAPI";
   const api = useViewAPI();
 
   // read in props
@@ -67,7 +66,6 @@
     }
 
     // Start from root state and traverse all states
-    console.log("api.sm", api.steps);
     updateQuestionsInState(api.steps);
   }
 
@@ -126,7 +124,7 @@
     api.goFirstStep(); // reset the quiz
     api.clear(); // don't remember across reloads
     api.persist.attempts = api.persist.attempts + 1; // increment attempts
-    api.goToView(props.returnTo); // go back to instructions
+    navigateTo(props.returnTo); // go back to instructions
   }
 
   function finish() {
@@ -238,49 +236,3 @@
     </div>
   </div>
 </template>
-
-<style scoped>
-  .header-box {
-    border: 1px solid #dfdfdf;
-    background-color: rgb(248, 248, 248);
-    padding: 20px;
-    border-radius: 8px;
-    text-align: center;
-    margin-bottom: 30px;
-  }
-
-  .formstep {
-    margin-top: 0px;
-  }
-
-  .formheader {
-    margin-bottom: 40px;
-  }
-
-  .formbox {
-    border: 1px solid #dfdfdf;
-    text-align: left;
-    padding: 20px;
-    background-color: rgb(248, 248, 248);
-  }
-
-  .formcontent {
-    width: 95%; /* Default for mobile */
-    margin: auto;
-    margin-bottom: 10px;
-    padding-bottom: 10px;
-    text-align: left;
-  }
-
-  @media screen and (min-width: 569px) {
-    .formcontent {
-      width: 85%; /* Tablet */
-    }
-  }
-
-  @media screen and (min-width: 1024px) {
-    .formcontent {
-      width: 98%; /* Desktop */
-    }
-  }
-</style>
