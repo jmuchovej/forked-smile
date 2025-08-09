@@ -53,119 +53,128 @@
 </script>
 
 <template>
-  <div class="page prevent-select">
-    <div class="formcontent">
-      <h3 class="is-size-3 has-text-weight-bold">
-        <FAIcon icon="fa-solid fa-desktop" /> Computer/Device Information
+  <div class="select-none" data-smile="device-survey">
+    <div class="mx-auto w-4/5 pb-10 text-left">
+      <h3 class="text-2xl font-bold">
+        <UIcon name="i-lucide-monitor" class="align-text-bottom" /> Computer/Device Information
       </h3>
-      <p class="is-size-6">
+      <p class="text-base">
         We request some basic information about the computer you are using right now. We also can
         use this information to improve the quality of our experiments in the future.
       </p>
 
-      <div class="formstep" v-if="api.pathString === 'device_page1'">
-        <div class="columns">
-          <div class="column is-one-third">
-            <div class="formsectionexplainer">
-              <h3 class="is-size-6 has-text-weight-bold">Important Note</h3>
-              <p class="is-size-6">
+      <div class="mt-10" v-if="api.pathString === 'device_page1'" data-smile="page-one">
+        <div class="grid grid-cols-[1fr_2fr] gap-6">
+          <div>
+            <div class="text-muted text-left">
+              <h3 class="text-base font-bold">Important Note</h3>
+              <p class="text-base">
                 If this is a paid study your answers to these questions will have
                 <b>no effect on your final payment</b>. We are just interested in your honest
                 answers.
               </p>
             </div>
           </div>
-          <div class="column">
-            <div class="box is-shadowless formbox">
-              <FormKit
-                type="select"
+          <div>
+            <UCard class="space-y-4 text-left">
+              <UFormField
                 label="What best describes the computer you are using right now?"
-                name="connection"
-                help="Enter your computer type (choose the best match)"
-                placeholder="Select an option"
-                :options="[
-                  'Laptop Computer',
-                  'Desktop Computer',
-                  'iPad/Tablet',
-                  'Smartphone',
-                  'Television',
-                  'Other',
-                  'I\'m not sure',
-                  'I\'d rather not say',
-                ]"
-                v-model="api.persist.forminfo.device_type" />
-              <FormKit
-                type="select"
+                name="device_type"
+                help="Enter your computer type (choose the best match)">
+                <USelect
+                  v-model="api.persist.forminfo.device_type"
+                  placeholder="Select an option"
+                  :items="[
+                    'Laptop Computer',
+                    'Desktop Computer',
+                    'iPad/Tablet',
+                    'Smartphone',
+                    'Television',
+                    'Other',
+                    'I\'m not sure',
+                    'I\'d rather not say',
+                  ]"
+                  class="w-full"
+                  data-smile="device-type" />
+              </UFormField>
+              <UFormField
                 label="What type of Internet connection are you using right now?"
                 name="connection"
-                help="Enter your internet connection type"
-                placeholder="Select an option"
-                :options="[
-                  'Ethernet',
-                  'Wifi',
-                  'Cellular (5G)',
-                  'Cellular (4G/LTE)',
-                  'Cellular (3G)',
-                  'DSL',
-                  'Dialup Modem',
-                  'Other',
-                  'I\'m not sure',
-                  'I\'d rather not say',
-                ]"
-                v-model="api.persist.forminfo.connection" />
-              <FormKit
-                type="select"
+                help="Enter your internet connection type">
+                <USelect
+                  v-model="api.persist.forminfo.connection"
+                  placeholder="Select an option"
+                  :items="[
+                    'Ethernet',
+                    'Wifi',
+                    'Cellular (5G)',
+                    'Cellular (4G/LTE)',
+                    'Cellular (3G)',
+                    'DSL',
+                    'Dialup Modem',
+                    'Other',
+                    'I\'m not sure',
+                    'I\'d rather not say',
+                  ]"
+                  class="w-full"
+                  data-smile="connection" />
+              </UFormField>
+              <UFormField
                 label="How would you rate you Internet connection quality today?"
-                name="browser"
-                help="How would you rate your Internet connection"
-                placeholder="Select an option"
-                :options="[
-                  'Fast',
-                  'Moderate',
-                  'Slow but reliable',
-                  'Very slow, unreliable',
-                  'I\'m not sure',
-                  'I\'d rather not say',
-                ]"
-                v-model="api.persist.forminfo.connection_quality" />
-              <FormKit
-                type="select"
+                name="connection_quality"
+                help="How would you rate your Internet connection">
+                <USelect
+                  v-model="api.persist.forminfo.connection_quality"
+                  placeholder="Select an option"
+                  :items="[
+                    'Fast',
+                    'Moderate',
+                    'Slow but reliable',
+                    'Very slow, unreliable',
+                    'I\'m not sure',
+                    'I\'d rather not say',
+                  ]"
+                  class="w-full"
+                  data-smile="connection-quality" />
+              </UFormField>
+              <UFormField
                 label="What web browser are you using?"
-                name="connection"
-                help="Enter your internet browser type"
-                placeholder="Select an option"
-                :options="[
-                  'Safari (Mac)',
-                  'Chrome',
-                  'Firefox',
-                  'Opera',
-                  'Microsoft Edge',
-                  'Microsoft Internet Explorer',
-                  'UC Browser',
-                  'Samsung Internet',
-                  'ARC',
-                  'Chromium',
-                  'Other',
-                  'I\'m not sure',
-                  'I\'d rather not say',
-                ]"
-                v-model="api.persist.forminfo.browser" />
-              <hr />
-              <div class="columns">
-                <div class="column">
-                  <div class="has-text-right">
-                    <button
-                      class="button is-warning"
-                      id="finish"
-                      v-if="page_one_complete"
-                      @click="api.goNextStep()">
-                      Continue &nbsp;
-                      <FAIcon icon="fa-solid fa-arrow-right" />
-                    </button>
-                  </div>
-                </div>
+                name="browser"
+                help="Enter your internet browser type">
+                <USelect
+                  v-model="api.persist.forminfo.browser"
+                  placeholder="Select an option"
+                  :items="[
+                    'Safari (Mac)',
+                    'Chrome',
+                    'Firefox',
+                    'Opera',
+                    'Microsoft Edge',
+                    'Microsoft Internet Explorer',
+                    'UC Browser',
+                    'Samsung Internet',
+                    'ARC',
+                    'Chromium',
+                    'Other',
+                    'I\'m not sure',
+                    'I\'d rather not say',
+                  ]"
+                  class="w-full"
+                  data-smile="browser" />
+              </UFormField>
+              <USeparator />
+              <div class="flex justify-end">
+                <UButton
+                  v-if="page_one_complete"
+                  id="finish"
+                  color="warning"
+                  icon="i-lucide-arrow-right"
+                  label="Continue"
+                  trailing
+                  data-smile="continue"
+                  @click="api.goNextStep()" />
               </div>
-            </div>
+            </UCard>
           </div>
         </div>
       </div>
