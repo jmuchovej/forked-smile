@@ -107,27 +107,31 @@
                   data-smile="enjoyment" />
               </UFormField>
 
-              <FormKit
-                type="textarea"
-                name="instructions"
-                label="Any general feedback for the study team?"
-                placeholder="Please provide general thoughts, reactions, or ideas here."
-                v-model="api.persist.forminfo.feedback" />
-              <FormKit
-                type="textarea"
-                name="instructions"
+              <UFormField label="Any general feedback for the study team?" name="feedback">
+                <UTextarea
+                  v-model="api.persist.forminfo.feedback"
+                  placeholder="Please provide general thoughts, reactions, or ideas here."
+                  class="w-full"
+                  data-smile="feedback" />
+              </UFormField>
+              <UFormField
                 label="Any specific issues to report that might improve the study?"
-                placeholder="Please report any specific issues you had, if any"
-                v-model="api.persist.forminfo.issues" />
-              <hr />
-              <div class="columns">
-                <div class="column">
-                  <div class="has-text-right">
-                    <button class="button is-success" id="finish" v-if="complete" @click="finish()">
-                      I'm finished
-                    </button>
-                  </div>
-                </div>
+                name="issues">
+                <UTextarea
+                  v-model="api.persist.forminfo.issues"
+                  placeholder="Please report any specific issues you had, if any"
+                  class="w-full"
+                  data-smile="issues" />
+              </UFormField>
+              <USeparator />
+              <div class="flex justify-end">
+                <UButton
+                  v-if="complete"
+                  id="finish"
+                  color="success"
+                  label="I'm finished"
+                  data-smile="finish"
+                  @click="finish()" />
               </div>
             </UCard>
           </div>
