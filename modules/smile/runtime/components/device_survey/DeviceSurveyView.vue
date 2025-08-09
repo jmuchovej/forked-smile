@@ -179,78 +179,83 @@
         </div>
       </div>
 
-      <div class="formstep" v-else-if="api.pathString === 'device_page2'">
-        <div class="columns">
-          <div class="column is-one-third">
-            <div class="formsectionexplainer">
-              <h3 class="is-size-6 has-text-weight-bold">Important Note</h3>
-              <p class="is-size-6">
+      <div class="mt-10" v-else-if="api.pathString === 'device_page2'" data-smile="page-two">
+        <div class="grid grid-cols-[1fr_2fr] gap-6">
+          <div>
+            <div class="text-muted text-left">
+              <h3 class="text-base font-bold">Important Note</h3>
+              <p class="text-base">
                 If this is a paid study your answers to these questions will have
                 <b>no effect on your final payment</b>. We are just interested in your honest
                 answers.
               </p>
             </div>
           </div>
-          <div class="column">
-            <div class="box is-shadowless formbox">
-              <FormKit
-                type="select"
+          <div>
+            <UCard class="space-y-4 text-left">
+              <UFormField
                 label="What best descries how you moved the cursor, clicked, or scrolled things during this experiment?"
-                name="connection"
-                help="Enter your input type"
-                placeholder="Select an option"
-                :options="[
-                  'Mouse',
-                  'Trackpad',
-                  'Scrollwheel',
-                  'Touchscreen/Finger',
-                  'Trackpoint/pointing stick',
-                  'Stylus/Pen/Pencil',
-                  'Keyboard Only',
-                  'Game Controller',
-                  'Other',
-                  'I\'m not sure',
-                  'I\'d rather not say',
-                ]"
-                v-model="api.persist.forminfo.pointer" />
-              <FormKit
-                type="select"
+                name="pointer"
+                help="Enter your input type">
+                <USelect
+                  v-model="api.persist.forminfo.pointer"
+                  placeholder="Select an option"
+                  :items="[
+                    'Mouse',
+                    'Trackpad',
+                    'Scrollwheel',
+                    'Touchscreen/Finger',
+                    'Trackpoint/pointing stick',
+                    'Stylus/Pen/Pencil',
+                    'Keyboard Only',
+                    'Game Controller',
+                    'Other',
+                    'I\'m not sure',
+                    'I\'d rather not say',
+                  ]"
+                  class="w-full"
+                  data-smile="pointer" />
+              </UFormField>
+              <UFormField
                 label="Are you using any assistive technologies?"
-                name="browser"
-                help="Examples include screen readers, screen magnifiers, or voice input systems."
-                placeholder="Select an option"
-                :options="['No', 'Yes', 'I\'m not sure', 'I\'d rather not say']"
-                v-model="api.persist.forminfo.assistive_technology" />
-              <FormKit
-                type="select"
+                name="assistive_technology"
+                help="Examples include screen readers, screen magnifiers, or voice input systems.">
+                <USelect
+                  v-model="api.persist.forminfo.assistive_technology"
+                  placeholder="Select an option"
+                  :items="['No', 'Yes', 'I\'m not sure', 'I\'d rather not say']"
+                  class="w-full"
+                  data-smile="assistive-technology" />
+              </UFormField>
+              <UFormField
                 label="Did you use any tools to help you complete this experiment?"
-                name="browser"
-                help="Examples include browser extensions that help you fill forms, enter text, or navigate the web or copying answers from AI/Large Language Models."
-                placeholder="Select an option"
-                :options="['No', 'Yes', 'I\'m not sure', 'I\'d rather not say']"
-                v-model="api.persist.forminfo.tools" />
-              <hr />
-              <div class="columns">
-                <div class="column">
-                  <div class="has-text-left">
-                    <button class="button is-warning" id="finish" @click="api.goPrevStep()">
-                      <FAIcon icon="fa-solid fa-arrow-left" />&nbsp; Previous
-                    </button>
-                  </div>
-                </div>
-                <div class="column">
-                  <div class="has-text-right">
-                    <button
-                      class="button is-success"
-                      id="finish"
-                      v-if="page_two_complete"
-                      @click="finish()">
-                      I'm done!
-                    </button>
-                  </div>
-                </div>
+                name="tools"
+                help="Examples include browser extensions that help you fill forms, enter text, or navigate the web or copying answers from AI/Large Language Models.">
+                <USelect
+                  v-model="api.persist.forminfo.tools"
+                  placeholder="Select an option"
+                  :items="['No', 'Yes', 'I\'m not sure', 'I\'d rather not say']"
+                  class="w-full"
+                  data-smile="tools" />
+              </UFormField>
+              <USeparator />
+              <div class="flex justify-between">
+                <UButton
+                  id="finish"
+                  color="warning"
+                  icon="i-lucide-arrow-left"
+                  label="Previous"
+                  data-smile="previous"
+                  @click="api.goPrevStep()" />
+                <UButton
+                  v-if="page_two_complete"
+                  id="finish"
+                  color="success"
+                  label="I'm done!"
+                  data-smile="finish"
+                  @click="finish()" />
               </div>
-            </div>
+            </UCard>
           </div>
         </div>
       </div>
