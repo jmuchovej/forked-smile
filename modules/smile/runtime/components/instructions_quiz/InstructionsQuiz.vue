@@ -98,7 +98,7 @@
     return api.stepData.questions.every((question) => {
       if ("answer" in question) {
         // For multiselect, ensure at least one option is selected
-        if (question.multiselect) {
+        if (question.multiSelect) {
           return Array.isArray(question.answer) && question.answer.length > 0;
         }
         return true;
@@ -135,103 +135,110 @@
 </script>
 
 <template>
-  <div class="page prevent-select">
-    <div class="formcontent">
+  <div class="select-none" data-smile="quiz">
+    <div class="mx-auto w-full text-left">
       <!-- Replace the two quiz page sections with this single dynamic one -->
       <div
-        class="formstep"
-        v-if="api.stepIndex < qs.length && /^pages\/pg\d+$/.test(api.pathString)">
-        <div class="formheader">
-          <h3 class="is-size-3 has-text-weight-bold">
-            <FAIcon icon="fa-solid fa-square-check" />&nbsp;Did we explain things clearly?
+        class="space-y-6"
+        v-if="api.stepIndex < qs.length && /^pages\/pg\d+$/.test(api.pathString)"
+        data-smile="quiz-page">
+        <div class="space-y-2">
+          <h3 class="text-2xl font-bold">
+            <UIcon name="i-lucide-square-check" class="align-text-bottom" />&nbsp;Did we explain
+            things clearly?
           </h3>
-          <p class="is-size-6">
+          <p class="text-base">
             Using the information provided in the previous pages, please select the correct answer
             for each question. Do your best! If anything is unclear you can review the instructions
             again after you submit your response.
           </p>
         </div>
-        <div class="columns">
-          <div class="column is-one-third">
-            <div class="formsectionexplainer">
-              <h3 class="is-size-6 has-text-weight-bold">Test your understanding</h3>
-              <p class="is-size-6">You must answer all the questions in order to move on.</p>
+        <div class="grid grid-cols-[1fr_2fr] gap-6">
+          <div>
+            <div class="space-y-1">
+              <h3 class="text-base font-bold">Test your understanding</h3>
+              <p class="text-base">You must answer all the questions in order to move on.</p>
             </div>
           </div>
-          <div class="column">
-            <div class="box is-shadowless formbox">
+          <div>
+            <UCard>
               <div
                 v-for="(question, index) in api.stepData.questions"
                 :key="question.id"
-                class="mb-5">
-                <FormKit
-                  :type="question.multiSelect ? 'checkbox' : 'select'"
-                  :label="question.question"
-                  :name="question.id"
-                  :placeholder="question.multiSelect ? 'Select options' : 'Select option'"
-                  v-model="api.stepData.questions[index].answer"
-                  :options="question.answers"
-                  validation="required"
-                  :multiple="question.multiSelect" />
+                class="mb-5"
+                data-smile="question">
+                <UFormField :label="question.question" :name="question.id">
+                  <UCheckboxGroup
+                    v-if="question.multiSelect"
+                    v-model="api.stepData.questions[index].answer"
+                    :items="question.answers"
+                    data-smile="answers" />
+                  <USelect
+                    v-else
+                    v-model="api.stepData.questions[index].answer"
+                    :items="question.answers"
+                    placeholder="Select option"
+                    class="w-full"
+                    data-smile="answers" />
+                </UFormField>
               </div>
-              <hr />
-              <div class="columns">
-                <div class="column">
-                  <div class="has-text-left">
-                    <button
-                      v-if="api.stepIndex >= 1"
-                      class="button is-warning"
-                      @click="api.goPrevStep()">
-                      <FAIcon icon="fa-solid fa-arrow-left" />&nbsp; Previous page
-                    </button>
-                  </div>
+              <USeparator class="my-4" />
+              <div class="flex justify-between">
+                <div>
+                  <UButton
+                    v-if="api.stepIndex >= 1"
+                    color="warning"
+                    icon="i-lucide-arrow-left"
+                    label="Previous page"
+                    data-smile="prev"
+                    @click="api.goPrevStep()" />
                 </div>
-                <div class="column">
-                  <div class="has-text-right">
-                    <button
-                      v-if="currentPageComplete"
-                      :class="['button', api.isLastBlockStep() ? 'is-success' : 'is-warning']"
-                      @click="api.isLastBlockStep() ? submitQuiz() : api.goNextStep()">
-                      {{ api.isLastBlockStep() ? "Submit" : "Next page" }}
-                      <template v-if="!api.isLastBlockStep()">
-                        &nbsp;<FAIcon icon="fa-solid fa-arrow-right" />
-                      </template>
-                    </button>
-                  </div>
+                <div>
+                  <UButton
+                    v-if="currentPageComplete"
+                    :color="api.isLastBlockStep() ? 'success' : 'warning'"
+                    :icon="api.isLastBlockStep() ? undefined : 'i-lucide-arrow-right'"
+                    :label="api.isLastBlockStep() ? 'Submit' : 'Next page'"
+                    trailing
+                    data-smile="forward"
+                    @click="api.isLastBlockStep() ? submitQuiz() : api.goNextStep()" />
                 </div>
               </div>
-            </div>
+            </UCard>
           </div>
         </div>
       </div>
 
-      <div class="formstep" v-else-if="api.pathString === 'feedback/success'">
-        <div class="formheader">
-          <h3 class="is-size-3 has-text-weight-bold has-text-centered">
-            <FAIcon icon="fa-solid fa-square-check" />&nbsp;Congrats! You passed.
+      <div
+        class="space-y-6 text-center"
+        v-else-if="api.pathString === 'feedback/success'"
+        data-smile="success">
+        <div class="space-y-2">
+          <h3 class="text-2xl font-bold">
+            <UIcon name="i-lucide-square-check" class="align-text-bottom" />&nbsp;Congrats! You
+            passed.
           </h3>
-          <p class="is-size-5 has-text-centered">
-            Click here to begin the next phase of the experiment.
-          </p>
+          <p class="text-lg">Click here to begin the next phase of the experiment.</p>
         </div>
-        <div class="has-text-centered">
-          <button class="button is-warning" @click="finish">Let's begin.</button>
-        </div>
+        <UButton color="warning" label="Let's begin." data-smile="begin" @click="finish" />
       </div>
 
-      <div class="formstep" v-else-if="api.pathString === 'feedback/retry'">
-        <div class="formheader">
-          <h3 class="is-size-3 has-text-weight-bold has-text-centered">
-            <FAIcon icon="fa-solid fa-square-check" />&nbsp;Sorry! You did not get all the answers
-            correct.
+      <div
+        class="space-y-6 text-center"
+        v-else-if="api.pathString === 'feedback/retry'"
+        data-smile="retry">
+        <div class="space-y-2">
+          <h3 class="text-2xl font-bold">
+            <UIcon name="i-lucide-square-check" class="align-text-bottom" />&nbsp;Sorry! You did not
+            get all the answers correct.
           </h3>
-          <p class="is-size-5 has-text-centered">Please re-read the instructions and try again.</p>
+          <p class="text-lg">Please re-read the instructions and try again.</p>
         </div>
-        <div class="has-text-centered">
-          <button class="button is-warning" @click="returnInstructions">
-            Back to Instructions
-          </button>
-        </div>
+        <UButton
+          color="warning"
+          label="Back to Instructions"
+          data-smile="retry-action"
+          @click="returnInstructions" />
       </div>
     </div>
   </div>
