@@ -2,7 +2,6 @@
   import { reactive, computed } from "vue";
 
   // import and initialize smile API
-  import useViewAPI from "@/core/composables/useViewAPI";
   const api = useViewAPI();
 
   // const pages = api.spec().append([{ id: 'feedback_page1' }])
@@ -131,41 +130,3 @@
     </div>
   </div>
 </template>
-
-<style>
-  .formstep {
-    margin-top: 40px;
-  }
-
-  :root {
-    --fk-bg-input: #fff;
-    --fk-max-width-input: 100%;
-  }
-
-  .formbox {
-    border: 1px solid #dfdfdf;
-    text-align: left;
-    background-color: rgb(248, 248, 248);
-  }
-
-  .formkit-input select {
-    background-color: #fff;
-  }
-
-  .formkit-input input[type="range"] {
-    background-color: #000;
-  }
-
-  .formcontent {
-    width: 80%;
-    margin: auto;
-    margin-bottom: 40px;
-    padding-bottom: 200px;
-    text-align: left;
-  }
-
-  .formsectionexplainer {
-    text-align: left;
-    color: #777;
-  }
-</style>
