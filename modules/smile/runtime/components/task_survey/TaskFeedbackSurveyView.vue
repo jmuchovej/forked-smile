@@ -41,65 +41,71 @@
 </script>
 
 <template>
-  <div class="page prevent-select">
-    <div class="formcontent">
-      <h3 class="is-size-3 has-text-weight-bold">
-        <FAIcon icon="fa-solid fa-pencil" /> Give us feedback
+  <div class="select-none" data-smile="feedback-survey">
+    <div class="mx-auto w-4/5 pb-10 text-left">
+      <h3 class="text-2xl font-bold">
+        <UIcon name="i-lucide-pencil" class="align-text-bottom" /> Give us feedback
       </h3>
-      <p class="is-size-6">
+      <p class="text-base">
         Please give us feedback about your experience with the study. Your feedback will help us
         improve our study and we appreciate your effort and thoughts.
       </p>
 
-      <div class="formstep">
-        <div class="columns">
-          <div class="column is-one-third">
-            <div class="formsectionexplainer">
-              <h3 class="is-size-6 has-text-weight-bold">Important Note</h3>
-              <p class="is-size-6">
+      <div class="mt-10">
+        <div class="grid grid-cols-[1fr_2fr] gap-6">
+          <div>
+            <div class="text-muted text-left">
+              <h3 class="text-base font-bold">Important Note</h3>
+              <p class="text-base">
                 If this is a paid study your answers to these questions will have
                 <b>no effect on your final payment</b>. We are just interested in your honest
                 answers.
               </p>
             </div>
           </div>
-          <div class="column">
-            <div class="box is-shadowless formbox">
-              <FormKit
-                type="select"
+          <div>
+            <UCard class="space-y-4 text-left">
+              <UFormField
                 label="How difficult was the task over all?"
                 name="difficulty"
-                help="Select your rating"
-                placeholder="Select an option"
-                :options="[
-                  '0 - Very Easy',
-                  '1 - Easy',
-                  '2 - Somewhat Easy',
-                  '3 - Neutral',
-                  '4 - Somewhat Difficult',
-                  '5 - Difficult',
-                  '6 - Very Difficult',
-                  'I\'d rather not say',
-                ]"
-                v-model="api.persist.forminfo.difficulty_rating" />
+                help="Select your rating">
+                <USelect
+                  v-model="api.persist.forminfo.difficulty_rating"
+                  placeholder="Select an option"
+                  :items="[
+                    '0 - Very Easy',
+                    '1 - Easy',
+                    '2 - Somewhat Easy',
+                    '3 - Neutral',
+                    '4 - Somewhat Difficult',
+                    '5 - Difficult',
+                    '6 - Very Difficult',
+                    'I\'d rather not say',
+                  ]"
+                  class="w-full"
+                  data-smile="difficulty" />
+              </UFormField>
 
-              <FormKit
-                type="select"
+              <UFormField
                 label="How enjoyable/fun was the task over all?"
-                name="difficulty"
-                help="Select your rating"
-                placeholder="Select an option"
-                :options="[
-                  '0 - Very Boring',
-                  '1 - Boring',
-                  '2 - Somewhat Boring',
-                  '3 - Neutral',
-                  '4 - Somewhat Fun',
-                  '5 - Fun',
-                  '6 - Very Fun',
-                  'I\'d rather not say',
-                ]"
-                v-model="api.persist.forminfo.enjoyment_rating" />
+                name="enjoyment"
+                help="Select your rating">
+                <USelect
+                  v-model="api.persist.forminfo.enjoyment_rating"
+                  placeholder="Select an option"
+                  :items="[
+                    '0 - Very Boring',
+                    '1 - Boring',
+                    '2 - Somewhat Boring',
+                    '3 - Neutral',
+                    '4 - Somewhat Fun',
+                    '5 - Fun',
+                    '6 - Very Fun',
+                    'I\'d rather not say',
+                  ]"
+                  class="w-full"
+                  data-smile="enjoyment" />
+              </UFormField>
 
               <FormKit
                 type="textarea"
@@ -123,7 +129,7 @@
                   </div>
                 </div>
               </div>
-            </div>
+            </UCard>
           </div>
         </div>
       </div>
