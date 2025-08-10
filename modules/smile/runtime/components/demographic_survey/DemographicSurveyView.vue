@@ -76,178 +76,192 @@
 </script>
 
 <template>
-  <div class="page prevent-select">
-    <div class="formcontent">
-      <h3 class="is-size-3 has-text-weight-bold">
-        <FAIcon icon="fa-solid fa-person" />&nbsp;Demographic Information
+  <div class="select-none" data-smile="demographic-survey">
+    <div class="mx-auto w-4/5 pb-10 text-left">
+      <h3 class="text-2xl font-bold">
+        <UIcon name="i-lucide-user" class="align-text-bottom" />&nbsp;Demographic Information
       </h3>
-      <p class="is-size-6">
+      <p class="text-base">
         We request some information about you which we can use to understand aggregate differences
         between individuals. Your privacy will be maintained and the data will not be linked to your
         online identity (e.g., email).
       </p>
 
-      <div class="formstep" v-if="api.pathString === 'survey_page1'">
-        <div class="columns">
-          <div class="column is-one-third">
-            <div class="formsectionexplainer">
-              <h3 class="is-size-6 has-text-weight-bold">Basic Info</h3>
-              <p class="is-size-6">First, we need some basic, generic information about you.</p>
+      <div class="mt-10" v-if="api.pathString === 'survey_page1'" data-smile="page-one">
+        <div class="grid grid-cols-[1fr_2fr] gap-6">
+          <div>
+            <div class="text-muted text-left">
+              <h3 class="text-base font-bold">Basic Info</h3>
+              <p class="text-base">First, we need some basic, generic information about you.</p>
             </div>
           </div>
-          <div class="column">
-            <div class="box is-shadowless formbox">
-              <FormKit
-                type="date"
-                label="Date of Birth"
-                placeholder="1/1/1960"
-                name="dob"
-                v-model="api.persist.forminfo.dob"
-                help="Enter your birthday (required)"
-                validation="required" />
-              <FormKit
-                type="select"
+          <div>
+            <UCard class="space-y-4 text-left">
+              <UFormField label="Date of Birth" name="dob" help="Enter your birthday (required)">
+                <UInput
+                  v-model="api.persist.forminfo.dob"
+                  type="date"
+                  placeholder="1/1/1960"
+                  class="w-full"
+                  data-smile="dob" />
+              </UFormField>
+              <UFormField
                 label="Gender"
                 name="gender"
-                help="Enter your self-identified gender (required)"
-                placeholder="Select an option"
-                :options="['Male', 'Female', 'Other', 'I prefer not to say']"
-                v-model="api.persist.forminfo.gender" />
-              <FormKit
-                type="select"
+                help="Enter your self-identified gender (required)">
+                <USelect
+                  v-model="api.persist.forminfo.gender"
+                  placeholder="Select an option"
+                  :items="['Male', 'Female', 'Other', 'I prefer not to say']"
+                  class="w-full"
+                  data-smile="gender" />
+              </UFormField>
+              <UFormField
                 label="Race"
                 name="race"
-                v-model="api.persist.forminfo.race"
-                help="Enter the race that best describes you (required)"
-                placeholder="Select an option"
-                :options="[
-                  'Asian',
-                  'Black/African American',
-                  'Caucasian/White',
-                  'Native American',
-                  'Pacific Islander/Native Hawaiian',
-                  'Mixed Race',
-                  'Other',
-                  'I prefer not to say',
-                ]" />
-              <FormKit
-                type="select"
+                help="Enter the race that best describes you (required)">
+                <USelect
+                  v-model="api.persist.forminfo.race"
+                  placeholder="Select an option"
+                  :items="[
+                    'Asian',
+                    'Black/African American',
+                    'Caucasian/White',
+                    'Native American',
+                    'Pacific Islander/Native Hawaiian',
+                    'Mixed Race',
+                    'Other',
+                    'I prefer not to say',
+                  ]"
+                  class="w-full"
+                  data-smile="race" />
+              </UFormField>
+              <UFormField
                 label="Are you hispanic?"
                 name="hispanic"
-                v-model="api.persist.forminfo.hispanic"
-                placeholder="Select an option"
-                help="Do you consider yourself hispanic? (required)"
-                validation="required"
-                :options="['No', 'Yes', 'I prefer not to say']" />
-              <FormKit
-                type="select"
+                help="Do you consider yourself hispanic? (required)">
+                <USelect
+                  v-model="api.persist.forminfo.hispanic"
+                  placeholder="Select an option"
+                  :items="['No', 'Yes', 'I prefer not to say']"
+                  class="w-full"
+                  data-smile="hispanic" />
+              </UFormField>
+              <UFormField
                 label="Are you fluent in English?"
                 name="english"
-                v-model="api.persist.forminfo.fluent_english"
-                help="Are you able to speak and understanding English? (required)"
-                placeholder="Select an option"
-                validation="required"
-                :options="['Yes', 'No', 'I prefer not to say']" />
-              <hr />
-              <div class="columns">
-                <div class="column">
-                  <div class="has-text-right">
-                    <button
-                      class="button is-warning"
-                      id="finish"
-                      v-if="page_one_complete"
-                      @click="api.goNextStep()">
-                      Continue &nbsp;
-                      <FAIcon icon="fa-solid fa-arrow-right" />
-                    </button>
-                  </div>
-                </div>
+                help="Are you able to speak and understanding English? (required)">
+                <USelect
+                  v-model="api.persist.forminfo.fluent_english"
+                  placeholder="Select an option"
+                  :items="['Yes', 'No', 'I prefer not to say']"
+                  class="w-full"
+                  data-smile="fluent-english" />
+              </UFormField>
+              <USeparator />
+              <div class="flex justify-end">
+                <UButton
+                  v-if="page_one_complete"
+                  id="finish"
+                  color="warning"
+                  icon="i-lucide-arrow-right"
+                  label="Continue"
+                  trailing
+                  data-smile="continue"
+                  @click="api.goNextStep()" />
               </div>
-            </div>
+            </UCard>
           </div>
         </div>
       </div>
 
-      <div class="formstep" v-else-if="api.pathString === 'survey_page2'">
-        <div class="columns">
-          <div class="column is-one-third">
-            <div class="formsectionexplainer">
-              <h3 class="is-size-6 has-text-weight-bold">Psychological Information</h3>
-              <p class="is-size-6">
+      <div class="mt-10" v-else-if="api.pathString === 'survey_page2'" data-smile="page-two">
+        <div class="grid grid-cols-[1fr_2fr] gap-6">
+          <div>
+            <div class="text-muted text-left">
+              <h3 class="text-base font-bold">Psychological Information</h3>
+              <p class="text-base">
                 Next, we need some basic information about your ability to perceive this study.
               </p>
             </div>
           </div>
-          <div class="column">
-            <div class="box is-shadowless formbox">
-              <FormKit
-                type="select"
+          <div>
+            <UCard class="space-y-4 text-left">
+              <UFormField
                 name="vision"
                 label="Do you have normal vision (or corrected to be normal)?"
-                help="Do you have normal vision? (required)"
-                placeholder="Select an option"
-                validation="required"
-                v-model="api.persist.forminfo.normal_vision"
-                :options="['Yes', 'No', 'Unsure', 'I prefer not to say']" />
-              <FormKit
-                type="select"
+                help="Do you have normal vision? (required)">
+                <USelect
+                  v-model="api.persist.forminfo.normal_vision"
+                  placeholder="Select an option"
+                  :items="['Yes', 'No', 'Unsure', 'I prefer not to say']"
+                  class="w-full"
+                  data-smile="normal-vision" />
+              </UFormField>
+              <UFormField
                 name="colorblind"
                 label="Are you color blind?"
-                help="Do you have any color blindness? (required)"
-                placeholder="Select an option"
-                validation="required"
-                v-model="api.persist.forminfo.color_blind"
-                :options="['Yes', 'No', 'Unsure', 'I prefer not to say']" />
-              <FormKit
-                type="select"
+                help="Do you have any color blindness? (required)">
+                <USelect
+                  v-model="api.persist.forminfo.color_blind"
+                  placeholder="Select an option"
+                  :items="['Yes', 'No', 'Unsure', 'I prefer not to say']"
+                  class="w-full"
+                  data-smile="color-blind" />
+              </UFormField>
+              <UFormField
                 name="learningdisability"
                 label="Have you been diagnosed with a learning disability (e.g., dyslexia, dysclaculia)?"
-                help="Do you have a diagnosed learning disability? (required)"
-                placeholder="Select an option"
-                validation="required"
-                v-model="api.persist.forminfo.learning_disability"
-                :options="['Yes', 'No', 'Unsure', 'I prefer not to say']" />
-              <FormKit
-                type="select"
+                help="Do you have a diagnosed learning disability? (required)">
+                <USelect
+                  v-model="api.persist.forminfo.learning_disability"
+                  placeholder="Select an option"
+                  :items="['Yes', 'No', 'Unsure', 'I prefer not to say']"
+                  class="w-full"
+                  data-smile="learning-disability" />
+              </UFormField>
+              <UFormField
                 name="neurodevelopmentaldisorder"
                 label="Have you been diagnosed with a neurodevelopmental disorder (e.g., autism, tic disorder)?"
-                help="Do you have a diagnosis of a neurodevelopmental disorder? (required)"
-                placeholder="Select an option"
-                validation="required"
-                v-model="api.persist.forminfo.neurodevelopmental_disorder"
-                :options="['Yes', 'No', 'Unsure', 'I prefer not to say']" />
-              <FormKit
-                type="select"
+                help="Do you have a diagnosis of a neurodevelopmental disorder? (required)">
+                <USelect
+                  v-model="api.persist.forminfo.neurodevelopmental_disorder"
+                  placeholder="Select an option"
+                  :items="['Yes', 'No', 'Unsure', 'I prefer not to say']"
+                  class="w-full"
+                  data-smile="neurodevelopmental-disorder" />
+              </UFormField>
+              <UFormField
                 name="psychiatricdisorder"
                 label="Have you been diagnosed with a psychiatric disorder (e.g., anxiety, depression, OCD)?"
-                help="Do you have diagnosis of a psychiatric disorder? (required)"
-                validation="required"
-                v-model="api.persist.forminfo.psychiatric_disorder"
-                placeholder="Select an option"
-                :options="['Yes', 'No', 'Unsure', 'I prefer not to say']" />
-              <hr />
-              <div class="columns">
-                <div class="column">
-                  <div class="has-text-left">
-                    <button class="button is-warning" id="finish" @click="api.goPrevStep()">
-                      <FAIcon icon="fa-solid fa-arrow-left" />&nbsp; Previous
-                    </button>
-                  </div>
-                </div>
-                <div class="column">
-                  <div class="has-text-right">
-                    <button
-                      class="button is-warning"
-                      id="finish"
-                      v-if="page_two_complete"
-                      @click="api.goNextStep()">
-                      Continue &nbsp;
-                      <FAIcon icon="fa-solid fa-arrow-right" />
-                    </button>
-                  </div>
-                </div>
+                help="Do you have diagnosis of a psychiatric disorder? (required)">
+                <USelect
+                  v-model="api.persist.forminfo.psychiatric_disorder"
+                  placeholder="Select an option"
+                  :items="['Yes', 'No', 'Unsure', 'I prefer not to say']"
+                  class="w-full"
+                  data-smile="psychiatric-disorder" />
+              </UFormField>
+              <USeparator />
+              <div class="flex justify-between">
+                <UButton
+                  id="finish"
+                  color="warning"
+                  icon="i-lucide-arrow-left"
+                  label="Previous"
+                  data-smile="previous"
+                  @click="api.goPrevStep()" />
+                <UButton
+                  v-if="page_two_complete"
+                  id="finish"
+                  color="warning"
+                  icon="i-lucide-arrow-right"
+                  label="Continue"
+                  trailing
+                  data-smile="continue"
+                  @click="api.goNextStep()" />
               </div>
-            </div>
+            </UCard>
           </div>
         </div>
       </div>
