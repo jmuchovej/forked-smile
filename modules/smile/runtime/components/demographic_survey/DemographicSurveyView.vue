@@ -266,25 +266,26 @@
         </div>
       </div>
 
-      <div class="formstep" v-else-if="api.pathString === 'survey_page3'">
-        <div class="columns">
-          <div class="column is-one-third">
-            <div class="formsectionexplainer">
-              <h3 class="is-size-6 has-text-weight-bold">Household Info</h3>
-              <p class="is-size-6">Finally we need some basic household information.</p>
+      <div class="mt-10" v-else-if="api.pathString === 'survey_page3'" data-smile="page-three">
+        <div class="grid grid-cols-[1fr_2fr] gap-6">
+          <div>
+            <div class="text-muted text-left">
+              <h3 class="text-base font-bold">Household Info</h3>
+              <p class="text-base">Finally we need some basic household information.</p>
             </div>
           </div>
-          <div class="column">
-            <div class="box is-shadowless formbox">
-              <FormKit
-                type="select"
-                label="Country"
-                name="country"
-                placeholder="Select an option"
-                validation="required"
+          <!-- Fields sit directly in the cell so the country list keeps its indentation -->
+          <div class="border-default space-y-4 rounded-lg border p-4 text-left">
+            <UFormField
+              label="Country"
+              name="country"
+              help="Select the country in which you reside. (required)">
+              <USelectMenu
                 v-model="api.persist.forminfo.country"
-                help="Select the country in which you reside. (required)"
-                :options="[
+                placeholder="Select an option"
+                class="w-full"
+                data-smile="country"
+                :items="[
                   'Afghanistan',
                   'Albania',
                   'Algeria',
@@ -482,23 +483,28 @@
                   'Zambia',
                   'Zimbabwe',
                 ]" />
-              <FormKit
-                type="text"
-                name="zipcode"
-                label="Zipcode/Postal Code"
-                placeholder="Enter zip or postal code"
-                validation="optional"
+            </UFormField>
+            <UFormField
+              name="zipcode"
+              label="Zipcode/Postal Code"
+              help="Select zipcode or postal code of your primary residence. (optional)">
+              <UInput
                 v-model="api.persist.forminfo.zipcode"
-                help="Select zipcode or postal code of your primary residence. (optional)" />
+                placeholder="Enter zip or postal code"
+                class="w-full"
+                data-smile="zipcode" />
+            </UFormField>
 
-              <FormKit
-                type="select"
-                name="education"
-                label="Highest level of education"
-                placeholder="Select an option"
+            <UFormField
+              name="education"
+              label="Highest level of education"
+              help="What is your highest level of schooling that you completed? (required)">
+              <USelect
                 v-model="api.persist.forminfo.education_level"
-                help="What is your highest level of schooling that you completed? (required)"
-                :options="[
+                placeholder="Select an option"
+                class="w-full"
+                data-smile="education"
+                :items="[
                   'No Formal Qualifications',
                   'Secondary Education (ie. GED/GCSE)',
                   'High School Diploma (A-levels)',
@@ -509,14 +515,17 @@
                   'Don’t Know/Not Applicable',
                   'I prefer not to answer',
                 ]" />
-              <FormKit
-                type="select"
-                name="income"
-                label="Enter your approximate household income."
-                help="What is your approximate household income? (required)"
-                placeholder="Select an option"
+            </UFormField>
+            <UFormField
+              name="income"
+              label="Enter your approximate household income."
+              help="What is your approximate household income? (required)">
+              <USelect
                 v-model="api.persist.forminfo.household_income"
-                :options="[
+                placeholder="Select an option"
+                class="w-full"
+                data-smile="income"
+                :items="[
                   'Less than $20,000',
                   '$20,000–$39,999',
                   '$40,000–$59,999',
@@ -530,27 +539,23 @@
                   'I don’t know',
                   'I prefer not to answer',
                 ]" />
-              <hr />
-              <div class="columns">
-                <div class="column">
-                  <div class="has-text-left">
-                    <button class="button is-warning" id="finish" @click="api.goPrevStep()">
-                      <FAIcon icon="fa-solid fa-arrow-left" />&nbsp; Previous
-                    </button>
-                  </div>
-                </div>
-                <div class="column">
-                  <div class="has-text-right">
-                    <button
-                      class="button is-success"
-                      id="finish"
-                      v-if="page_three_complete"
-                      @click="finish()">
-                      That was easy!
-                    </button>
-                  </div>
-                </div>
-              </div>
+            </UFormField>
+            <USeparator />
+            <div class="flex justify-between">
+              <UButton
+                id="finish"
+                color="warning"
+                icon="i-lucide-arrow-left"
+                label="Previous"
+                data-smile="previous"
+                @click="api.goPrevStep()" />
+              <UButton
+                v-if="page_three_complete"
+                id="finish"
+                color="success"
+                label="That was easy!"
+                data-smile="finish"
+                @click="finish()" />
             </div>
           </div>
         </div>
