@@ -1,13 +1,9 @@
 <script setup>
-  //import { ref, onMounted } from 'vue';
-
-  import Clipboard from "clipboard";
+  import { useClipboard } from "@vueuse/core";
   import Base64url from "crypto-js/enc-base64";
   import sha256 from "crypto-js/sha256";
   import stringify from "json-stable-stringify";
 
-  import useAPI from "@/core/composables/useAPI";
-  import appconfig from "@/core/config";
   const api = useAPI();
 
   api.saveData(true); // force a data save
@@ -37,17 +33,15 @@
   const completionCode = computeCompletionCode();
   api.setCompletionCode(completionCode);
 
-  // create clipboard system
-  const clipboard = new Clipboard("#copy_code");
-  clipboard.on("success", (e) => {
-    api.debug(`code copied to clipboard ${e.trigger.id}`);
-  });
+  // The citizen-science submit link points at the lab unless the deployment is anonymous.
+  const anonymousMode = api.config.project.anonymousMode;
 
-  // api.debug(computeCompletionCode())
-  // function finish(goto) {
-  //     smilestore.saveData()
-  //     router.push(goto)
-  // }
+  // copy the completion code through the browser's clipboard
+  const clipboard = useClipboard({ source: completionCode });
+  async function copy() {
+    await clipboard.copy(completionCode);
+    api.log.debug(`code copied to clipboard ${completionCode}`);
+  }
 </script>
 
 <template>
@@ -109,7 +103,7 @@
       <p class="has-text-left pb-5">This still needs to be implemented</p>
       <hr />
       <a
-        :href="!appconfig.anonymousMode ? 'http://gureckislab.org' : 'http://google.com'"
+        :href="!anonymousMode ? 'http://gureckislab.org' : 'http://google.com'"
         class="button is-info"
         >Submit my work &nbsp;
         <FAIcon icon="fa-solid fa-arrow-right" />
@@ -124,18 +118,3 @@
     </div>
   </div>
 </template>
-
-<style scoped>
-  .payment {
-    width: 60%;
-    margin: auto;
-  }
-
-  .completioncode {
-    font-size: 1.5em;
-    font-weight: bold;
-    margin-right: 20px;
-    padding: 10px;
-    border: 1px solid #ccc;
-  }
-</style>
