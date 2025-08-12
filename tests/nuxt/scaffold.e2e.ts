@@ -38,12 +38,22 @@ describe("scaffold", () => {
     expect(page).toContain('id="__nuxt"');
   });
 
+  it("serves the consent page and the withdraw page", async () => {
+    const consent = await $fetch<string>("/experiment/stroop/consent");
+    expect(consent).toContain('id="__nuxt"');
+
+    const withdraw = await $fetch<string>("/experiment/stroop/withdraw");
+    expect(withdraw).toContain('id="__nuxt"');
+  });
+
   it("scanned the demo experiment into an ordered timeline", () => {
     const timeline = generated("timeline.mjs");
     expect(timeline).toContain('export const experimentName = "stroop";');
     expect(timeline).toContain('"path": "/experiment/stroop/welcome"');
     expect(timeline).toContain('"path": "/experiment/stroop/trials/9"');
-    expect(timeline).toContain('"smileId": "3.[index]"');
+    expect(timeline).toContain('"path": "/experiment/stroop/consent"');
+    // Ten top-level pages, so the scanner pads identifiers to two digits.
+    expect(timeline).toContain('"smileId": "06.[index]"');
   });
 
   it("embedded the validated stimuli rows", () => {

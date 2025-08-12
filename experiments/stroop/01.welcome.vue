@@ -1,11 +1,13 @@
 <script setup lang="ts">
   const config = useSmileConfig();
-  const timeline = useTimeline();
   const smilestore = useSmileStore();
+
+  // Warm the images the study shows while the participant reads the invitation.
+  const preload = { images: ["/brain.svg", "/universitylogo.png"] };
 </script>
 
 <template>
-  <div class="space-y-4" data-smile="page-welcome">
+  <SmileAdvertisementView image="/brain.svg" :preload="preload" data-smile="page-welcome">
     <h1 class="text-2xl font-semibold">Welcome</h1>
     <p class="text-muted text-sm" data-smile="participant">
       Participant {{ smilestore.getShortId }}
@@ -16,13 +18,5 @@
       <strong data-smile="compensation">{{ config.extra("compensation") }}</strong
       >.
     </p>
-    <div class="flex justify-end">
-      <UButton
-        icon="i-lucide-arrow-right"
-        label="Begin"
-        trailing
-        data-smile="next"
-        @click="timeline.goNext()" />
-    </div>
-  </div>
+  </SmileAdvertisementView>
 </template>

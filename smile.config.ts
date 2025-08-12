@@ -18,6 +18,15 @@ const consent = {
     "You will see words displayed in different colors and respond to the color of each word by pressing a key. This is known as a Stroop task.",
 };
 
+// What the shell and the built-in views read about the study: the lab link
+// and logo for the status bar, and the box the window sizer asks for (with
+// `aggressive` the shell re-triggers it whenever the viewport shrinks).
+const lab = {
+  labURL: "https://gureckislab.org",
+  brandLogo: "/universitylogo.png",
+  windowSizer: { width: 800, height: 600, aggressive: false },
+};
+
 const stroopPilot = s.experiment("stroop", "pilot", {
   stimuli: stroopStimuli,
   services: ["prolific"],
@@ -28,6 +37,7 @@ const stroopPilot = s.experiment("stroop", "pilot", {
     compensation: "$1.00",
     duration: "5 minutes",
     consent,
+    ...lab,
   },
 });
 
@@ -41,6 +51,7 @@ const stroopFull = s.experiment("stroop", "full", {
     compensation: "$3.00",
     duration: "12 minutes",
     consent,
+    ...lab,
   },
 });
 
