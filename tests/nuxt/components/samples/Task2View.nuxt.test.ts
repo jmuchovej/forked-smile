@@ -1,7 +1,7 @@
 import { mockNuxtImport, mountSuspended } from "@nuxt/test-utils/runtime";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import Task2View from "../../../../modules/smile/runtime/components/tasks/Task2View.vue";
+import Task2View from "../../../../app/components/samples/Task2View.vue";
 
 // A small stepper-backed stand-in for the view API: the trials the view
 // appends become the steps, and the position moves with next and prev.
