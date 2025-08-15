@@ -41,6 +41,8 @@ export interface DevState {
   viewProvidesStepper: boolean;
   showConsoleBar: boolean;
   showSideBar: boolean;
+  /** Whether the developer sidebar is collapsed to its rail. */
+  sidebarCollapsed: boolean;
   pinnedRoute: string | null;
   consoleBarHeight: number;
   consoleBarTab: string;
@@ -262,6 +264,7 @@ const initDev: DevState = {
   viewProvidesStepper: false, // does current page provide a trial stepper (transient)
   showConsoleBar: false, // show/hide the data base bottom (transient)
   showSideBar: false,
+  sidebarCollapsed: false,
   pinnedRoute: null,
   consoleBarHeight: 300, // height of the data bar (transient)
   consoleBarTab: "browse", // which tab to show in the data bar (transient)
