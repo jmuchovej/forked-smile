@@ -124,6 +124,8 @@ export default defineNuxtModule<SmileModuleOptions>({
       // `development` under the dev server, `production` otherwise. Nuxt maps
       // NUXT_PUBLIC_SMILE_MODE onto this key when the app is built or served.
       mode: nuxt.options.dev ? "development" : "production",
+      // When this build was produced; the presentation landing page shows it.
+      buildTime: new Date().toISOString(),
       project: serializeProject(project, loaded.experiment),
       // Declared empty so that the NUXT_PUBLIC_SMILE_FIREBASE_* variables
       // apply; credentials never live in the repository.

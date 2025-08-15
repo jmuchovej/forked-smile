@@ -39,9 +39,11 @@ export interface SerializedExperiment {
 /**
  * Which environment the app believes it runs in: `development` under the
  * dev server, `production` otherwise, `testing` when pointed at the local
- * Firestore emulator. Overridable with `NUXT_PUBLIC_SMILE_MODE`.
+ * Firestore emulator, `presentation` for a build shared with readers and
+ * reviewers (a landing page at the root, free navigation, nothing recorded).
+ * Overridable with `NUXT_PUBLIC_SMILE_MODE`.
  */
-export type SmileMode = "development" | "production" | "testing";
+export type SmileMode = "development" | "production" | "testing" | "presentation";
 
 /** The `smile.project` module options with defaults applied. */
 export interface SmileProjectSettings {
@@ -79,6 +81,8 @@ export interface SmilePublicRuntimeConfig {
   /** Identifiers of every configured experiment. */
   availableExperiments: string[];
   mode: SmileMode;
+  /** When the build was produced, as an ISO 8601 string. */
+  buildTime: string;
   project: SmileProjectSettings;
   firebase: SmileFirebaseSettings;
 }

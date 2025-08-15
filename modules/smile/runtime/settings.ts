@@ -16,6 +16,8 @@ import type {
 /** Everything the stores and services read about their environment. */
 export interface SmileSettings {
   mode: SmileMode;
+  /** When the build was produced, as an ISO 8601 string; empty when unknown. */
+  buildTime: string;
   /** `name@version` of the active experiment, or null when unconfigured. */
   activeExperiment: string | null;
   experiment: SerializedExperiment | null;
@@ -28,7 +30,12 @@ export interface SmileSettings {
   devLocalStorageKey: string;
 }
 
-export const SMILE_MODES: readonly SmileMode[] = ["development", "production", "testing"];
+export const SMILE_MODES: readonly SmileMode[] = [
+  "development",
+  "production",
+  "testing",
+  "presentation",
+];
 
 export const DEFAULT_PROJECT_SETTINGS: SmileProjectSettings = {
   name: "smile",
@@ -66,6 +73,7 @@ export function resolveSmileSettings(
 
   return Object.freeze({
     mode,
+    buildTime: typeof raw?.buildTime === "string" ? raw.buildTime : "",
     activeExperiment: raw?.activeExperiment ?? null,
     experiment: raw?.experiment ?? null,
     availableExperiments: raw?.availableExperiments ?? [],

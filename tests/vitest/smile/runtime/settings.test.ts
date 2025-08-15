@@ -22,7 +22,15 @@ describe("resolveSmileSettings", () => {
   it("keeps a known mode and narrows unknown values to production", () => {
     expect(resolveSmileSettings({ mode: "development" }).mode).toBe("development");
     expect(resolveSmileSettings({ mode: "testing" }).mode).toBe("testing");
+    expect(resolveSmileSettings({ mode: "presentation" }).mode).toBe("presentation");
     expect(resolveSmileSettings({ mode: "staging" as never }).mode).toBe("production");
+  });
+
+  it("passes the build time through and leaves it empty when unknown", () => {
+    expect(resolveSmileSettings({ buildTime: "2025-08-14T01:02:03.000Z" }).buildTime).toBe(
+      "2025-08-14T01:02:03.000Z",
+    );
+    expect(resolveSmileSettings(undefined).buildTime).toBe("");
   });
 
   it("derives the storage keys from the project name", () => {
