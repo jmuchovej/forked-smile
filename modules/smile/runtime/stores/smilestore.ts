@@ -755,6 +755,12 @@ export const useSmileStore = defineStore("smilestore", {
       // because things go wrong
       this.browserPersisted.knownUser = true;
       this.data.seedID = this.browserPersisted.seedID;
+      // A presentation build is for reading the experiment, not running it:
+      // the visitor is known locally so the pages flow, but no record is created.
+      if (settings().mode === "presentation") {
+        log.log("SMILESTORE: presentation mode, not creating a record");
+        return;
+      }
       this.browserPersisted.docRef = await service.createRecord(this.data);
       this.browserPersisted.privateDocRef = await service.createPrivateRecord(
         this.private,
@@ -831,6 +837,10 @@ export const useSmileStore = defineStore("smilestore", {
      */
     async saveData(force = false) {
       const log = useLog();
+      if (settings().mode === "presentation") {
+        log.log("SMILESTORE: presentation mode, nothing is saved");
+        return;
+      }
       if (this.isDBConnected) {
         if (!force && this.browserPersisted.totalWrites >= settings().project.maxWrites) {
           log.error(

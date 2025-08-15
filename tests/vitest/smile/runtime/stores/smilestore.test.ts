@@ -289,6 +289,30 @@ describe("smilestore", () => {
     });
   });
 
+  describe("presentation mode", () => {
+    afterEach(() => {
+      settingsState.mode = "production";
+    });
+
+    it("knows the visitor locally but never creates or writes a record", async () => {
+      settingsState.mode = "presentation";
+      const presenting = await freshStore();
+
+      await presenting.setKnown();
+      presenting.setConsented();
+      await presenting.saveData();
+      await presenting.saveData(true);
+
+      expect(presenting.isKnownUser).toBe(true);
+      expect(presenting.isDBConnected).toBe(false);
+      expect(presenting.browserPersisted.docRef).toBeNull();
+      expect(service.createRecord).not.toHaveBeenCalled();
+      expect(service.createPrivateRecord).not.toHaveBeenCalled();
+      expect(service.updateRecord).not.toHaveBeenCalled();
+      expect(service.updatePrivateRecord).not.toHaveBeenCalled();
+    });
+  });
+
   describe("registering with the data service", () => {
     it("creates both records and connects", async () => {
       store.browserPersisted.seedID = "seed-1";
