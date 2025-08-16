@@ -1,83 +1,36 @@
-<script setup>
-  import { ref, computed, watch, onMounted, defineComponent, h } from "vue";
-  import { useRoute } from "vue-router";
+<script setup lang="ts">
+  import { ref, computed, watch } from "vue";
 
-  import useViewAPI from "@/core/composables/useViewAPI";
-  import DataPathViewer from "@/dev/developer_mode/DataPathViewer.vue";
-
+  import DataPathViewer from "./DataPathViewer.vue";
   import TreeNode from "./TreeNode.vue";
+
   const api = useViewAPI();
 
-  const stateMachine = computed(() => api.steps.visualize());
-
-  // Convert array path to string format (e.g., [1, 1] -> "1-1")
-  const pathToString = (pathArray) => {
-    return Array.isArray(pathArray) ? pathArray.join("/") : "";
-  };
+  const stateMachine = computed(() => api.steps?.visualize() ?? null);
 
   // Add computed property to check if a node is selected
-  const isNodeSelected = (nodePath) => {
+  const isNodeSelected = (nodePath: string) => {
     if (!api.path) return false;
     const currentPathStr = api.pathString;
     return nodePath === currentPathStr;
   };
 
-  // Function to format object with indentation
-  const formatObjectWithIndent = (obj, indent = 0, seen = new WeakSet()) => {
-    if (obj === null || obj === undefined) return "null";
-
-    // Handle circular references
-    if (typeof obj === "object" && seen.has(obj)) {
-      return "[Circular]";
-    }
-
-    const spaces = " ".repeat(indent * 2); // 2 spaces per indent level
-
-    if (Array.isArray(obj)) {
-      if (obj.length === 0) return "[]";
-      seen.add(obj);
-      const items = obj
-        .map((item) => formatObjectWithIndent(item, indent + 1, seen))
-        .join(",\n" + spaces + "  ");
-      return `[\n${spaces}  ${items}\n${spaces}]`;
-    }
-
-    if (typeof obj === "object") {
-      const entries = Object.entries(obj);
-      if (entries.length === 0) return "{}";
-      seen.add(obj);
-      const items = entries
-        .map(([key, value]) => {
-          const formattedValue = formatObjectWithIndent(value, indent + 1, seen);
-          return `${key}: ${formattedValue}`;
-        })
-        .join(", ");
-      return `{ ${items} }`;
-    }
-
-    // Handle primitive values
-    if (typeof obj === "string") return `"${obj}"`;
-    return String(obj);
-  };
-
-  // You can now use this instead of the current rootNode display
-  const formattedRootNode = computed(() => {
-    return formatObjectWithIndent(stateMachine.value);
-  });
-
   // Function to format data for display
-  const formatData = (data) => {
+  const formatData = (data: unknown) => {
     if (data === null || data === undefined) return "";
 
     try {
-      if (typeof data === "object" && data !== null) {
-        const keys = Object.keys(data);
+      if (Array.isArray(data)) {
+        return `[${data.length > 0 ? "..." + data.length + " items..." : ""}]`;
+      } else if (typeof data === "object" && data !== null) {
+        const record = data as Record<string, unknown>;
+        const keys = Object.keys(record);
         if (keys.length > 0) {
           // Show up to 3 key-value pairs
           const previewKeys = keys.slice(0, 3);
           const preview = previewKeys
             .map((k) => {
-              const val = data[k];
+              const val = record[k];
               const valStr =
                 typeof val === "object"
                   ? "{...}"
@@ -90,33 +43,25 @@
           return `{${preview}${keys.length > 3 ? ", ..." : ""}}`;
         }
         return "{}";
-      } else if (Array.isArray(data)) {
-        return `[${data.length > 0 ? "..." + data.length + " items..." : ""}]`;
       } else {
         return `(${String(data)})`;
       }
-    } catch (e) {
+    } catch {
       return "(data)";
     }
   };
 
-  const handleNodeClick = (path) => {
-    console.log("Node clicked with path:", path);
+  const handleNodeClick = (path: string) => {
     if (api.steps) {
       api.goToStep(path);
       // Scroll will happen via the watcher
     } else {
-      console.warn("Stepper not available for path reset");
+      api.log.warn("Stepper not available for path reset");
     }
   };
 
-  // Add this function to handle reload
-  const handleReload = () => {
-    window.location.reload();
-  };
-
   // Add refs for container and selected node tracking
-  const treeContainer = ref(null);
+  const treeContainer = ref<HTMLElement | null>(null);
 
   const scrollToSelectedNode = () => {
     if (!api.path) return;
@@ -136,7 +81,6 @@
 
         // Calculate the relative position of the node within the container
         const relativeTop = nodeRect.top - containerRect.top;
-        const relativeBottom = nodeRect.bottom - containerRect.top;
 
         // Calculate the center position we want
         const targetPosition = relativeTop - containerRect.height / 2 + nodeRect.height / 2;
@@ -144,7 +88,7 @@
         // Smoothly scroll to the target position
         container.scrollTop += targetPosition;
       } catch (e) {
-        console.error("Error scrolling to selected node:", e);
+        api.log.error("Error scrolling to selected node:", e);
       }
     }, 100);
   };
