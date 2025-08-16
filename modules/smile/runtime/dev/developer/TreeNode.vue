@@ -97,75 +97,16 @@
 </template>
 
 <style scoped>
-  .tree-node {
+  .tree-node,
+  .children {
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
-  .tree-line {
-    display: flex;
-    align-items: center;
-    padding: 2px 0;
-    white-space: pre;
-    cursor: pointer;
-    margin-right: 10px;
-    margin-left: 10px;
-  }
-
-  .tree-line:hover {
-    background-color: rgba(0, 0, 0, 0.03);
-    border-radius: 10px;
-  }
-
-  .node-selected {
-    background-color: rgb(146, 249, 224);
-    color: black;
-    border-radius: 10px;
-    margin-right: 70px;
-  }
-
-  .vertical-lines {
-    font-family: monospace;
-  }
-
+  /* The branch glyphs only line up in a monospace face. */
+  .vertical-lines,
   .tree-branch {
     font-family: monospace;
-  }
-
-  .node-path {
-    margin-left: 4px;
-    font-weight: 600;
-  }
-
-  .node-data {
-    margin-left: 8px;
-    color: #666;
-    font-family: monospace;
-  }
-
-  .children {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .end-state {
-    opacity: 0.4;
-    color: #f10e0e;
-  }
-
-  .leaf-state {
-    opacity: 0.5;
-  }
-
-  .leaf-icon {
-    color: #04a004;
-    opacity: 0.35;
-  }
-
-  .home-icon {
-    color: #0eb6e0;
-    opacity: 0.65;
   }
 </style>
