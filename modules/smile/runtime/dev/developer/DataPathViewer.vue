@@ -1,16 +1,14 @@
-<script setup>
+<script setup lang="ts">
   import { ref } from "vue";
 
-  const props = defineProps({
-    data: {
-      type: [Object, Array, String, Number, Boolean, null],
-      required: true,
-    },
-  });
+  defineProps<{
+    /** Any value: objects and arrays expand, everything else prints as text. */
+    data: unknown;
+  }>();
 
-  const expandedNodes = ref(new Set());
+  const expandedNodes = ref(new Set<string | number>());
 
-  const toggleNode = (path) => {
+  const toggleNode = (path: string | number) => {
     if (expandedNodes.value.has(path)) {
       expandedNodes.value.delete(path);
     } else {
@@ -18,23 +16,19 @@
     }
   };
 
-  const formatValue = (value) => {
+  const formatValue = (value: unknown) => {
     if (value === null) return "null";
     if (value === undefined) return "undefined";
     if (typeof value === "string") return `"${value}"`;
     return String(value);
   };
 
-  const isExpandable = (value) => {
+  const isExpandable = (value: unknown): value is Record<string, unknown> | unknown[] => {
     return value !== null && (typeof value === "object" || Array.isArray(value));
   };
 
-  const isSinglePrimitive = (value) => {
+  const isSinglePrimitive = (value: unknown) => {
     return typeof value === "string" || typeof value === "number" || typeof value === "boolean";
-  };
-
-  const getSingleValue = (value) => {
-    return value;
   };
 </script>
 

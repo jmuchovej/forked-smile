@@ -1,31 +1,29 @@
-<script setup>
-  const props = defineProps({
-    state: Object,
-    index: Number,
-    total: Number,
-    isNodeSelected: Function,
-    formatData: Function,
-    depth: {
-      type: Number,
-      default: 1,
-    },
-    maxDepth: {
-      type: Number,
-      default: 5,
-    },
-    verticalLines: {
-      type: Array,
-      default: () => [],
-    },
-  });
+<script setup lang="ts">
+  import type { VisualizedStep } from "../../stepper/Stepper";
 
-  const emit = defineEmits(["node-click"]);
+  const props = withDefaults(
+    defineProps<{
+      /** One node of the stepper's visualised tree. */
+      state: VisualizedStep;
+      index: number;
+      total: number;
+      isNodeSelected: (path: string) => boolean;
+      /** Passed through to children; the tree panel formats step data with it. */
+      formatData?: (value: unknown) => string;
+      depth?: number;
+      maxDepth?: number;
+      verticalLines?: boolean[];
+    }>(),
+    { depth: 1, maxDepth: 5, verticalLines: () => [] },
+  );
+
+  const emit = defineEmits<{ "node-click": [path: string] }>();
 
   const handleClick = () => {
     emit("node-click", props.state.path);
   };
 
-  const getBranchType = (index, total, depth) => {
+  const getBranchType = (index: number, total: number, depth: number) => {
     // Only show ┌── for the first item at depth 1
     if (index === 0 && depth === 1) {
       return "┌─ ";
@@ -37,14 +35,14 @@
   };
 
   // Create the vertical lines prefix
-  const getVerticalPrefix = (verticalLines) => {
+  const getVerticalPrefix = (verticalLines: boolean[]) => {
     if (!verticalLines || !verticalLines.length) return "";
 
     return verticalLines.map((hasLine) => (hasLine ? "│ " : "  ")).join("");
   };
 
   // Create new vertical lines for children based on current node
-  const getChildVerticalLines = (verticalLines, index, total) => {
+  const getChildVerticalLines = (verticalLines: boolean[], index: number, total: number) => {
     const newLines = [...verticalLines];
 
     // Add a line if this is not the last item
