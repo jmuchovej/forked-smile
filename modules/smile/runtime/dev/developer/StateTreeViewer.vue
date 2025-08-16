@@ -105,10 +105,15 @@
 </script>
 
 <template>
-  <div class="tree-viewer-container" v-if="api.steps" data-smile="stepper-panel">
-    <div class="path-display-container">
-      <div class="path-info">
-        <div class="path-display" data-smile="path">{{ api.pathString }}</div>
+  <div
+    class="bg-elevated border-default flex h-full min-h-0 flex-col overflow-hidden border-t"
+    v-if="api.steps"
+    data-smile="stepper-panel">
+    <div class="flex h-8 shrink-0 items-center justify-between px-1">
+      <div
+        class="text-primary ml-1 truncate font-mono text-xs leading-none font-extrabold"
+        data-smile="path">
+        {{ api.pathString }}
       </div>
 
       <UButtonGroup size="xs">
@@ -143,20 +148,22 @@
       </UButtonGroup>
     </div>
 
-    <div class="tree-container" ref="treeContainer">
+    <div
+      class="tree-container bg-default border-default shrink border-t font-mono"
+      ref="treeContainer">
       <div v-if="api.nSteps > 0">
         <UBadge
           color="warning"
           variant="subtle"
           size="sm"
-          class="index-display font-mono"
+          class="absolute top-1 right-1 font-mono"
           data-smile="step-index">
           {{ api.stepIndex }}/{{ api.nSteps }} ({{ api.blockIndex }}/{{ api.blockLength }})
         </UBadge>
 
-        <ul class="tree-root">
-          <li v-if="stateMachine" class="tree-node root-node">
-            <ul v-if="stateMachine.rows && stateMachine.rows.length > 0" class="children">
+        <ul class="m-0 list-none p-0">
+          <li v-if="stateMachine" class="relative my-1 text-xs">
+            <ul v-if="stateMachine.rows && stateMachine.rows.length > 0" class="m-0 list-none p-0">
               <TreeNode
                 v-for="(state, index) in stateMachine.rows"
                 :key="index"
@@ -173,12 +180,16 @@
           </li>
         </ul>
       </div>
-      <div class="tree-viewer-container-empty" v-else>No steps defined</div>
+      <div
+        class="text-muted h-full flex-1 px-2.5 pt-1 text-left font-mono text-xs font-extrabold"
+        v-else>
+        No steps defined
+      </div>
     </div>
-    <div class="data-container-global">
-      <div class="global-data-display">
+    <div class="border-default flex max-h-30 shrink-0 flex-col overflow-visible border-t text-left">
+      <div class="max-h-30 min-h-30 flex-1 overflow-auto p-2.5 font-mono text-sm font-extrabold">
         Persisted Vars
-        <span class="data-label">(.persist)</span>
+        <span class="text-info pr-1.5 font-mono text-xs font-extrabold">(.persist)</span>
 
         <UTooltip text="Delete Global Variables">
           <UButton
@@ -192,9 +203,10 @@
         <DataPathViewer :data="api.persist" />
       </div>
     </div>
-    <div class="data-container">
-      <div class="data-display">
-        Step Data <span class="data-label">(.stepData)</span>
+    <div class="border-default flex shrink-0 flex-col overflow-visible border-t text-left">
+      <div class="min-h-45 flex-1 overflow-auto p-2.5 font-mono text-sm font-extrabold">
+        Step Data
+        <span class="text-info pr-1.5 font-mono text-xs font-extrabold">(.stepData)</span>
         <DataPathViewer :data="api.stepData" />
       </div>
     </div>
@@ -202,197 +214,12 @@
 </template>
 
 <style scoped>
-  .tree-viewer-container {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    min-height: 0; /* Important for nested flex containers */
-    overflow: hidden;
-    background-color: #f1f3f3;
-    border-top: 1px solid #cacaca;
-  }
-
-  .tree-viewer-container-empty {
-    flex: 1;
-    height: 100%;
-    padding-top: 5px;
-    padding-left: 10px;
-    padding-right: 10px;
-    font-size: 0.75rem;
-    font-family: monospace;
-    font-weight: 800;
-    color: #9fa0a0;
-    border-top: 1px solid #cacaca;
-    text-align: left;
-  }
-
-  .path-display-container {
-    background-color: #f1f3f3;
-    padding: 0px 5px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    height: 32px;
-    flex-shrink: 0; /* Prevent shrinking */
-  }
-
-  .path-info {
-    display: flex;
-    align-items: baseline; /* Change from center to baseline */
-    font-family: Arial, Helvetica, sans-serif;
-    font-weight: 800;
-    color: #389e95;
-    font-size: 0.9rem;
-    line-height: 1; /* Add line-height to control vertical spacing */
-  }
-
-  .path-display {
-    margin-left: 5px;
-    font-size: clamp(
-      0.5rem,
-      0.8rem,
-      0.8rem
-    ); /* Shrink font size if needed but not larger than 0.9rem */
-    font-family: monospace;
-    font-weight: 800;
-    color: #246761;
-    line-height: 1;
-    white-space: nowrap; /* Prevent wrapping */
-    overflow: hidden; /* Hide overflow */
-    text-overflow: ellipsis; /* Show ellipsis for overflow */
-  }
-
-  .nav-buttons {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-
-  .nav-button {
-    font-size: 0.6rem;
-    border-left: 1px solid #e4e4e4;
-  }
-  .nav-button-small {
-    font-size: 0.5rem;
-    border-left: 1px solid #e4e4e4;
-  }
-  .smaller {
-    padding-bottom: 11px;
-    padding-top: 10px;
-  }
-  .topbar {
-    background-color: #f8f8f8;
-    padding-left: 10px;
-  }
-  .topbar-border {
-    border-top: 1px solid #e4e4e4;
-    padding-top: 4px;
-  }
-
-  .index-display {
-    font-size: 0.7rem;
-    padding-right: 4px;
-    padding-top: 3px;
-    font-family: monospace;
-    font-weight: 800;
-    color: #e49310;
-    line-height: 1; /* Add line-height to match */
-    text-align: right;
-    position: absolute;
-    right: 0;
-    top: 4px;
-  }
-  .content-display {
-    font-size: 0.7rem;
-    line-height: 1.4;
-    font-family: monospace;
-    font-weight: 800;
-    color: #6a6a6a;
-    white-space: pre-wrap;
-  }
-
-  .state-tree-viewer {
-    font-family: monospace;
-    padding: 1rem;
-  }
-
+  /* The tree scrolls inside a bounded strip so the data viewers stay in view. */
   .tree-container {
-    flex: 0 1 auto; /* don't grow, can shrink, auto basis */
     overflow: auto;
-    font-family: monospace;
-    border-top: 1px solid #cacaca;
     position: relative;
     scroll-behavior: smooth;
     max-height: 300px;
     min-height: 50px;
-    background-color: #fff;
-  }
-
-  .data-container-global {
-    flex: 0 0 auto; /* don't grow, don't shrink, auto basis */
-    overflow: visible;
-    display: flex;
-    flex-direction: column;
-    max-height: 120px;
-    background-color: #f1f3f3;
-    border-top: 1px solid #cacaca;
-    text-align: left;
-  }
-
-  .data-container {
-    flex: 0 0 auto; /* don't grow, don't shrink, auto basis */
-    overflow: visible;
-    display: flex;
-    flex-direction: column;
-    background-color: #f1f3f3;
-    border-top: 1px solid #cacaca;
-    text-align: left;
-  }
-
-  .tree-root {
-    list-style-type: none;
-    padding-left: 0;
-    margin: 0;
-    font-family: monospace;
-  }
-
-  .tree-node {
-    margin: 3px 0;
-    position: relative;
-    font-family: monospace;
-    font-size: 0.75rem;
-  }
-
-  /* First tree node has no padding */
-  .tree-root > li.tree-node {
-    padding-left: 0;
-  }
-  .global-data-display {
-    flex: 1;
-    overflow: auto;
-    padding: 10px;
-    max-height: 120px;
-    min-height: 120px;
-    font-size: 0.8rem;
-    font-weight: 800;
-    font-family: monospace;
-  }
-
-  .data-display {
-    flex: 1;
-    overflow: auto;
-    padding: 10px;
-    min-height: 180px;
-    font-size: 0.8rem;
-    font-weight: 800;
-    font-family: monospace;
-  }
-
-  .data-label {
-    font-size: 0.7rem;
-    font-weight: 800;
-    font-family: monospace;
-    color: #10a8a2;
-    padding-right: 6px;
   }
 </style>
