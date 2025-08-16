@@ -1,72 +1,77 @@
-<script setup>
-  //import { useTimeAgo } from '@vueuse/core'
-  import { computed, ref, onMounted, onBeforeUnmount, watch } from "vue";
+<script setup lang="ts">
+  import { computed, ref, onMounted, onBeforeUnmount } from "vue";
 
-  import SmileAPI from "@/core/composables/useAPI";
-  const api = SmileAPI();
-
-  import useSmileStore from "@/core/stores/smilestore";
+  const api = useAPI();
   const smilestore = useSmileStore();
+  const settings = useSmileSettings();
+  const { experiment } = useSmileConfig();
 
-  var timer = ref(null);
+  const mode = settings.mode;
+  const projectId = settings.firebase.projectId;
+  const maxWrites = settings.project.maxWrites;
+  const autoSave = experiment?.autoSave ?? false;
 
-  const firebase_url = computed(() => {
-    const mode = api.config.mode == "development" ? "testing" : "real";
+  /** Firestore console link for the participant's document, when there is one. */
+  const consoleUrl = computed(() => {
+    const docRef = smilestore.browserPersisted.docRef;
+    if (!projectId || !docRef) return null;
+    const collection = mode === "development" ? "testing" : "real";
 
-    return `https://console.firebase.google.com/u/0/project/${api.config.firebaseConfig.projectId}/firestore/data/~2F${mode}~2F${api.config.projectRef}~2Fdata~2F${api.store.browserPersisted.docRef}`;
+    return `https://console.firebase.google.com/u/0/project/${projectId}/firestore/data/~2F${collection}~2F${settings.project.ref}~2Fdata~2F${docRef}`;
   });
 
-  function open_firebase_console(url) {
-    window.open(url, "_new");
-  }
+  type SyncState = "pending" | "unsynced" | "synced";
 
-  const sync_state = computed(() => {
-    if (api.store.browserEphemeral.dbChanges && api.store.browserEphemeral.dbConnected) {
-      return "is-warning is-completed";
-    } else if (!api.store.browserEphemeral.dbChanges && api.store.browserEphemeral.dbConnected) {
-      return "is-success is-completed";
+  const syncState = computed<SyncState>(() => {
+    if (!smilestore.browserEphemeral.dbConnected) return "pending";
+    return smilestore.browserEphemeral.dbChanges ? "unsynced" : "synced";
+  });
+
+  // A ticking clock drives the "time since last write" label.
+  const now = ref(Date.now());
+  let timer: ReturnType<typeof setInterval> | null = null;
+
+  const lastWriteAgo = computed(() => {
+    const lastWrite = smilestore.browserPersisted.lastWrite;
+    if (!smilestore.browserEphemeral.dbConnected || lastWrite === null) {
+      return "Never happened";
+    }
+    const seconds = (now.value - lastWrite) / 1000;
+    if (seconds < 60) {
+      return `${seconds.toFixed(1)} secs ago`;
+    } else if (seconds < 180) {
+      return `${(seconds / 60).toFixed(2)} mins ago`;
+    } else if (seconds < 60 * 10) {
+      return "a few mins ago";
     } else {
-      return "";
+      return "a long time ago";
     }
   });
 
-  const stopTimer = () => {
-    clearInterval(timer.value);
-    timer.value = null;
-  };
-
-  const startTimer = () => {
-    timer.value = setInterval(() => {
-      //api.debug("updating timer", api.store.dev.showConsoleBar)
-      if (!api.store.browserEphemeral.dbConnected) {
-        last_write_time_string.value = `Never happened`;
-      } else {
-        var time = ((Date.now() - api.store.browserPersisted.lastWrite) / 1000).toFixed(1);
-        if (time < 60) {
-          last_write_time_string.value = `${time} secs ago`;
-        } else if (time < 180) {
-          time = (time / 60).toFixed(2);
-          last_write_time_string.value = `${time} mins ago`;
-        } else if (time < 60 * 10) {
-          // say, 10 mins
-          last_write_time_string.value = `a few mins ago`;
-        } else {
-          last_write_time_string.value = `a long time ago`;
-        }
-      }
-    }, 500);
-  };
-  const last_write_time_string = ref(""); // default
-
   onMounted(() => {
-    startTimer();
+    timer = setInterval(() => {
+      now.value = Date.now();
+    }, 500);
   });
 
   onBeforeUnmount(() => {
-    stopTimer();
+    if (timer !== null) clearInterval(timer);
+    timer = null;
   });
 
+  const DATA_SIZE_LIMIT = 1_048_576;
+  const dataSizePercent = computed(
+    () => Math.round((smilestore.browserPersisted.approxDataSize / DATA_SIZE_LIMIT) * 1000) / 1000,
+  );
+
   const showServiceSelect = ref(false);
+
+  // Bulma step classes until the strip is rebuilt on Nuxt UI.
+  const syncClass = computed(() => {
+    if (syncState.value === "unsynced") return "is-warning is-completed";
+    if (syncState.value === "synced") return "is-success is-completed";
+    return "";
+  });
 </script>
 <template>
   <!-- content of panel here -->
@@ -108,14 +113,14 @@
           class="step-details"
           :class="{ 'is-success is-completed': api.store.browserEphemeral.dbConnected }">
           <p class="step-title is-size-7">
-            <img src="/src/assets/dev/logo_lockup_firebase_vertical.svg" width="15" />
+            <UIcon name="i-simple-icons-firebase" />
           </p>
           <p v-if="!api.store.browserEphemeral.dbConnected">Not connected.</p>
           <p v-else>Connected.</p>
           <br />
         </div>
       </div>
-      <div class="step-item" :class="sync_state">
+      <div class="step-item" :class="syncClass">
         <div class="step-marker" v-if="!api.store.browserEphemeral.dbConnected">3</div>
         <div
           class="step-marker"
@@ -124,7 +129,7 @@
         </div>
         <div class="step-marker" v-else><FAIcon icon="fa-solid fa-check" /></div>
         <div class="step-details">
-          <p class="step-title is-size-7" :class="sync_state">
+          <p class="step-title is-size-7" :class="syncClass">
             <FAIcon icon="fa-solid fa-rotate" />
           </p>
           <p v-if="!api.store.browserEphemeral.dbConnected">Data never synced.</p>
@@ -232,49 +237,50 @@
         <tr class="is-hidden-small">
           <td class="has-text-left"><b>Mode:</b></td>
           <td class="has-text-left is-family-code">
-            {{ api.config.mode }}
+            {{ mode }}
           </td>
         </tr>
         <tr class="is-hidden-small">
           <td class="has-text-left"><b>Project:</b></td>
           <td class="has-text-left is-family-code">
-            {{ api.config.firebaseConfig.projectId }}
+            {{ projectId }}
           </td>
         </tr>
         <tr>
           <td class="has-text-left"><b>DocRef:</b></td>
           <td class="has-text-left is-family-code">
             {{ api.store.browserPersisted.docRef }}&nbsp;&nbsp;<a
-              v-if="api.store.browserPersisted.docRef"
-              @click.prevent="open_firebase_console(firebase_url)"
+              v-if="consoleUrl"
+              :href="consoleUrl"
+              target="_blank"
+              rel="noopener"
+              data-smile="console-link"
               ><FAIcon icon="fa-solid fa-square-up-right"
             /></a>
           </td>
         </tr>
         <tr class="is-hidden-small">
           <td class="has-text-left"><b>Writes:</b></td>
-          <td class="has-text-left is-family-code">
-            {{ api.store.browserPersisted.totalWrites }} out of {{ api.config.maxWrites }} max
+          <td class="has-text-left is-family-code" data-smile="writes">
+            {{ api.store.browserPersisted.totalWrites }} out of {{ maxWrites }} max
           </td>
         </tr>
         <tr class="is-hidden-small">
           <td class="has-text-left"><b>Last write:</b></td>
           <td class="has-text-left is-family-code">
-            {{ last_write_time_string }}
+            {{ lastWriteAgo }}
           </td>
         </tr>
         <tr class="is-hidden-small">
           <td class="has-text-left"><b>Auto save:</b></td>
           <td class="has-text-left is-family-code">
-            {{ api.config.autoSave }}
+            {{ autoSave }}
           </td>
         </tr>
         <tr class="is-hidden-small">
           <td class="has-text-left"><b>Size:</b></td>
-          <td class="has-text-left is-family-code">
-            {{ api.store.browserPersisted.approxDataSize }} / 1,048,576 max ({{
-              Math.round((api.store.browserPersisted.approxDataSize / 1048576) * 1000) / 1000
-            }}%)
+          <td class="has-text-left is-family-code" data-smile="data-size">
+            {{ api.store.browserPersisted.approxDataSize }} / 1,048,576 max ({{ dataSizePercent }}%)
           </td>
         </tr>
       </tbody>
