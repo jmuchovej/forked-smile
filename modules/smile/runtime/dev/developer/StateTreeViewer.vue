@@ -105,53 +105,54 @@
 </script>
 
 <template>
-  <div class="tree-viewer-container" v-if="api.steps">
+  <div class="tree-viewer-container" v-if="api.steps" data-smile="stepper-panel">
     <div class="path-display-container">
       <div class="path-info">
-        <div class="path-display">{{ api.pathString }}</div>
+        <div class="path-display" data-smile="path">{{ api.pathString }}</div>
       </div>
 
-      <div class="field has-addons">
-        <p class="control">
-          <button
-            @click="api.goPrevStep()"
-            class="button is-small nav-button"
-            :disabled="!api.hasSteps()">
-            <span><FAIcon icon="fa-solid fa-angle-left" /></span>
-          </button>
-        </p>
-        <p class="control">
-          <button
-            @click="api.goNextStep()"
-            class="button is-small nav-button"
-            :disabled="!api.hasSteps()">
-            <span><FAIcon icon="fa-solid fa-angle-right" /></span>
-          </button>
-        </p>
-        <p class="control">
-          <button
-            @click="api.goFirstStep()"
-            class="button is-small nav-button"
-            :disabled="!api.hasSteps()">
-            <span><FAIcon icon="fa-solid fa-house-flag" /></span>
-          </button>
-        </p>
-        <p class="control">
-          <button
-            @click="api.clear()"
-            class="button is-small nav-button"
-            :disabled="!api.hasSteps()">
-            <span><FAIcon icon="fa-solid fa-trash" /></span>
-          </button>
-        </p>
-      </div>
+      <UButtonGroup size="xs">
+        <UButton
+          icon="i-lucide-chevron-left"
+          color="neutral"
+          variant="outline"
+          :disabled="!api.hasSteps()"
+          data-smile="prev-step"
+          @click="api.goPrevStep()" />
+        <UButton
+          icon="i-lucide-chevron-right"
+          color="neutral"
+          variant="outline"
+          :disabled="!api.hasSteps()"
+          data-smile="next-step"
+          @click="api.goNextStep()" />
+        <UButton
+          icon="i-lucide-flag"
+          color="neutral"
+          variant="outline"
+          :disabled="!api.hasSteps()"
+          data-smile="first-step"
+          @click="api.goFirstStep()" />
+        <UButton
+          icon="i-lucide-trash-2"
+          color="neutral"
+          variant="outline"
+          :disabled="!api.hasSteps()"
+          data-smile="clear-steps"
+          @click="api.clear()" />
+      </UButtonGroup>
     </div>
 
     <div class="tree-container" ref="treeContainer">
       <div v-if="api.nSteps > 0">
-        <div class="index-display">
+        <UBadge
+          color="warning"
+          variant="subtle"
+          size="sm"
+          class="index-display font-mono"
+          data-smile="step-index">
           {{ api.stepIndex }}/{{ api.nSteps }} ({{ api.blockIndex }}/{{ api.blockLength }})
-        </div>
+        </UBadge>
 
         <ul class="tree-root">
           <li v-if="stateMachine" class="tree-node root-node">
@@ -179,27 +180,21 @@
         Persisted Vars
         <span class="data-label">(.persist)</span>
 
-        <button
-          @click="api.clearPersist()"
-          class="button is-small nav-button-small has-tooltip-arrow has-tooltip-bottom"
-          data-tooltip="Delete Global Variables">
-          <span><FAIcon icon="fa-solid fa-trash" /></span>
-        </button>
+        <UTooltip text="Delete Global Variables">
+          <UButton
+            icon="i-lucide-trash-2"
+            color="neutral"
+            variant="ghost"
+            size="xs"
+            data-smile="clear-persist"
+            @click="api.clearPersist()" />
+        </UTooltip>
         <DataPathViewer :data="api.persist" />
       </div>
     </div>
     <div class="data-container">
       <div class="data-display">
         Step Data <span class="data-label">(.stepData)</span>
-        <!--
-        <button
-          @click="api.clearCurrentStepData()"
-          class="button is-small nav-button-small has-tooltip-arrow has-tooltip-bottom"
-          data-tooltip="Delete Nodes"
-        >
-          <span><FAIcon icon="fa-solid fa-trash" /></span>
-        </button>
-        -->
         <DataPathViewer :data="api.stepData" />
       </div>
     </div>

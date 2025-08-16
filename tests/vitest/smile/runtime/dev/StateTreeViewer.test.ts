@@ -55,7 +55,11 @@ const mountPanel = () =>
     global: {
       stubs: {
         UIcon: { props: ["name"], template: "<i :data-icon='name' />" },
-        FAIcon: true,
+        // Attributes and the click listener fall through to the button root.
+        UButton: { props: ["icon"], template: "<button :data-icon='icon'><slot /></button>" },
+        UButtonGroup: { template: "<div><slot /></div>" },
+        UBadge: { template: "<span><slot /></span>" },
+        UTooltip: { template: "<div><slot /></div>" },
       },
     },
   });
@@ -90,6 +94,22 @@ describe("StateTreeViewer", () => {
     await wrapper.findAll("[data-smile=tree-node]")[1]!.trigger("click");
 
     expect(api.goToStep).toHaveBeenCalledWith("trials/1");
+  });
+
+  it("drives the stepper from the controls", async () => {
+    const wrapper = mountPanel();
+
+    await wrapper.find("[data-smile=next-step]").trigger("click");
+    await wrapper.find("[data-smile=prev-step]").trigger("click");
+    await wrapper.find("[data-smile=first-step]").trigger("click");
+    await wrapper.find("[data-smile=clear-steps]").trigger("click");
+    await wrapper.find("[data-smile=clear-persist]").trigger("click");
+
+    expect(api.goNextStep).toHaveBeenCalledTimes(1);
+    expect(api.goPrevStep).toHaveBeenCalledTimes(1);
+    expect(api.goFirstStep).toHaveBeenCalledTimes(1);
+    expect(api.clear).toHaveBeenCalledTimes(1);
+    expect(api.clearPersist).toHaveBeenCalledTimes(1);
   });
 
   it("shows the persisted and step data", () => {
