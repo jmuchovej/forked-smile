@@ -55,17 +55,26 @@
 <template>
   <li class="tree-node">
     <div
-      class="tree-line"
+      class="tree-line hover:bg-elevated/50 mx-2 flex cursor-pointer items-center rounded-lg py-0.5 whitespace-pre"
       :class="{
-        'node-selected': isNodeSelected(state.path),
+        'node-selected bg-success/30 text-default': isNodeSelected(state.path),
       }"
+      data-smile="tree-node"
       @click="handleClick">
       <span class="vertical-lines">{{ getVerticalPrefix(verticalLines) }}</span>
       <span class="tree-branch">{{ getBranchType(index, total, depth) }}</span>
-      <span class="node-path" :class="{ 'leaf-state': !state.isLeaf }"
+      <span class="ml-1 font-semibold" :class="{ 'opacity-50': !state.isLeaf }"
         >{{ state.path }}
-        <FAIcon icon="fa-solid fa-house-flag" class="home-icon" v-if="state.isFirstLeaf" />
-        <FAIcon icon="fa-solid fa-leaf" class="leaf-icon" v-else-if="state.isLeaf" />
+        <UIcon
+          v-if="state.isFirstLeaf"
+          name="i-lucide-flag"
+          class="text-info align-text-bottom opacity-65"
+          data-smile="first-leaf" />
+        <UIcon
+          v-else-if="state.isLeaf"
+          name="i-lucide-leaf"
+          class="text-success align-text-bottom opacity-35"
+          data-smile="leaf" />
       </span>
     </div>
 

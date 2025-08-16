@@ -33,31 +33,35 @@
 </script>
 
 <template>
-  <div class="data-path-viewer">
+  <div class="data-path-viewer font-mono text-xs leading-relaxed" data-smile="data-viewer">
     <template v-if="isExpandable(data)">
-      <div v-for="(value, key) in data" :key="key" class="data-node">
+      <div v-for="(value, key) in data" :key="key" class="my-0.5">
         <template v-if="isSinglePrimitive(value)">
-          <div class="node-content">
-            <span class="key">{{ key }}:</span>
-            <span class="primitive-value">{{ formatValue(value) }}</span>
+          <div class="node-content py-0.5 select-none">
+            <span class="text-info mr-1">{{ key }}:</span>
+            <span class="text-warning">{{ formatValue(value) }}</span>
           </div>
         </template>
         <template v-else>
-          <div class="node-content" @click="toggleNode(key)">
-            <span class="expand-icon">{{ expandedNodes.has(key) ? "▼" : "▶" }}</span>
-            <span class="key">{{ key }}:</span>
-            <span v-if="!expandedNodes.has(key)" class="preview">
+          <div
+            class="node-content hover:bg-elevated cursor-pointer py-0.5 select-none"
+            @click="toggleNode(key)">
+            <span class="text-muted inline-block w-4">{{
+              expandedNodes.has(key) ? "▼" : "▶"
+            }}</span>
+            <span class="text-info mr-1">{{ key }}:</span>
+            <span v-if="!expandedNodes.has(key)" class="text-muted italic">
               {{ Array.isArray(value) ? `[${value.length} items]` : "{...}" }}
             </span>
           </div>
-          <div v-if="expandedNodes.has(key)" class="nested-content">
+          <div v-if="expandedNodes.has(key)" class="border-default border-l border-dotted pl-5">
             <DataPathViewer :data="value" />
           </div>
         </template>
       </div>
     </template>
     <template v-else>
-      <span class="primitive-value">{{ formatValue(data) }}</span>
+      <span class="text-warning">{{ formatValue(data) }}</span>
     </template>
   </div>
 </template>
