@@ -68,7 +68,7 @@
   const serviceNames = computed(() => Object.keys(smilestore.browserEphemeral.urls));
 </script>
 <template>
-  <div class="database-info-sidebar-panel" data-smile="participant-panel">
+  <div class="bg-default h-fit" data-smile="participant-panel">
     <div class="steps is-hidden-small grid grid-cols-3 gap-2 px-2 pt-2 text-center text-xs">
       <div
         class="stage flex flex-col items-center gap-1"
@@ -176,140 +176,10 @@
 </template>
 
 <style scoped>
-  .table td {
-    padding: 1 0 1 1;
-    font-size: 0.6em;
-  }
-  .table th {
-    padding: 0;
-    margin: 0;
-  }
-
+  /* Short viewports keep only the flags, the service and the document reference. */
   .is-hidden-small {
     @media screen and (max-height: 900px) {
       display: none !important;
-    }
-  }
-
-  .table {
-    margin-bottom: 0px;
-    padding-bottom: 0px;
-    border-top: none;
-    padding-top: 0px;
-  }
-  .database-info-sidebar-panel {
-    height: fit-content;
-    padding-top: 0px;
-    padding-bottom: 0px;
-    padding-right: 0px;
-    padding-left: 0px;
-    margin: 0px;
-    background-color: #fff;
-  }
-  .step-title {
-    font-size: 0.8em;
-    font-weight: bold;
-  }
-
-  .steps {
-    padding-top: 10px;
-  }
-  .step-details {
-    font-size: 0.65em;
-    padding: 0px;
-  }
-
-  @media screen and (max-width: 1024px) {
-    .step-details {
-      padding: 0px;
-    }
-  }
-
-  .info {
-    margin: 20px;
-  }
-  .statusinfo {
-    padding: 10px;
-    font-size: 2em;
-    border: 1px solid #d5d5d5;
-    border-radius: 0.8em;
-    background-color: #f7f7f7;
-  }
-
-  .connected {
-    color: #00c42e;
-  }
-  .warning {
-    color: #d5d808;
-  }
-  .outofsync {
-    color: red;
-  }
-  .insync {
-    color: rgb(13, 206, 13);
-  }
-  .disconnected {
-    color: #f60909;
-  }
-  .connected {
-    color: #00d1b2;
-  }
-  .divider {
-    border: 0.1px solid;
-    margin: 10px 0;
-  }
-  .bignumber {
-    font-size: 5em;
-    padding: 0;
-  }
-  .contentpanel {
-    padding-left: 0px;
-    height: 100%;
-  }
-  .isdark {
-    background: #414141;
-    color: #fff;
-  }
-  .islight {
-    background: #828282;
-    color: #fff;
-  }
-  .islighter {
-    background: #b0adad;
-    color: #fff;
-  }
-  .colcontent {
-    height: 100%;
-    user-select: none;
-  }
-  .edge {
-    border-right: 1px solid #e9e9e9;
-    margin: 0px;
-  }
-
-  @media screen and (max-width: 599px) {
-    .steps .step-item::before {
-      display: none;
-    }
-
-    .steps {
-      display: flex;
-      flex-direction: row;
-    }
-    .step-details {
-      width: 100%;
-      padding: 0px;
-      padding-left: 0px;
-      padding-right: 0px;
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    .info {
-      overflow-y: scroll;
-      height: 100%;
-      margin: 0px;
-      padding-top: 20px;
     }
   }
 </style>
