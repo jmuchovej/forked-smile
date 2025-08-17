@@ -1,50 +1,48 @@
-<script setup>
-  import { ref, reactive, watch } from "vue";
+<script setup lang="ts">
+  import { computed, ref, watch } from "vue";
 
-  import useAPI from "@/core/composables/useAPI";
+  import { useRouter } from "#app";
+
   const api = useAPI();
-  import { useRouter } from "vue-router";
   const router = useRouter();
-  import useSmileStore from "@/core/stores/smilestore";
-  const smilestore = useSmileStore(); // load the global store
-  const seed = ref(smilestore.getSeedID);
-  import { v4 as uuidv4 } from "uuid";
+  const smilestore = useSmileStore();
+  const seed = ref(smilestore.browserPersisted.seedID);
 
-  import TextInputWithButton from "@/dev/developer_mode/TextInputWithButton.vue";
+  /** Every random variable with the values it can take. */
+  const possibleConditions = computed(
+    () => smilestore.browserPersisted.possibleConditions as Record<string, unknown[]>,
+  );
+  const conditionNames = computed(() => Object.keys(possibleConditions.value));
 
-  function randomize_seed() {
-    // seed.value = uuidv4()
-    //seed = smilestore.randomizeSeed()
-    api.debug("Setting seed to ", seed.value);
+  function applySeed() {
+    api.log.debug("Setting seed to ", seed.value);
     smilestore.setSeedID(seed.value);
     // Force a reload to resample conditions and variables
     router.go(0);
   }
 
-  // define selected condition in toolbar from current conditions
-  const selected = smilestore.getConditions;
+  // The selectors edit the persisted conditions in place.
+  const selected = smilestore.browserPersisted.conditions;
 
-  // when toolbar selection changes, change conditions in the data
-  function changeCond(key, event) {
-    const cond = event.target.value;
+  // when a selector changes, change the condition in the data
+  function changeCondition(key: string, cond: unknown) {
     smilestore.setCondition(key, cond);
     // Force a reload to resample conditions and variables
     router.go(0);
   }
 
-  // when condition is set in the data, update the toolbar conditions
+  // when a condition is set in the data, update the selectors
   watch(
     () => smilestore.data.conditions,
-    async (newConds) => {
-      // for each key in newConds, update that entry in conditions
+    (newConds) => {
       Object.keys(newConds).forEach((key) => {
         selected[key] = newConds[key];
       });
     },
   );
 
-  // Add this function from TreeNode.vue
-  const getBranchType = (index, total) => {
+  // Same branch glyphs as the stepper tree.
+  const getBranchType = (index: number, total: number) => {
     if (index === 0) {
       return "┌─ ";
     } else if (index === total - 1) {
@@ -56,31 +54,20 @@
 </script>
 <template>
   <div class="randomization-info-sidebar-panel">
-    <div
-      class="subsection"
-      v-if="
-        smilestore.browserPersisted.possibleConditions &&
-        Object.keys(smilestore.browserPersisted.possibleConditions).length > 0
-      ">
+    <div class="subsection" v-if="conditionNames.length > 0">
       <div class="sectitle">Random Variables</div>
-
-      <!-- -->
 
       <div class="randomization-conditions-list-container">
         <ul class="conditions-list">
-          <template
-            v-for="(value, key, index) in smilestore.browserPersisted.possibleConditions"
-            :key="key">
+          <template v-for="(value, key, index) in possibleConditions" :key="key">
             <li>
-              <span class="tree-branch">{{
-                getBranchType(
-                  index,
-                  Object.keys(smilestore.browserPersisted.possibleConditions).length,
-                )
-              }}</span>
+              <span class="tree-branch">{{ getBranchType(index, conditionNames.length) }}</span>
               <div class="select is-small mb-1">
-                <select v-model="selected[key]" @change="changeCond(key, $event)">
-                  <option v-for="cond in value" :key="cond" :value="cond">
+                <select
+                  v-model="selected[key]"
+                  :data-smile="`condition-${key}`"
+                  @change="changeCondition(key, selected[key])">
+                  <option v-for="cond in value" :key="String(cond)" :value="cond">
                     {{ key }}: {{ cond }}
                   </option>
                 </select>
@@ -88,7 +75,7 @@
             </li>
           </template>
         </ul>
-        <div class="randomization-note">see design.js</div>
+        <div class="randomization-note">see smile.config.ts</div>
       </div>
     </div>
     <div class="sectitle">Set seed</div>
@@ -117,7 +104,7 @@
             <button
               class="button is-small is-light removeedge has-tooltip-arrow has-tooltip-left"
               data-tooltip="Set new seed"
-              @click="randomize_seed()">
+              @click="applySeed()">
               <FAIcon icon="fa-solid fa-arrow-right" />
             </button>
           </div>
