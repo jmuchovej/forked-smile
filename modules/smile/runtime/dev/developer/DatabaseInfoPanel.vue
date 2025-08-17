@@ -65,139 +65,70 @@
   );
 
   const showServiceSelect = ref(false);
-
-  // Bulma step classes until the strip is rebuilt on Nuxt UI.
-  const syncClass = computed(() => {
-    if (syncState.value === "unsynced") return "is-warning is-completed";
-    if (syncState.value === "synced") return "is-success is-completed";
-    return "";
-  });
 </script>
 <template>
-  <!-- content of panel here -->
-  <div class="database-info-sidebar-panel">
-    <div class="steps is-hidden-small">
+  <div class="database-info-sidebar-panel" data-smile="participant-panel">
+    <div class="steps is-hidden-small grid grid-cols-3 gap-2 px-2 pt-2 text-center text-xs">
       <div
-        class="step-item"
-        :class="{ 'is-success is-completed': api.store.browserPersisted.knownUser }">
-        <div class="step-marker" v-if="!api.store.browserPersisted.knownUser">1</div>
-        <div class="step-marker" v-else><FAIcon icon="fa-solid fa-check" /></div>
-        <div
-          class="step-details"
-          :class="{ 'is-success is-completed': api.store.browserPersisted.knownUser }">
-          <p class="step-title is-size-7">
-            <FAIcon icon="fa-solid fa-user-plus" v-if="api.store.browserPersisted.knownUser" />
-            <FAIcon icon="fa-solid fa-user-minus" v-else />
-          </p>
-          <p v-if="!api.store.browserPersisted.knownUser">Unknown user.</p>
-          <p v-else>Known user.</p>
-
-          <!--
-            <p class="pl-10 pr-10 mb-10 is-size-7">
-              User unknown means that the users does not have any localStorage data set indicating they have started the
-              task before. localStorage is used to restart when the user left off when they reload the browser.
-              Typically the user becomes known when the agree to the consent form (prior to that we treat them as just
-              anonymously viewing the recruitment pages before deciding to participate).)
-            </p>
-            -->
-        </div>
+        class="stage flex flex-col items-center gap-1"
+        :class="smilestore.browserPersisted.knownUser ? 'text-success' : 'text-muted'"
+        data-smile="stage-known">
+        <UIcon
+          :name="smilestore.browserPersisted.knownUser ? 'i-lucide-user-check' : 'i-lucide-user-x'"
+          class="size-5" />
+        <p v-if="!smilestore.browserPersisted.knownUser">Unknown user.</p>
+        <p v-else>Known user.</p>
       </div>
 
-      <div
-        class="step-item"
-        :class="{ 'is-success is-completed': api.store.browserEphemeral.dbConnected }"
+      <button
+        type="button"
+        class="stage flex cursor-pointer flex-col items-center gap-1"
+        :class="smilestore.browserEphemeral.dbConnected ? 'text-success' : 'text-muted'"
+        data-smile="stage-connected"
         @click="api.connectDB()">
-        <div class="step-marker" v-if="!api.store.browserEphemeral.dbConnected">2</div>
-        <div class="step-marker" v-else><FAIcon icon="fa-solid fa-check" /></div>
-        <div
-          class="step-details"
-          :class="{ 'is-success is-completed': api.store.browserEphemeral.dbConnected }">
-          <p class="step-title is-size-7">
-            <UIcon name="i-simple-icons-firebase" />
-          </p>
-          <p v-if="!api.store.browserEphemeral.dbConnected">Not connected.</p>
-          <p v-else>Connected.</p>
-          <br />
-        </div>
-      </div>
-      <div class="step-item" :class="syncClass">
-        <div class="step-marker" v-if="!api.store.browserEphemeral.dbConnected">3</div>
-        <div
-          class="step-marker"
-          v-if="api.store.browserEphemeral.dbConnected && api.store.browserEphemeral.dbChanges">
-          <FAIcon icon="fa-solid fa-xmark" />
-        </div>
-        <div class="step-marker" v-else><FAIcon icon="fa-solid fa-check" /></div>
-        <div class="step-details">
-          <p class="step-title is-size-7" :class="syncClass">
-            <FAIcon icon="fa-solid fa-rotate" />
-          </p>
-          <p v-if="!api.store.browserEphemeral.dbConnected">Data never synced.</p>
-          <p v-else-if="api.store.browserEphemeral.dbChanges">Data out of sync.</p>
-          <p v-else>Database is synced.</p>
-        </div>
+        <UIcon name="i-simple-icons-firebase" class="size-5" />
+        <p v-if="!smilestore.browserEphemeral.dbConnected">Not connected.</p>
+        <p v-else>Connected.</p>
+      </button>
+
+      <div
+        class="stage flex flex-col items-center gap-1"
+        :class="{
+          'text-muted': syncState === 'pending',
+          'text-warning': syncState === 'unsynced',
+          'text-success': syncState === 'synced',
+        }"
+        data-smile="stage-synced">
+        <UIcon
+          :name="syncState === 'unsynced' ? 'i-lucide-refresh-cw-off' : 'i-lucide-refresh-cw'"
+          class="size-5" />
+        <p v-if="syncState === 'pending'">Data never synced.</p>
+        <p v-else-if="syncState === 'unsynced'">Data out of sync.</p>
+        <p v-else>Database is synced.</p>
       </div>
     </div>
-    <table class="is-hoverable is-striped is-fullwidth table">
-      <tbody>
-        <tr>
-          <th></th>
-          <th></th>
-          <th></th>
-          <th></th>
-        </tr>
-        <tr>
-          <td class="has-text-center">
-            <b>Consent:</b><br />
-            <div class="field">
-              <input
-                id="switchRoundedDefault1"
-                type="checkbox"
-                name="switchRoundedDefault1"
-                class="switch is-rounded is-rtl is-small"
-                v-model="smilestore.browserPersisted.consented" />
-              <label for="switchRoundedDefault1"></label>
-            </div>
-          </td>
-          <td class="has-text-center">
-            <b>Known:</b><br />
-            <div class="field">
-              <input
-                id="switchRoundedDefault2"
-                type="checkbox"
-                name="switchRoundedDefault2"
-                class="switch is-rounded is-rtl is-small"
-                v-model="smilestore.browserPersisted.knownUser" />
-              <label for="switchRoundedDefault2"></label>
-            </div>
-          </td>
-          <td class="has-text-center">
-            <b>Done:</b><br />
-            <div class="field">
-              <input
-                id="switchRoundedDefault3"
-                type="checkbox"
-                name="switchRoundedDefault3"
-                class="switch is-rounded is-rtl is-small"
-                v-model="smilestore.browserPersisted.done" />
-              <label for="switchRoundedDefault3"></label>
-            </div>
-          </td>
-          <td class="has-text-center">
-            <b>Withdrew:</b><br />
-            <div class="field">
-              <input
-                id="switchRoundedDefault4"
-                type="checkbox"
-                name="switchRoundedDefault4"
-                class="switch is-rounded is-rtl is-small"
-                v-model="smilestore.browserPersisted.withdrawn" />
-              <label for="switchRoundedDefault4"></label>
-            </div>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div class="grid grid-cols-4 gap-1 px-2 py-2 text-xs">
+      <USwitch
+        v-model="smilestore.browserPersisted.consented"
+        label="Consent"
+        size="xs"
+        data-smile="flag-consented" />
+      <USwitch
+        v-model="smilestore.browserPersisted.knownUser"
+        label="Known"
+        size="xs"
+        data-smile="flag-known" />
+      <USwitch
+        v-model="smilestore.browserPersisted.done"
+        label="Done"
+        size="xs"
+        data-smile="flag-done" />
+      <USwitch
+        v-model="smilestore.browserPersisted.withdrawn"
+        label="Withdrew"
+        size="xs"
+        data-smile="flag-withdrawn" />
+    </div>
     <table class="is-hoverable is-striped is-fullwidth table">
       <tbody>
         <tr>

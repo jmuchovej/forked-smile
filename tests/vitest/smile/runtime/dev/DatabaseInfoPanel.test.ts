@@ -44,6 +44,12 @@ const mountPanel = () =>
     global: {
       stubs: {
         UIcon: { props: ["name"], template: "<i :data-icon='name' />" },
+        USwitch: {
+          props: ["modelValue", "label"],
+          emits: ["update:modelValue"],
+          template:
+            "<label><input type='checkbox' :checked='modelValue' @change='$emit(\"update:modelValue\", $event.target.checked)' />{{ label }}</label>",
+        },
         FAIcon: true,
       },
     },
@@ -75,6 +81,20 @@ describe("DatabaseInfoPanel", () => {
     expect(wrapper.text()).toContain("development");
     expect(wrapper.text()).toContain("demo-project");
     expect(wrapper.text()).toContain("secs ago");
+  });
+
+  it("shows the session stages and flips the consent flag from its switch", async () => {
+    const wrapper = mountPanel();
+
+    expect(wrapper.find("[data-smile=stage-known]").text()).toBe("Known user.");
+    expect(wrapper.find("[data-smile=stage-connected]").text()).toBe("Connected.");
+    expect(wrapper.find("[data-smile=stage-synced]").text()).toBe("Database is synced.");
+
+    await wrapper.find("[data-smile=flag-consented] input").setValue(true);
+    expect(store.browserPersisted.consented).toBe(true);
+
+    await wrapper.find("[data-smile=stage-connected]").trigger("click");
+    expect(api.connectDB).toHaveBeenCalledTimes(1);
   });
 
   it("drops the console link without a document and reports the data size", async () => {
