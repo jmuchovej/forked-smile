@@ -53,63 +53,51 @@
   };
 </script>
 <template>
-  <div class="randomization-info-sidebar-panel">
+  <div class="randomization-info-sidebar-panel" data-smile="randomization-panel">
     <div class="subsection" v-if="conditionNames.length > 0">
       <div class="sectitle">Random Variables</div>
 
       <div class="randomization-conditions-list-container">
         <ul class="conditions-list">
-          <template v-for="(value, key, index) in possibleConditions" :key="key">
-            <li>
-              <span class="tree-branch">{{ getBranchType(index, conditionNames.length) }}</span>
-              <div class="select is-small mb-1">
-                <select
-                  v-model="selected[key]"
-                  :data-smile="`condition-${key}`"
-                  @change="changeCondition(key, selected[key])">
-                  <option v-for="cond in value" :key="String(cond)" :value="cond">
-                    {{ key }}: {{ cond }}
-                  </option>
-                </select>
-              </div>
-            </li>
-          </template>
+          <li v-for="(value, key, index) in possibleConditions" :key="key">
+            <span class="tree-branch">{{ getBranchType(index, conditionNames.length) }}</span>
+            <USelect
+              :model-value="selected[key] as string"
+              :items="value.map((cond) => ({ label: `${key}: ${cond}`, value: cond as string }))"
+              size="xs"
+              class="mb-1 font-mono"
+              :data-smile="`condition-${key}`"
+              @update:model-value="changeCondition(key, $event)" />
+          </li>
         </ul>
         <div class="randomization-note">see smile.config.ts</div>
       </div>
     </div>
     <div class="sectitle">Set seed</div>
-    <div class="randomization-seed-container">
-      <div class="columns is-mobile m-0 p-0">
-        <div class="column is-2 p-0">
-          <div class="field has-tooltip-arrow has-tooltip-right" data-tooltip="Use fixed seed">
-            <input
-              id="switchRoundedDefault"
-              type="checkbox"
-              name="switchRoundedDefault"
-              class="switch is-rounded is-rtl is-small"
-              v-model="smilestore.browserPersisted.useSeed" />
-            <label for="switchRoundedDefault"></label>
-          </div>
-        </div>
-        <div class="column is-10 p-0">
-          <div class="textinput">
-            <input
-              class="input is-small"
-              type="text"
-              placeholder="Current seed"
-              size="15"
-              width="10"
-              v-model="seed" />
-            <button
-              class="button is-small is-light removeedge has-tooltip-arrow has-tooltip-left"
-              data-tooltip="Set new seed"
-              @click="applySeed()">
-              <FAIcon icon="fa-solid fa-arrow-right" />
-            </button>
-          </div>
-        </div>
-      </div>
+    <div class="randomization-seed-container flex items-center gap-2 px-2 py-1">
+      <UTooltip text="Use fixed seed">
+        <USwitch v-model="smilestore.browserPersisted.useSeed" size="xs" data-smile="use-seed" />
+      </UTooltip>
+      <UInput
+        v-model="seed"
+        placeholder="Current seed"
+        size="xs"
+        class="flex-1 font-mono"
+        :ui="{ trailing: 'pe-0' }"
+        data-smile="seed">
+        <template #trailing>
+          <UTooltip text="Set new seed">
+            <UButton
+              icon="i-lucide-arrow-right"
+              color="neutral"
+              variant="link"
+              size="xs"
+              aria-label="Set new seed"
+              data-smile="apply-seed"
+              @click="applySeed()" />
+          </UTooltip>
+        </template>
+      </UInput>
     </div>
   </div>
 </template>
