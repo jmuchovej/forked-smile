@@ -50,7 +50,17 @@ const mountPanel = () =>
           template:
             "<label><input type='checkbox' :checked='modelValue' @change='$emit(\"update:modelValue\", $event.target.checked)' />{{ label }}</label>",
         },
-        FAIcon: true,
+        USelect: {
+          props: ["modelValue", "items"],
+          emits: ["update:modelValue"],
+          template:
+            "<select :value='modelValue' @change='$emit(\"update:modelValue\", $event.target.value)'><option v-for='item in items' :key='item' :value='item'>{{ item }}</option></select>",
+        },
+        // The console link is a link-styled button; `to` becomes the stub's href.
+        UButton: {
+          props: ["to", "icon"],
+          template: "<a :href='to' :data-icon='icon'><slot /></a>",
+        },
       },
     },
   });
@@ -81,6 +91,17 @@ describe("DatabaseInfoPanel", () => {
     expect(wrapper.text()).toContain("development");
     expect(wrapper.text()).toContain("demo-project");
     expect(wrapper.text()).toContain("secs ago");
+  });
+
+  it("lists the recruitment services and records the chosen one", async () => {
+    const wrapper = mountPanel();
+
+    const select = wrapper.find("[data-smile=service]");
+    expect(select.findAll("option").map((option) => option.text())).toEqual(["web", "prolific"]);
+    expect((select.element as HTMLSelectElement).value).toBe("web");
+
+    await select.setValue("prolific");
+    expect(store.data.recruitmentService).toBe("prolific");
   });
 
   it("shows the session stages and flips the consent flag from its switch", async () => {

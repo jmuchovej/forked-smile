@@ -64,7 +64,8 @@
     () => Math.round((smilestore.browserPersisted.approxDataSize / DATA_SIZE_LIMIT) * 1000) / 1000,
   );
 
-  const showServiceSelect = ref(false);
+  /** The recruitment services the session can be attributed to. */
+  const serviceNames = computed(() => Object.keys(smilestore.browserEphemeral.urls));
 </script>
 <template>
   <div class="database-info-sidebar-panel" data-smile="participant-panel">
@@ -129,93 +130,48 @@
         size="xs"
         data-smile="flag-withdrawn" />
     </div>
-    <table class="is-hoverable is-striped is-fullwidth table">
-      <tbody>
-        <tr>
-          <th width="30%"></th>
-          <th></th>
-        </tr>
-        <tr>
-          <td class="has-text-left" colspan="1"><b>Service:</b></td>
-          <td class="has-text-left is-family-code" colspan="3">
-            <div class="is-flex is-align-items-center">
-              <template v-if="!showServiceSelect">
-                <span class="mr-2">{{ smilestore.data.recruitmentService }}</span>
-
-                <FAIcon icon="fa-solid fa-pen-to-square" @click="showServiceSelect = true" />
-              </template>
-              <div v-else class="control select is-small">
-                <select
-                  id="recruitment"
-                  v-model="smilestore.data.recruitmentService"
-                  class="select is-small"
-                  @change="showServiceSelect = false"
-                  @blur="showServiceSelect = false">
-                  <option v-for="(cond, key) in smilestore.browserEphemeral.urls" :key="cond">
-                    {{ key }}
-                  </option>
-                </select>
-              </div>
-            </div>
-          </td>
-        </tr>
-        <tr class="is-hidden-small">
-          <td class="has-text-left"><b>Last route:</b></td>
-          <td class="has-text-left is-family-code">
-            {{ "/" + api.store.browserPersisted.lastRoute }}
-          </td>
-        </tr>
-        <tr class="is-hidden-small">
-          <td class="has-text-left"><b>Mode:</b></td>
-          <td class="has-text-left is-family-code">
-            {{ mode }}
-          </td>
-        </tr>
-        <tr class="is-hidden-small">
-          <td class="has-text-left"><b>Project:</b></td>
-          <td class="has-text-left is-family-code">
-            {{ projectId }}
-          </td>
-        </tr>
-        <tr>
-          <td class="has-text-left"><b>DocRef:</b></td>
-          <td class="has-text-left is-family-code">
-            {{ api.store.browserPersisted.docRef }}&nbsp;&nbsp;<a
-              v-if="consoleUrl"
-              :href="consoleUrl"
-              target="_blank"
-              rel="noopener"
-              data-smile="console-link"
-              ><FAIcon icon="fa-solid fa-square-up-right"
-            /></a>
-          </td>
-        </tr>
-        <tr class="is-hidden-small">
-          <td class="has-text-left"><b>Writes:</b></td>
-          <td class="has-text-left is-family-code" data-smile="writes">
-            {{ api.store.browserPersisted.totalWrites }} out of {{ maxWrites }} max
-          </td>
-        </tr>
-        <tr class="is-hidden-small">
-          <td class="has-text-left"><b>Last write:</b></td>
-          <td class="has-text-left is-family-code">
-            {{ lastWriteAgo }}
-          </td>
-        </tr>
-        <tr class="is-hidden-small">
-          <td class="has-text-left"><b>Auto save:</b></td>
-          <td class="has-text-left is-family-code">
-            {{ autoSave }}
-          </td>
-        </tr>
-        <tr class="is-hidden-small">
-          <td class="has-text-left"><b>Size:</b></td>
-          <td class="has-text-left is-family-code" data-smile="data-size">
-            {{ api.store.browserPersisted.approxDataSize }} / 1,048,576 max ({{ dataSizePercent }}%)
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <dl class="details grid grid-cols-[30%_1fr] gap-x-2 gap-y-1 px-2 pb-2 text-left text-xs">
+      <dt class="font-bold">Service:</dt>
+      <dd class="font-mono">
+        <USelect
+          v-model="smilestore.data.recruitmentService"
+          :items="serviceNames"
+          size="xs"
+          data-smile="service" />
+      </dd>
+      <dt class="is-hidden-small font-bold">Last route:</dt>
+      <dd class="is-hidden-small font-mono">{{ "/" + smilestore.browserPersisted.lastRoute }}</dd>
+      <dt class="is-hidden-small font-bold">Mode:</dt>
+      <dd class="is-hidden-small font-mono">{{ mode }}</dd>
+      <dt class="is-hidden-small font-bold">Project:</dt>
+      <dd class="is-hidden-small font-mono">{{ projectId }}</dd>
+      <dt class="font-bold">DocRef:</dt>
+      <dd class="flex items-center gap-2 font-mono">
+        <span>{{ smilestore.browserPersisted.docRef }}</span>
+        <UButton
+          v-if="consoleUrl"
+          :to="consoleUrl"
+          target="_blank"
+          icon="i-lucide-external-link"
+          color="neutral"
+          variant="link"
+          size="xs"
+          aria-label="Open in the Firestore console"
+          data-smile="console-link" />
+      </dd>
+      <dt class="is-hidden-small font-bold">Writes:</dt>
+      <dd class="is-hidden-small font-mono" data-smile="writes">
+        {{ smilestore.browserPersisted.totalWrites }} out of {{ maxWrites }} max
+      </dd>
+      <dt class="is-hidden-small font-bold">Last write:</dt>
+      <dd class="is-hidden-small font-mono">{{ lastWriteAgo }}</dd>
+      <dt class="is-hidden-small font-bold">Auto save:</dt>
+      <dd class="is-hidden-small font-mono">{{ autoSave }}</dd>
+      <dt class="is-hidden-small font-bold">Size:</dt>
+      <dd class="is-hidden-small font-mono" data-smile="data-size">
+        {{ smilestore.browserPersisted.approxDataSize }} / 1,048,576 max ({{ dataSizePercent }}%)
+      </dd>
+    </dl>
   </div>
 </template>
 
