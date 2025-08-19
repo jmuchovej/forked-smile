@@ -1,20 +1,24 @@
-<script setup>
+<script setup lang="ts">
   import { computed } from "vue";
 
-  import SmileAPI from "@/core/composables/useAPI";
-  const api = SmileAPI();
+  import type { LogEntry } from "../../stores/log";
 
-  import useLog from "@/core/stores/log";
   const log = useLog();
+  const smilestore = useSmileStore();
+  const dev = smilestore.dev;
 
-  const height_pct = computed(() => `${api.store.dev.consoleBarHeight - 67}px`);
+  const height_pct = computed(() => `${dev.consoleBarHeight - 67}px`);
 
-  function filter_log(msg) {
-    const search_match = msg.message
-      .toLowerCase()
-      .includes(api.store.dev.searchParams.toLowerCase());
+  /** The entries the panel shows: the whole session, or those since the last page change. */
+  const entries = computed<LogEntry[]>(() =>
+    (dev.lastViewLimit ? log.page_history : log.history).filter(filter_log),
+  );
+
+  function filter_log(msg: LogEntry) {
+    const search = typeof dev.searchParams === "string" ? dev.searchParams : "";
+    const search_match = msg.message.toLowerCase().includes(search.toLowerCase());
     let type_match = true;
-    switch (api.store.dev.logFilter) {
+    switch (dev.logFilter) {
       case "All":
         break;
       case "Debug only":
@@ -33,7 +37,7 @@
     return search_match && type_match;
   }
 
-  function getBgClass(msg) {
+  function getBgClass(msg: LogEntry) {
     switch (msg.type) {
       case "log":
         return "bg-white";
@@ -58,7 +62,7 @@
         <li>
           <label class="checkbox">
             <b>Since last page change:</b>&nbsp;
-            <input type="checkbox" v-model="api.store.dev.lastViewLimit" />
+            <input type="checkbox" v-model="dev.lastViewLimit" />
           </label>
         </li>
         <li>
@@ -67,12 +71,12 @@
             class="input is-small search"
             placeholder="Search..."
             type="text"
-            v-model="api.store.dev.searchParams" />
+            v-model="dev.searchParams" />
         </li>
         <li>
           <b>Filter:</b>&nbsp;
           <div class="select is-small">
-            <select v-model="api.store.dev.logFilter">
+            <select v-model="dev.logFilter">
               <option>All</option>
               <option>Current page only</option>
               <option>Debug only</option>
@@ -85,7 +89,7 @@
         <li>
           <b>Notifications:</b>&nbsp;
           <div class="select is-small">
-            <select v-model="api.store.dev.notificationFilter">
+            <select v-model="dev.notificationFilter">
               <option>All</option>
               <option>None</option>
               <option>Warnings and Errors</option>
@@ -100,7 +104,7 @@
 
     <div class="scrollablelog">
       <aside class="menu">
-        <ul class="menu-list" v-if="api.store.dev.lastViewLimit">
+        <ul class="menu-list" v-if="dev.lastViewLimit">
           <template v-for="msg in log.page_history">
             <li :class="getBgClass(msg)" v-if="filter_log(msg)">
               <FAIcon icon="fa-solid fa-code-branch" v-if="msg.message.includes('ROUTER GUARD')" />
@@ -112,10 +116,7 @@
               <FAIcon
                 icon="fa-regular fa-clock"
                 v-else-if="msg.message.includes('TRIAL STEPPER')" />
-              <img
-                src="/src/assets/dev/firebase-bw.svg"
-                width="15"
-                v-else-if="msg.message.includes('FIRESTORE')" />
+              <UIcon name="i-simple-icons-firebase" v-else-if="msg.message.includes('FIRESTORE')" />
               <FAIcon icon="fa-solid fa-angle-right" v-else />
               &nbsp;{{ msg.time }} <b>{{ msg.message }}</b> <br />&nbsp;&nbsp;{{ msg.trace }}
             </li>
@@ -133,10 +134,7 @@
               <FAIcon
                 icon="fa-regular fa-clock"
                 v-else-if="msg.message.includes('TRIAL STEPPER')" />
-              <img
-                src="/src/assets/dev/firebase-bw.svg"
-                width="15"
-                v-else-if="msg.message.includes('FIRESTORE')" />
+              <UIcon name="i-simple-icons-firebase" v-else-if="msg.message.includes('FIRESTORE')" />
               <FAIcon icon="fa-solid fa-angle-right" v-else />
               &nbsp;{{ msg.time }} <b>{{ msg.message }}</b> <br />&nbsp;&nbsp;{{ msg.trace }}
             </li>
