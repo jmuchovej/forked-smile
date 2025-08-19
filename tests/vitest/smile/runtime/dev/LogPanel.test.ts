@@ -42,13 +42,29 @@ const mountPanel = () =>
     global: {
       stubs: {
         UIcon: { props: ["name"], template: "<i :data-icon='name' />" },
-        FAIcon: true,
+        USwitch: {
+          props: ["modelValue"],
+          emits: ["update:modelValue"],
+          template:
+            "<input type='checkbox' :checked='modelValue' @change='$emit(\"update:modelValue\", $event.target.checked)' />",
+        },
+        UInput: {
+          props: ["modelValue"],
+          emits: ["update:modelValue"],
+          template:
+            "<input :value='modelValue' @input='$emit(\"update:modelValue\", $event.target.value)' />",
+        },
+        USelect: {
+          props: ["modelValue", "items"],
+          emits: ["update:modelValue"],
+          template:
+            "<select :value='modelValue' @change='$emit(\"update:modelValue\", $event.target.value)'><option v-for='item in items' :key='item' :value='item'>{{ item }}</option></select>",
+        },
       },
     },
   });
 
-const rows = (wrapper: ReturnType<typeof mountPanel>) =>
-  wrapper.findAll("li").filter((li) => li.text().includes("12:00:00"));
+const rows = (wrapper: ReturnType<typeof mountPanel>) => wrapper.findAll("[data-smile=entry]");
 
 describe("LogPanel", () => {
   beforeEach(() => {
@@ -65,21 +81,32 @@ describe("LogPanel", () => {
   it("shows every entry, then only the warnings when that filter is chosen", async () => {
     const wrapper = mountPanel();
     expect(rows(wrapper)).toHaveLength(4);
+    expect(rows(wrapper)[3]!.find("i").attributes("data-icon")).toBe("i-simple-icons-firebase");
 
-    dev.logFilter = "Warnings only";
-    await nextTick();
+    await wrapper.find("[data-smile=log-filter]").setValue("Warnings only");
 
     const left = rows(wrapper);
     expect(left).toHaveLength(1);
     expect(left[0]!.text()).toContain("TIMELINE STEPPER: no next");
+    expect(dev.logFilter).toBe("Warnings only");
+  });
+
+  it("narrows the list as the search field is typed into", async () => {
+    const wrapper = mountPanel();
+
+    await wrapper.find("[data-smile=search]").setValue("Saved");
+
+    expect(rows(wrapper)).toHaveLength(1);
+    expect(rows(wrapper)[0]!.text()).toContain("SMILESTORE: saved");
   });
 
   it("limits the list to the current page when asked", async () => {
     const wrapper = mountPanel();
 
-    dev.lastViewLimit = true;
+    await wrapper.find("[data-smile=last-view-limit]").setValue(true);
     await nextTick();
 
+    expect(dev.lastViewLimit).toBe(true);
     expect(rows(wrapper)).toHaveLength(1);
     expect(rows(wrapper)[0]!.text()).toContain("FIRESTORE");
   });

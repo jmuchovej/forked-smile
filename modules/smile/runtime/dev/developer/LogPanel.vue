@@ -37,6 +37,38 @@
     return search_match && type_match;
   }
 
+  const LOG_FILTERS = [
+    "All",
+    "Current page only",
+    "Debug only",
+    "Warnings and Errors only",
+    "Warnings only",
+    "Errors only",
+  ];
+  const NOTIFICATION_FILTERS = [
+    "All",
+    "None",
+    "Warnings and Errors",
+    "Warnings only",
+    "Errors only",
+    "Success only",
+  ];
+
+  /** Icon for the subsystem a message's prefix names. */
+  const CATEGORY_ICONS: [string, string][] = [
+    ["ROUTER GUARD", "i-lucide-git-branch"],
+    ["SMILESTORE", "i-lucide-database"],
+    ["DEV MODE", "i-lucide-settings"],
+    ["TIMELINE STEPPER", "i-lucide-clock"],
+    ["TRIAL STEPPER", "i-lucide-timer"],
+    ["FIRESTORE", "i-simple-icons-firebase"],
+  ];
+
+  function categoryIcon(msg: LogEntry) {
+    const match = CATEGORY_ICONS.find(([prefix]) => msg.message.includes(prefix));
+    return match ? match[1] : "i-lucide-chevron-right";
+  }
+
   function getBgClass(msg: LogEntry) {
     switch (msg.type) {
       case "log":
@@ -55,92 +87,49 @@
   }
 </script>
 <template>
-  <!-- content of panel here -->
-  <div class="contentpanel">
+  <div class="contentpanel" data-smile="log-panel">
     <div class="togglebar">
       <ul>
         <li>
-          <label class="checkbox">
-            <b>Since last page change:</b>&nbsp;
-            <input type="checkbox" v-model="dev.lastViewLimit" />
-          </label>
+          <USwitch
+            v-model="dev.lastViewLimit"
+            label="Since last page change"
+            size="xs"
+            data-smile="last-view-limit" />
         </li>
         <li>
-          <b>Search:</b>&nbsp;
-          <input
-            class="input is-small search"
+          <UInput
+            v-model="dev.searchParams as string"
             placeholder="Search..."
-            type="text"
-            v-model="dev.searchParams" />
+            icon="i-lucide-search"
+            size="xs"
+            class="search"
+            data-smile="search" />
         </li>
         <li>
-          <b>Filter:</b>&nbsp;
-          <div class="select is-small">
-            <select v-model="dev.logFilter">
-              <option>All</option>
-              <option>Current page only</option>
-              <option>Debug only</option>
-              <option>Warnings and Errors only</option>
-              <option>Warnings only</option>
-              <option>Errors only</option>
-            </select>
-          </div>
+          <USelect v-model="dev.logFilter" :items="LOG_FILTERS" size="xs" data-smile="log-filter" />
         </li>
         <li>
-          <b>Notifications:</b>&nbsp;
-          <div class="select is-small">
-            <select v-model="dev.notificationFilter">
-              <option>All</option>
-              <option>None</option>
-              <option>Warnings and Errors</option>
-              <option>Warnings only</option>
-              <option>Errors only</option>
-              <option>Success only</option>
-            </select>
-          </div>
+          <USelect
+            v-model="dev.notificationFilter"
+            :items="NOTIFICATION_FILTERS"
+            size="xs"
+            data-smile="notification-filter" />
         </li>
       </ul>
     </div>
 
     <div class="scrollablelog">
-      <aside class="menu">
-        <ul class="menu-list" v-if="dev.lastViewLimit">
-          <template v-for="msg in log.page_history">
-            <li :class="getBgClass(msg)" v-if="filter_log(msg)">
-              <FAIcon icon="fa-solid fa-code-branch" v-if="msg.message.includes('ROUTER GUARD')" />
-              <FAIcon icon="fa-solid fa-database" v-else-if="msg.message.includes('SMILESTORE')" />
-              <FAIcon icon="fa-solid fa-gear" v-else-if="msg.message.includes('DEV MODE')" />
-              <FAIcon
-                icon="fa-solid fa-clock"
-                v-else-if="msg.message.includes('TIMELINE STEPPER')" />
-              <FAIcon
-                icon="fa-regular fa-clock"
-                v-else-if="msg.message.includes('TRIAL STEPPER')" />
-              <UIcon name="i-simple-icons-firebase" v-else-if="msg.message.includes('FIRESTORE')" />
-              <FAIcon icon="fa-solid fa-angle-right" v-else />
-              &nbsp;{{ msg.time }} <b>{{ msg.message }}</b> <br />&nbsp;&nbsp;{{ msg.trace }}
-            </li>
-          </template>
-        </ul>
-        <ul class="menu-list" v-else>
-          <template v-for="msg in log.history">
-            <li :class="getBgClass(msg)" v-if="filter_log(msg)">
-              <FAIcon icon="fa-solid fa-code-branch" v-if="msg.message.includes('ROUTER GUARD')" />
-              <FAIcon icon="fa-solid fa-database" v-else-if="msg.message.includes('SMILESTORE')" />
-              <FAIcon icon="fa-solid fa-gear" v-else-if="msg.message.includes('DEV MODE')" />
-              <FAIcon
-                icon="fa-solid fa-clock"
-                v-else-if="msg.message.includes('TIMELINE STEPPER')" />
-              <FAIcon
-                icon="fa-regular fa-clock"
-                v-else-if="msg.message.includes('TRIAL STEPPER')" />
-              <UIcon name="i-simple-icons-firebase" v-else-if="msg.message.includes('FIRESTORE')" />
-              <FAIcon icon="fa-solid fa-angle-right" v-else />
-              &nbsp;{{ msg.time }} <b>{{ msg.message }}</b> <br />&nbsp;&nbsp;{{ msg.trace }}
-            </li>
-          </template>
-        </ul>
-      </aside>
+      <ul class="menu-list">
+        <li
+          v-for="(msg, index) in entries"
+          :key="index"
+          :class="getBgClass(msg)"
+          data-smile="entry">
+          <UIcon :name="categoryIcon(msg)" class="align-text-bottom" />
+          {{ msg.time }} <b>{{ msg.message }}</b> <br />&nbsp;&nbsp;{{ msg.trace }}
+        </li>
+      </ul>
     </div>
   </div>
 </template>
