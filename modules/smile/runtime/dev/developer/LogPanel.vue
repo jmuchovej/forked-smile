@@ -72,54 +72,45 @@
   function getBgClass(msg: LogEntry) {
     switch (msg.type) {
       case "log":
-        return "bg-white";
+        return "bg-default";
       case "warn":
-        return "bg-yellow";
+        return "bg-warning/20";
       case "error":
-        return "bg-red";
+        return "bg-error/20";
       case "debug":
-        return "bg-grey";
+        return "bg-elevated text-muted";
       case "success":
-        return "bg-green";
+        return "bg-success/20";
       default:
         return "";
     }
   }
 </script>
 <template>
-  <div class="contentpanel" data-smile="log-panel">
-    <div class="togglebar">
-      <ul>
-        <li>
-          <USwitch
-            v-model="dev.lastViewLimit"
-            label="Since last page change"
-            size="xs"
-            data-smile="last-view-limit" />
-        </li>
-        <li>
-          <UInput
-            v-model="dev.searchParams as string"
-            placeholder="Search..."
-            icon="i-lucide-search"
-            size="xs"
-            class="search"
-            data-smile="search" />
-        </li>
-        <li>
-          <USelect v-model="dev.logFilter" :items="LOG_FILTERS" size="xs" data-smile="log-filter" />
-        </li>
-        <li>
-          <USelect
-            v-model="dev.notificationFilter"
-            :items="NOTIFICATION_FILTERS"
-            size="xs"
-            data-smile="notification-filter" />
-        </li>
-      </ul>
+  <div class="h-full" data-smile="log-panel">
+    <div
+      class="bg-elevated border-default flex min-h-9 flex-wrap items-center justify-end gap-2 border-b px-2.5 py-1 text-xs">
+      <USwitch
+        v-model="dev.lastViewLimit"
+        label="Since last page change"
+        size="xs"
+        data-smile="last-view-limit" />
+      <UInput
+        v-model="dev.searchParams as string"
+        placeholder="Search..."
+        icon="i-lucide-search"
+        size="xs"
+        class="max-w-40"
+        data-smile="search" />
+      <USelect v-model="dev.logFilter" :items="LOG_FILTERS" size="xs" data-smile="log-filter" />
+      <USelect
+        v-model="dev.notificationFilter"
+        :items="NOTIFICATION_FILTERS"
+        size="xs"
+        data-smile="notification-filter" />
     </div>
 
-    <div class="scrollablelog">
+    <div class="scrollablelog w-full">
       <ul class="menu-list">
         <li
           v-for="(msg, index) in entries"
@@ -135,94 +126,26 @@
 </template>
 
 <style scoped>
-  .search {
-    max-width: 100px;
-  }
-  .togglebar {
-    min-height: 35px;
-    background-color: #eeeeee;
-    border-bottom: 0.05em solid #cbcbcb;
-    padding-bottom: 3px;
-    padding-top: 3px;
-    width: 100%;
-    text-align: right;
-  }
-  .togglebar ul {
-    list-style-type: none;
-    padding: 0px;
-    padding-left: 10px;
-  }
-  .togglebar li {
-    display: inline;
-    padding: 5px;
-    font-size: 0.7em;
-  }
-  /*
-.togglebar select {
-}
-*/
-
-  .columnheader {
-    background: #f4f4f4;
-    color: #858484;
-    padding: 5px;
-    font-size: 0.8em;
-    margin-bottom: 10px;
-    margin-top: 0px;
-  }
-  .contentpanel {
-    padding-left: 0px;
-    margin: 0px;
-    margin-right: 0px;
-    margin-bottom: 0px;
-    height: 100%;
-  }
+  /* Newest entries sit at the bottom and the list starts scrolled to them. */
   .scrollablelog {
     height: v-bind(height_pct);
-    max-height: 100%;
-    width: 100%;
-    max-width: 100%;
-    margin: 0px;
-    margin-top: 0px;
-    overflow: hidden;
-    overflow-y: scroll;
     display: flex;
     flex-direction: column-reverse;
-    box-sizing: border-box;
+    overflow-y: scroll;
   }
   .menu-list {
     width: 100%;
     max-width: 100%;
     overflow-wrap: break-word;
-    word-wrap: break-word;
     word-break: break-word;
   }
   .menu-list li {
-    font-size: 0.7em;
+    font-size: 0.7rem;
     font-family: monospace;
-    padding: 7px;
-    padding-right: 0px;
-    border-bottom: 1px solid #f2f2f2;
+    padding: 7px 0 7px 7px;
+    border-bottom: 1px solid var(--ui-border);
     white-space: pre-wrap;
-    word-wrap: break-word;
-    word-break: break-word;
-    max-width: 100%;
     overflow-wrap: break-word;
-  }
-  .bg-white {
-    background-color: #ffffff;
-  }
-  .bg-yellow {
-    background-color: #e0deaa;
-  }
-  .bg-red {
-    background-color: #e0aaaa;
-  }
-  .bg-grey {
-    background-color: #d0dadd;
-    color: #505050;
-  }
-  .bg-green {
-    background-color: rgb(189, 241, 189);
+    word-break: break-word;
   }
 </style>
