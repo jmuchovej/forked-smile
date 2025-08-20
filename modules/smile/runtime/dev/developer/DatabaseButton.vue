@@ -1,31 +1,21 @@
-<script setup>
+<script setup lang="ts">
   import { computed } from "vue";
 
-  import useAPI from "@/core/composables/useAPI";
   const api = useAPI();
 
-  import CircleProgress from "@/dev/developer_mode/CircleProgress.vue";
+  const connected = computed(() => api.store.browserEphemeral.dbConnected);
+  const unsynced = computed(() => api.store.browserEphemeral.dbChanges);
 
-  // if in dev mode (which should always be true on this page), set known
-  // if not a known user
+  const DATA_SIZE_LIMIT = 1_048_576;
+  const dataSizePercent = computed(
+    () => Math.round((api.store.browserPersisted.approxDataSize / DATA_SIZE_LIMIT) * 1000) / 1000,
+  );
 
   const database_tooltip = computed(() => {
-    var msg = "";
-    if (api.store.browserEphemeral.dbConnected == true) {
-      msg += "Database connected | ";
-    } else {
-      msg += "Database not connected | ";
-    }
-    if (api.store.browserEphemeral.dbChanges == true) {
-      msg += "Unsynced data ";
-    } else {
-      msg += "Data in sync ";
-    }
-    if (api.store.browserEphemeral.dbConnected == true) {
-      msg += "| ";
-      msg +=
-        Math.round((api.store.browserPersisted.approxDataSize / 1048576) * 1000) / 1000 +
-        "% data used";
+    let msg = connected.value ? "Database connected | " : "Database not connected | ";
+    msg += unsynced.value ? "Unsynced data " : "Data in sync ";
+    if (connected.value) {
+      msg += `| ${dataSizePercent.value}% data used`;
     }
     return msg;
   });
