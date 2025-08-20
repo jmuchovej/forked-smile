@@ -44,21 +44,3 @@
     </UButton>
   </UTooltip>
 </template>
-
-<style scoped>
-  .disconnected {
-    color: var(--status-red);
-  }
-  .connected {
-    color: var(--status-green);
-  }
-  .outofsync {
-    color: var(--status-yellow);
-  }
-  .insync {
-    color: var(--status-green);
-  }
-  .notconnected {
-    color: var(--darker-grey);
-  }
-</style>
