@@ -57,4 +57,13 @@ describe("StepperControls", () => {
     await wrapper.find("[data-smile=prev-step]").trigger("click");
     expect(api.goPrevStep).toHaveBeenCalledTimes(1);
   });
+
+  it("steps forward with a stepper present and not without one", async () => {
+    const without = mountWith(false);
+    expect(without.wrapper.find("[data-smile=next-step]").attributes("disabled")).toBeDefined();
+
+    const { wrapper, api } = mountWith(true);
+    await wrapper.find("[data-smile=next-step]").trigger("click");
+    expect(api.goNextStep).toHaveBeenCalledTimes(1);
+  });
 });
