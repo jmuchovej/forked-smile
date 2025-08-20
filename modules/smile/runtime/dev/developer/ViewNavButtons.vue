@@ -55,30 +55,3 @@
     </p>
   </div>
 </template>
-
-<style scoped>
-  .pinned {
-    background-color: #ffdd57;
-  }
-  .is-route {
-    border-top-left-radius: 0;
-    border-bottom-left-radius: 0;
-  }
-
-  .dropdown {
-    margin-top: 0;
-  }
-  .is-selected {
-    background-color: rgb(219, 219, 219);
-  }
-  .is-jump-bar {
-    font-size: 0.65rem;
-    height: 2em;
-    margin: 0px;
-  }
-  .routelabel {
-    min-width: 100px;
-    font-weight: 1000;
-    font-family: "Courier New", Courier, monospace;
-  }
-</style>
