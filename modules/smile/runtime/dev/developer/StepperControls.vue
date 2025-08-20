@@ -1,31 +1,36 @@
-<script setup>
-  import useViewAPI from "@/core/composables/useViewAPI";
+<script setup lang="ts">
+  import { computed } from "vue";
+
   const api = useViewAPI();
+
+  /** Whether the current view registered a stepper the bar can drive. */
+  const hasStepper = computed(() => api.store.dev.viewProvidesStepper);
 </script>
 
 <template>
-  <div class="field has-addons">
-    <p class="control">
-      <button
-        class="button is-small devbar-button has-tooltip-arrow has-tooltip-bottom"
-        v-on:click="api.goPrevStep()"
-        data-tooltip="Step trial back"
-        :disabled="!api.store.dev.viewProvidesStepper || !api.hasPrevStep()">
-        <span>
-          <FAIcon icon="fa-solid fa-angle-left" />
-        </span>
-      </button>
-    </p>
+  <UButtonGroup size="xs" data-smile="stepper-controls">
+    <UTooltip text="Step trial back">
+      <UButton
+        icon="i-lucide-chevron-left"
+        color="neutral"
+        variant="outline"
+        :disabled="!hasStepper || !api.hasPrevStep()"
+        aria-label="Step trial back"
+        data-smile="prev-step"
+        @click="api.goPrevStep()" />
+    </UTooltip>
 
-    <p class="control">
-      <button
-        class="button is-small is-jump-bar has-tooltip-arrow has-tooltip-bottom"
-        data-tooltip="Current stepper path"
-        :disabled="!api.store.dev.viewProvidesStepper || !api.hasSteps()">
-        <span class="counter" v-if="api.store.dev.viewProvidesStepper">{{ api.pathString }}</span>
-        <FAIcon icon="fa-solid fa-circle-minus" v-else />
-      </button>
-    </p>
+    <UTooltip text="Current stepper path">
+      <UBadge
+        color="neutral"
+        variant="outline"
+        class="h-full rounded-none font-mono"
+        :class="{ 'opacity-50': !hasStepper || !api.hasSteps() }"
+        data-smile="step-path">
+        <template v-if="hasStepper">{{ api.pathString }}</template>
+        <UIcon v-else name="i-lucide-circle-minus" />
+      </UBadge>
+    </UTooltip>
 
     <p class="control">
       <button
@@ -38,7 +43,7 @@
         </span>
       </button>
     </p>
-  </div>
+  </UButtonGroup>
 </template>
 
 <style scoped>
