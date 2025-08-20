@@ -22,47 +22,27 @@
 </script>
 
 <template>
-  <button
-    class="button devbar-button has-tooltip-arrow has-tooltip-bottom"
-    :data-tooltip="database_tooltip">
-    <FAIcon
-      icon="fa-solid fa-database"
-      class="disconnected"
-      :class="{ connected: api.store.browserEphemeral.dbConnected == true }" />
-    &nbsp;&nbsp;|&nbsp;&nbsp;
-    <template v-if="!api.store.browserEphemeral.dbConnected">
-      <FAIcon icon="fa-solid fa-rotate" class="has-text-grey" />
-    </template>
-    <template
-      v-else-if="api.store.browserEphemeral.dbChanges && api.store.browserEphemeral.dbConnected">
-      <FAIcon icon="fa-solid fa-rotate" class="outofsync" />
-    </template>
-    <template v-else>
-      <FAIcon icon="fa-solid fa-rotate" class="insync" />
-    </template>
-    <template v-if="!api.store.browserEphemeral.dbConnected">
-      &nbsp;&nbsp;|&nbsp;&nbsp;
-      <div class="mt-1">
-        <CircleProgress
-          :percentage="Math.round(api.store.browserPersisted.approxDataSize / 1048576) * 100"
-          :size="12"
-          :strokeWidth="40"
-          slicecolor="#aaa"
-          basecolor="#aaa" />
-      </div>
-    </template>
-    <template v-else>
-      &nbsp;&nbsp;|&nbsp;&nbsp;
-      <div class="mt-1">
-        <CircleProgress
-          :percentage="Math.round(api.store.browserPersisted.approxDataSize / 1048576) * 100"
-          :size="12"
-          :strokeWidth="40"
-          slicecolor="hsl(var(--bulma-button-h), var(--bulma-button-s), calc(var(--bulma-button-background-l) + var(--bulma-button-background-l-delta)))"
-          basecolor="var(--status-green)" />
-      </div>
-    </template>
-  </button>
+  <UTooltip :text="database_tooltip">
+    <UButton color="neutral" variant="ghost" size="sm" data-smile="database">
+      <UIcon
+        name="i-lucide-database"
+        :class="connected ? 'text-success' : 'text-error'"
+        data-smile="connection" />
+      <USeparator orientation="vertical" class="h-4" />
+      <UIcon
+        name="i-lucide-refresh-cw"
+        :class="{
+          'text-muted': !connected,
+          'text-warning': connected && unsynced,
+          'text-success': connected && !unsynced,
+        }"
+        data-smile="sync" />
+      <USeparator orientation="vertical" class="h-4" />
+      <span class="font-mono text-xs" :class="connected ? 'text-success' : 'text-muted'">
+        {{ dataSizePercent }}%
+      </span>
+    </UButton>
+  </UTooltip>
 </template>
 
 <style scoped>
