@@ -1,32 +1,7 @@
 <script setup>
-  import { computed } from "vue";
-
   import useAPI from "@/core/composables/useAPI";
-  import RouteJumper from "@/dev/developer_mode/RouteJumper.vue";
 
   const api = useAPI();
-
-  const buttonstyle = computed(() => {
-    let base = "button is-small is-route is-jump-bar has-tooltip-arrow has-tooltip-bottom";
-    if (api.store.dev.routePanel.visible) {
-      return base + " is-selected";
-    } else if (api.store.dev.pinnedRoute !== null) {
-      return base + " pinned";
-    } else {
-      return base;
-    }
-  });
-
-  const toggleRoutePanel = () => {
-    if (api.store.dev.pinnedRoute == null) {
-      api.store.dev.routePanel.visible = !api.store.dev.routePanel.visible;
-    }
-  };
-
-  const togglePin = () => {
-    api.store.dev.pinnedRoute = api.store.dev.pinnedRoute === null ? api.currentRouteName() : null;
-    api.store.dev.routePanel.visible = false;
-  };
 </script>
 
 <template>
@@ -78,35 +53,6 @@
         </span>
       </button>
     </p>
-    <p class="control" v-if="api.store.config.mode === 'development'">
-      <button
-        class="button is-small is-jump-bar has-tooltip-arrow has-tooltip-bottom"
-        :class="{ pinned: api.store.dev.pinnedRoute !== null }"
-        v-on:click="togglePin()"
-        data-tooltip="Pin current route">
-        <span>
-          <FAIcon icon="fa-solid fa-thumbtack" />
-        </span>
-      </button>
-    </p>
-    <div
-      class="dropdown is-hoverable is-right"
-      :class="{ 'is-active': api.store.dev.routePanel.visible }">
-      <div class="dropdown-trigger">
-        <p class="control is-route">
-          <button :class="buttonstyle" @click="toggleRoutePanel()">
-            <div class="routelabel">/{{ api.currentRouteName() }}</div>
-          </button>
-        </p>
-      </div>
-      <div
-        class="dropdown-menu mt-0 pt-0"
-        id="dropdown-menu"
-        role="menu"
-        v-if="api.store.dev.pinnedRoute === null">
-        <RouteJumper :routeName="api.currentRouteName()"></RouteJumper>
-      </div>
-    </div>
   </div>
 </template>
 
