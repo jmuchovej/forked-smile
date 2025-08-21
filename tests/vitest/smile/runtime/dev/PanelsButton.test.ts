@@ -45,5 +45,15 @@ describe("PanelsButton", () => {
     expect(wrapper.find("[data-smile=panels]").attributes("data-icon")).toBe(
       "i-lucide-panels-right-bottom",
     );
+    expect(wrapper.find("[data-tooltip]").attributes("data-tooltip")).toBe("Both panels visible");
+  });
+
+  it("shows the glyph for the sidebar alone", () => {
+    const wrapper = mountWith("sidebar");
+
+    expect(wrapper.find("[data-smile=panels]").attributes("data-icon")).toBe(
+      "i-lucide-panel-right",
+    );
+    expect(wrapper.find("[data-tooltip]").attributes("data-tooltip")).toBe("Sidebar visible");
   });
 });
