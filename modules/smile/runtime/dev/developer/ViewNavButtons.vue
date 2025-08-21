@@ -1,57 +1,41 @@
-<script setup>
-  import useAPI from "@/core/composables/useAPI";
-
-  const api = useAPI();
+<script setup lang="ts">
+  const api = useViewAPI();
+  const timeline = useTimeline();
 </script>
 
 <template>
-  <div class="field has-addons">
-    <p class="control">
-      <button
-        class="button is-small is-jump-bar has-tooltip-arrow has-tooltip-bottom"
-        v-on:click="api.autofill()"
-        :data-tooltip="api.hasAutofill() ? 'Autofill Form' : 'No form to autofill'"
-        :disabled="!api.hasAutofill()">
-        <span>
-          <FAIcon icon="fa-solid fa-pen-to-square" />
-        </span>
-      </button>
-    </p>
+  <UButtonGroup size="xs" data-smile="view-nav">
+    <UTooltip :text="api.hasAutofill() ? 'Autofill form' : 'No form to autofill'">
+      <UButton
+        icon="i-lucide-pen-line"
+        color="neutral"
+        variant="outline"
+        :disabled="!api.hasAutofill()"
+        aria-label="Autofill form"
+        data-smile="autofill"
+        @click="api.autofill()" />
+    </UTooltip>
 
-    <p class="control" v-if="api.hasPrevView()">
-      <button
-        class="button is-small devbar-button has-tooltip-arrow has-tooltip-bottom"
-        v-on:click="api.goToView(api.route?.meta?.prev)"
-        data-tooltip="Previous page">
-        <span>
-          <FAIcon icon="fa-solid fa-angles-left" />
-        </span>
-      </button>
-    </p>
-    <p class="control" v-else>
-      <button class="button is-small devbar-button" disabled>
-        <span>
-          <FAIcon icon="fa-solid fa-angles-left" />
-        </span>
-      </button>
-    </p>
+    <UTooltip text="Previous page">
+      <UButton
+        icon="i-lucide-chevrons-left"
+        color="neutral"
+        variant="outline"
+        :disabled="!timeline.hasPrev.value"
+        aria-label="Previous page"
+        data-smile="prev-view"
+        @click="timeline.goPrev()" />
+    </UTooltip>
 
-    <p class="control" v-if="api.hasNextView()">
-      <button
-        class="button is-small devbar-button has-tooltip-arrow has-tooltip-bottom"
-        v-on:click="api.goNextView()"
-        data-tooltip="Step page forward">
-        <span>
-          <FAIcon icon="fa-solid fa-angles-right" />
-        </span>
-      </button>
-    </p>
-    <p class="control" v-else>
-      <button class="button is-small devbar-button" disabled>
-        <span>
-          <FAIcon icon="fa-solid fa-angles-right" />
-        </span>
-      </button>
-    </p>
-  </div>
+    <UTooltip text="Next page">
+      <UButton
+        icon="i-lucide-chevrons-right"
+        color="neutral"
+        variant="outline"
+        :disabled="!timeline.hasNext.value"
+        aria-label="Next page"
+        data-smile="next-view"
+        @click="timeline.goNext()" />
+    </UTooltip>
+  </UButtonGroup>
 </template>
