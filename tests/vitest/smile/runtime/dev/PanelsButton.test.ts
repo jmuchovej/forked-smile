@@ -38,4 +38,12 @@ describe("PanelsButton", () => {
 
     expect(panels.cycle).toHaveBeenCalledTimes(1);
   });
+
+  it("shows the glyph for both panels open", () => {
+    const wrapper = mountWith("both");
+
+    expect(wrapper.find("[data-smile=panels]").attributes("data-icon")).toBe(
+      "i-lucide-panels-right-bottom",
+    );
+  });
 });
