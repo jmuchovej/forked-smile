@@ -1,39 +1,11 @@
-<script setup>
-  import { computed } from "vue";
+<script setup lang="ts">
+  import { useDevPanels } from "./useDevPanels";
 
-  import useAPI from "@/core/composables/useAPI";
+  const panels = useDevPanels();
 
-  const api = useAPI();
-
-  const currentState = computed(() => {
-    const sideBar = api.store.dev.showSideBar;
-    const consoleBar = api.store.dev.showConsoleBar;
-
-    if (sideBar && consoleBar) return "both";
-    if (!sideBar && !consoleBar) return "none";
-    if (sideBar) return "sidebar";
-    return "console";
-  });
-
+  const currentState = panels.layout;
   const cycleState = () => {
-    switch (currentState.value) {
-      case "both":
-        api.store.dev.showSideBar = false;
-        api.store.dev.showConsoleBar = false;
-        break;
-      case "none":
-        api.store.dev.showSideBar = true;
-        api.store.dev.showConsoleBar = false;
-        break;
-      case "sidebar":
-        api.store.dev.showSideBar = false;
-        api.store.dev.showConsoleBar = true;
-        break;
-      case "console":
-        api.store.dev.showSideBar = true;
-        api.store.dev.showConsoleBar = true;
-        break;
-    }
+    panels.cycle();
   };
 </script>
 
