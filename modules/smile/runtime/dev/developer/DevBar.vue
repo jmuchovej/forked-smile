@@ -1,150 +1,63 @@
-<script setup>
-  import { onKeyDown } from "@vueuse/core";
-  import { ref } from "vue";
-
-  import useAPI from "@/core/composables/useAPI";
-  import DataBarButton from "@/dev/developer_mode/DataBarButton.vue";
-  import DocsDropDown from "@/dev/developer_mode/DocsDropDown.vue";
-  import KeyCommandNotification from "@/dev/developer_mode/KeyCommandNotification.vue";
-  import ReloadButton from "@/dev/developer_mode/ReloadButton.vue";
-  import ResetButton from "@/dev/developer_mode/ResetButton.vue";
-  import RouteInfoButton from "@/dev/developer_mode/RouteInfoButton.vue";
-  import Stepper from "@/dev/developer_mode/Stepper.vue";
-  import ViewButton from "@/dev/developer_mode/ViewButton.vue";
+<script setup lang="ts">
+  import DatabaseButton from "./DatabaseButton.vue";
+  import PanelsButton from "./PanelsButton.vue";
+  import ResetButton from "./ResetButton.vue";
+  import StepperControls from "./StepperControls.vue";
+  import { useDevPanels, type DevPanelLayout } from "./useDevPanels";
+  import ViewNavButtons from "./ViewNavButtons.vue";
 
   const api = useAPI();
+  const timeline = useTimeline();
+  const panels = useDevPanels();
+  const toast = useToast();
+
+  /** A short notice naming the key command and what it did. */
+  const notify = (command: string, action: string) => {
+    toast.add({ title: command, description: action, duration: 1500 });
+  };
+
+  const PANEL_NOTICES: Record<DevPanelLayout, string> = {
+    sidebar: "Showing Sidebar",
+    console: "Showing Console",
+    both: "Showing Both Panels",
+    none: "Hiding All Panels",
+  };
 
   /**
-   * Developer mode keyboard shortcuts
-   * These shortcuts are only active when developer mode is enabled
+   * Developer mode keyboard shortcuts, ignored while a text input has focus.
    *
    * Navigation:
    * - ArrowUp: Go to previous view
    * - ArrowDown: Go to next view
    *
    * Panel Controls:
-   * - Ctrl+1: Toggle sidebar/console panels
-   * - Ctrl+2: Cycle through console tabs (Browse -> Log -> Config)
+   * - Ctrl+1: Cycle the sidebar and console panels
    * - Ctrl+3: Reset local state
    * - Ctrl+4: Connect to database
    */
-  onKeyDown((e) => {
-    if (e.key === "ArrowUp") {
-      e.preventDefault();
-      api.goToView(api.prevView()?.name, true);
-    }
-  });
-
-  onKeyDown((e) => {
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      api.goToView(api.nextView()?.name, true);
-    }
-  });
-
-  // Modify Ctrl+1 handler
-  onKeyDown((e) => {
-    if (e.ctrlKey && e.key === "1") {
-      e.preventDefault();
-
-      const sideBar = api.store.dev.showSideBar;
-      const consoleBar = api.store.dev.showConsoleBar;
-
-      if (!sideBar && !consoleBar) {
-        api.store.dev.showSideBar = true;
-        api.store.dev.showConsoleBar = false;
-        showTemporaryNotification("Ctrl + 1", "Showing Sidebar");
-      } else if (sideBar && !consoleBar) {
-        api.store.dev.showSideBar = false;
-        api.store.dev.showConsoleBar = true;
-        showTemporaryNotification("Ctrl + 1", "Showing Console");
-      } else if (!sideBar && consoleBar) {
-        api.store.dev.showSideBar = true;
-        api.store.dev.showConsoleBar = true;
-        showTemporaryNotification("Ctrl + 1", "Showing Both Panels");
-      } else {
-        api.store.dev.showSideBar = false;
-        api.store.dev.showConsoleBar = false;
-        showTemporaryNotification("Ctrl + 1", "Hiding All Panels");
-      }
-    }
-  });
-
-  // Modify Ctrl+2 handler
-  onKeyDown((e) => {
-    if (e.ctrlKey && e.key === "2") {
-      e.preventDefault();
-
-      const currentTab = api.store.dev.consoleBarTab;
-
-      if (currentTab === "browse") {
-        api.store.dev.consoleBarTab = "log";
-        if (api.store.dev.showConsoleBar) {
-          showTemporaryNotification("Ctrl + 2", "Switched to Log Tab");
-        }
-      } else if (currentTab === "log") {
-        api.store.dev.consoleBarTab = "config";
-        if (api.store.dev.showConsoleBar) {
-          showTemporaryNotification("Ctrl + 2", "Switched to Config Tab");
-        }
-      } else {
-        api.store.dev.consoleBarTab = "browse";
-        if (api.store.dev.showConsoleBar) {
-          showTemporaryNotification("Ctrl + 2", "Switched to Browse Tab");
-        }
-      }
-    }
-  });
-
-  // Add shortcut for resetting local state
-  onKeyDown((e) => {
-    if (e.ctrlKey && e.key === "3") {
-      e.preventDefault();
-      showTemporaryNotification("Ctrl + 3", "Resetting Local State");
+  defineShortcuts({
+    arrowup: () => {
+      timeline.goPrev();
+    },
+    arrowdown: () => {
+      timeline.goNext();
+    },
+    ctrl_1: () => {
+      notify("Ctrl + 1", PANEL_NOTICES[panels.cycle()]);
+    },
+    ctrl_3: () => {
+      notify("Ctrl + 3", "Resetting Local State");
       setTimeout(() => {
         api.resetLocalState();
       }, 200);
-    }
-  });
-
-  // Add shortcut for connecting to database
-  onKeyDown((e) => {
-    if (e.ctrlKey && e.key === "4") {
-      e.preventDefault();
+    },
+    ctrl_4: async () => {
       if (!api.store.browserPersisted.knownUser) {
-        api.setKnown();
-        api.setConsented();
-        showTemporaryNotification("Ctrl + 4", "Connected to Database");
+        await api.connectDB();
+        notify("Ctrl + 4", "Connected to Database");
       }
-    }
+    },
   });
-
-  /**
-   * Shows a temporary notification with a command and action that automatically hides after 1.5 seconds
-   *
-   * @param {string} command - The command text to display in the notification
-   * @param {string} action - The action text to display in the notification
-   *
-   * Sets the notification content and shows it by updating reactive refs:
-   * - notificationCommand
-   * - notificationAction
-   * - showNotification
-   *
-   * Uses setTimeout to automatically hide the notification after 1.5 seconds
-   */
-  const showTemporaryNotification = (command, action) => {
-    notificationCommand.value = command;
-    notificationAction.value = action;
-    showNotification.value = true;
-    setTimeout(() => {
-      showNotification.value = false;
-    }, 1500); // Hide after 1.5 seconds
-  };
-
-  // Add notification state
-  const showNotification = ref(false);
-  const notificationCommand = ref("");
-  const notificationAction = ref("");
 </script>
 
 <template>
@@ -194,10 +107,6 @@
       </div>
     </div>
   </nav>
-  <KeyCommandNotification
-    :show="showNotification"
-    :command="notificationCommand"
-    :action="notificationAction" />
 </template>
 
 <style>
