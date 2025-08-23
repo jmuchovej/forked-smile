@@ -61,48 +61,36 @@
 </script>
 
 <template>
-  <nav class="devbar">
+  <nav class="devbar" data-smile="dev-bar">
     <div class="devbar-brand">
-      <div class="devbar-title">
-        <div class="devbar-fulltitle">👩‍💻&nbsp;<b>DEVELOPER MODE</b></div>
-        <div class="devbar-subtitle">👩‍💻&nbsp;<b>DEV MODE</b></div>
-      </div>
+      <UBadge color="neutral" variant="subtle" size="sm" icon="i-lucide-code" data-smile="mode">
+        <span class="devbar-fulltitle">DEVELOPER MODE</span>
+        <span class="devbar-subtitle">DEV</span>
+      </UBadge>
     </div>
 
     <div class="devbar-menu">
       <div class="devbar-start">
-        <div class="devmode">
-          <DocsDropDown></DocsDropDown>
-        </div>
+        <UButton
+          to="https://smile.gureckislab.org"
+          target="_blank"
+          icon="i-lucide-book-open"
+          label="Docs"
+          color="neutral"
+          variant="ghost"
+          size="xs"
+          data-smile="docs" />
       </div>
 
       <div class="devbar-end">
         <div class="devbar-item devbar-buttonpanel">
-          <div class="buttons">
-            <!-- reload button -->
-            <div class="devbar-resetbutton">
-              <ReloadButton></ReloadButton>
-            </div>
-
-            <!-- reset button -->
-            <div class="devbar-resetbutton">
-              <ResetButton></ResetButton>
-            </div>
-
-            <!-- database info button -->
-            <DataBarButton></DataBarButton>
-            <!-- responsive hides this if the page is too small-->
-            <div class="devbar-stepper">
-              <Stepper></Stepper>
-            </div>
-            <!-- route info buttons -->
-            <div class="devbar-routeinfodropdown">
-              <RouteInfoButton></RouteInfoButton>
-            </div>
-
-            <!-- view button -->
-            <ViewButton></ViewButton>
+          <ResetButton />
+          <DatabaseButton />
+          <div class="devbar-stepper">
+            <StepperControls />
           </div>
+          <ViewNavButtons />
+          <PanelsButton />
         </div>
       </div>
     </div>

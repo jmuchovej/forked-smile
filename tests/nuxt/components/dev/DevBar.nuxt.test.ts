@@ -34,12 +34,14 @@ const CHILD_STUBS = {
   StepperControls: true,
   ViewNavButtons: true,
   PanelsButton: true,
-  DocsDropDown: true,
-  ReloadButton: true,
-  DataBarButton: true,
-  Stepper: true,
-  RouteInfoButton: true,
-  ViewButton: true,
+};
+
+// Each bar binds its shortcuts to the window, so every mount is unmounted
+// after its test or the next test would see the handlers twice.
+let mounted: Awaited<ReturnType<typeof mountSuspended>> | null = null;
+const mountBar = async () => {
+  mounted = await mountSuspended(DevBar, { global: { stubs: CHILD_STUBS } });
+  return mounted;
 };
 
 const press = (target: EventTarget, init: KeyboardEventInit) => {
@@ -57,11 +59,25 @@ describe("DevBar", () => {
   });
 
   afterEach(() => {
+    mounted?.unmount();
+    mounted = null;
     document.body.innerHTML = "";
   });
 
+  it("carries the mode badge, the docs link and every control", async () => {
+    const wrapper = await mountBar();
+
+    expect(wrapper.find("[data-smile=mode]").text()).toContain("DEVELOPER MODE");
+    expect(wrapper.find("[data-smile=docs]").attributes("href")).toBe(
+      "https://smile.gureckislab.org",
+    );
+    for (const name of Object.keys(CHILD_STUBS)) {
+      expect(wrapper.findComponent({ name }).exists(), name).toBe(true);
+    }
+  });
+
   it("steps the timeline on the arrow keys and cycles the panels with a notice on Ctrl+1", async () => {
-    await mountSuspended(DevBar, { global: { stubs: CHILD_STUBS } });
+    await mountBar();
 
     press(document.body, { key: "ArrowDown" });
     await nextTick();
@@ -81,7 +97,7 @@ describe("DevBar", () => {
   });
 
   it("leaves key presses inside a text input alone", async () => {
-    await mountSuspended(DevBar, { global: { stubs: CHILD_STUBS } });
+    await mountBar();
     const input = document.createElement("input");
     document.body.appendChild(input);
     input.focus();
@@ -94,7 +110,7 @@ describe("DevBar", () => {
   });
 
   it("connects an unknown participant on Ctrl+4 and says so", async () => {
-    await mountSuspended(DevBar, { global: { stubs: CHILD_STUBS } });
+    await mountBar();
 
     press(document.body, { key: "4", ctrlKey: true });
     await nextTick();
