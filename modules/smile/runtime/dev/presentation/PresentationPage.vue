@@ -98,71 +98,65 @@
 </script>
 
 <template>
-  <div class="present-body">
-    <section class="present-title">
-      <div class="body">
-        <div class="maintitle" data-smile="title">{{ title }}</div>
-        <br />
-        <div class="subtitle">{{ subtitle }}</div>
+  <div class="present-body flex min-h-screen flex-col text-left" data-smile="presentation">
+    <section class="bg-elevated w-full pt-16 pb-10">
+      <div class="mx-auto w-full max-w-4xl px-4 leading-tight">
+        <h1 class="text-5xl font-bold" data-smile="title">{{ title }}</h1>
+        <p v-if="subtitle" class="text-muted mt-4 text-xl" data-smile="subtitle">{{ subtitle }}</p>
       </div>
     </section>
-    <section class="present-author">
-      <div class="body">
-        <div class="columns">
-          <div class="column is-6">
-            <!-- authors and affiliations list -->
-            <div class="columns">
-              <div class="column is-5">
-                <div class="info-header">Authors</div>
-                <div
-                  class="info-data"
-                  v-for="(author, index) in projectauthors"
-                  :key="index"
-                  data-smile="author">
-                  <template v-if="author.link">
-                    <a :href="author.link">{{ author.name }}</a>
-                  </template>
-                  <template v-else>
-                    {{ author.name }}
-                  </template>
-                  <sup>
-                    <template
-                      v-for="(aff, affIndex) in getUniqueAffiliations(author.affiliation)"
-                      :key="affIndex">
-                      {{ getAffiliationIndex(aff)
-                      }}{{
-                        affIndex < getUniqueAffiliations(author.affiliation).length - 1 ? "," : ""
-                      }}
-                    </template>
-                  </sup>
-                </div>
-              </div>
-              <div class="column is-7">
-                <div class="info-header">Affiliation</div>
-                <div
-                  class="info-data"
-                  v-for="(aff, index) in uniqueAffiliations"
-                  :key="index"
-                  data-smile="affiliation">
-                  <sup>{{ index + 1 }}</sup
-                  >&nbsp;{{ aff }}
-                </div>
-              </div>
+    <section class="border-default mb-8 w-full border-y pt-5">
+      <div
+        class="mx-auto grid w-full max-w-4xl grid-cols-1 gap-6 px-4 leading-tight md:grid-cols-12">
+        <!-- authors and affiliations list -->
+        <div class="grid grid-cols-12 gap-4 md:col-span-6" v-if="projectauthors.length > 0">
+          <div class="col-span-5">
+            <div class="info-header">Authors</div>
+            <div
+              class="info-data"
+              v-for="(author, index) in projectauthors"
+              :key="index"
+              data-smile="author">
+              <template v-if="author.link">
+                <a :href="author.link" class="text-primary hover:underline">{{ author.name }}</a>
+              </template>
+              <template v-else>
+                {{ author.name }}
+              </template>
+              <sup>
+                <template
+                  v-for="(aff, affIndex) in getUniqueAffiliations(author.affiliation)"
+                  :key="affIndex">
+                  {{ getAffiliationIndex(aff)
+                  }}{{ affIndex < getUniqueAffiliations(author.affiliation).length - 1 ? "," : "" }}
+                </template>
+              </sup>
             </div>
           </div>
-          <div class="column is-2">
-            <div class="info-header">Last updated</div>
-            <div class="info-data">{{ lastupdated }}</div>
+          <div class="col-span-7">
+            <div class="info-header">Affiliation</div>
+            <div
+              class="info-data"
+              v-for="(aff, index) in uniqueAffiliations"
+              :key="index"
+              data-smile="affiliation">
+              <sup>{{ index + 1 }}</sup
+              >&nbsp;{{ aff }}
+            </div>
           </div>
-          <div class="column is-4">
-            <template v-for="i in info">
-              <div class="info-header">{{ i.title }}</div>
-              <div class="info-data">
-                <a v-if="i.link" :href="i.link">{{ i.data }}</a>
-                <template v-else>{{ i.data }}</template>
-              </div>
-            </template>
-          </div>
+        </div>
+        <div class="md:col-span-2" v-if="lastupdated">
+          <div class="info-header">Last updated</div>
+          <div class="info-data" data-smile="last-updated">{{ lastupdated }}</div>
+        </div>
+        <div class="md:col-span-4">
+          <template v-for="i in info" :key="i.title">
+            <div class="info-header">{{ i.title }}</div>
+            <div class="info-data">
+              <a v-if="i.link" :href="i.link" class="text-primary hover:underline">{{ i.data }}</a>
+              <template v-else>{{ i.data }}</template>
+            </div>
+          </template>
         </div>
       </div>
     </section>
