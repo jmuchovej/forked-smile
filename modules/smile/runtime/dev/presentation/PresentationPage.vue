@@ -1,55 +1,62 @@
-<script setup>
+<script setup lang="ts">
   import { computed } from "vue";
-  // setup the info for the page here
+
+  import type { TimelineEntry } from "../../types";
+
+  /** One author of the study; the affiliation may be one name or several. */
+  export interface PresentationAuthor {
+    name: string;
+    link?: string;
+    affiliation: string | string[];
+  }
+
+  /** One line of project information, such as a DOI or a preprint. */
+  export interface PresentationInfo {
+    title: string;
+    data: string;
+    link?: string;
+  }
+
+  /**
+   * What the study tells the presentation page about itself, under the
+   * experiment's `extra.presentation`. Every field is optional: without it
+   * the page shows the experiment's name and the links into its timeline.
+   */
+  export interface PresentationMeta {
+    title?: string;
+    subtitle?: string;
+    /** Paragraphs shown between the authors and the timeline links. */
+    description?: string[];
+    authors?: PresentationAuthor[];
+    info?: PresentationInfo[];
+    /** Who publishes this presentation of the study. */
+    siteAuthor?: { name: string; link?: string };
+  }
+
+  const config = useSmileConfig();
+  const settings = useSmileSettings();
+  const timeline = useTimeline();
+
+  const meta = config.extra<PresentationMeta>("presentation") ?? {};
 
   // main title
-  const title = "This is my default title for a project";
+  const title = meta.title ?? config.experiment?.name ?? "";
   //subtitle
-  const subtitle =
-    "This is a subtitle for my project which makes it seem interesting and relevant to a wide audience.";
+  const subtitle = meta.subtitle ?? "";
+  const description = meta.description ?? [];
 
-  // access today's date
-  const lastupdated = __BUILD_TIME__;
+  // when the site was built
+  const lastupdated = settings.buildTime ? new Date(settings.buildTime).toLocaleDateString() : "";
 
   // site author (who is publishing this or made the present mode site?)
-  const siteauthor = {
-    name: "Todd Gureckis",
-    link: "https://gureckislab.org",
-  };
+  const siteauthor = meta.siteAuthor ?? null;
 
   // project authors (who made the project?)
-  const projectauthors = [
-    {
-      name: "Todd Gureckis",
-      link: "https://todd.gureckislab.org",
-      affiliation: "New York University",
-    },
-    {
-      name: "Guy Davidson",
-      link: "https://guydavidson.me/",
-      affiliation: ["New York University", "Meta AI Labs"],
-    },
-  ];
+  const projectauthors: PresentationAuthor[] = meta.authors ?? [];
 
-  // a list of project info include urls to prprints
+  // a list of project info include urls to preprints
   // the link field is optional
-  const info = [
-    {
-      title: "DOI",
-      data: "10.23915/distill.00032",
-      link: "https://doi.org/10.23915/distill.00032",
-    },
-    {
-      title: "Project Site",
-      data: "gureckislab.org",
-      link: "https://gureckislab.org",
-    },
-    {
-      title: "arxiv Preprint",
-      data: "link",
-      link: "https://gureckislab.org",
-    },
-  ];
+  const info: PresentationInfo[] = meta.info ?? [];
 
   const uniqueAffiliations = computed(() => {
     const affiliations = projectauthors.flatMap((author) =>
@@ -58,19 +65,43 @@
     return [...new Set(affiliations)];
   });
 
-  function getUniqueAffiliations(affiliation) {
+  function getUniqueAffiliations(affiliation: string | string[]) {
     return Array.isArray(affiliation) ? affiliation : [affiliation];
   }
-  function getAffiliationIndex(affiliation) {
+  function getAffiliationIndex(affiliation: string) {
     return uniqueAffiliations.value.indexOf(affiliation) + 1;
   }
+
+  /** A top-level block of the timeline, entered at its first page. */
+  interface PresentationBlock {
+    label: string;
+    entry: TimelineEntry;
+  }
+
+  // The first entry of each top-level block, labelled by the block's
+  // directory or page name without its ordering prefix.
+  const blocks = computed<PresentationBlock[]>(() => {
+    const seen = new Set<string>();
+    const result: PresentationBlock[] = [];
+    for (const entry of timeline.entries) {
+      const block = entry.smileId.split(".")[0] ?? entry.smileId;
+      if (seen.has(block)) continue;
+      seen.add(block);
+      const segment = entry.page.split("/")[0] ?? entry.page;
+      const label = segment.replace(/^\d+\./, "").replace(/\.vue$/, "");
+      result.push({ label, entry });
+    }
+    return result;
+  });
+
+  const startEntry = computed(() => timeline.entries[0] ?? null);
 </script>
 
 <template>
   <div class="present-body">
     <section class="present-title">
       <div class="body">
-        <div class="maintitle">{{ title }}</div>
+        <div class="maintitle" data-smile="title">{{ title }}</div>
         <br />
         <div class="subtitle">{{ subtitle }}</div>
       </div>
@@ -83,7 +114,11 @@
             <div class="columns">
               <div class="column is-5">
                 <div class="info-header">Authors</div>
-                <div class="info-data" v-for="(author, index) in projectauthors" :key="index">
+                <div
+                  class="info-data"
+                  v-for="(author, index) in projectauthors"
+                  :key="index"
+                  data-smile="author">
                   <template v-if="author.link">
                     <a :href="author.link">{{ author.name }}</a>
                   </template>
@@ -104,7 +139,11 @@
               </div>
               <div class="column is-7">
                 <div class="info-header">Affiliation</div>
-                <div class="info-data" v-for="(aff, index) in uniqueAffiliations" :key="index">
+                <div
+                  class="info-data"
+                  v-for="(aff, index) in uniqueAffiliations"
+                  :key="index"
+                  data-smile="affiliation">
                   <sup>{{ index + 1 }}</sup
                   >&nbsp;{{ aff }}
                 </div>
@@ -183,7 +222,11 @@
     <footer class="present-footer">
       <div class="has-text-centered">
         <p>
-          Created by <a :href="siteauthor.link">{{ siteauthor.name }}</a> using 🫠
+          Created
+          <template v-if="siteauthor">
+            by <a :href="siteauthor.link">{{ siteauthor.name }}</a>
+          </template>
+          using 🫠
           <a href="https://smile.gureckislab.org">Smile</a>.
         </p>
       </div>
