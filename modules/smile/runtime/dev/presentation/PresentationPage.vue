@@ -198,8 +198,8 @@
           data-smile="block-link" />
       </div>
     </div>
-    <footer class="present-footer">
-      <div class="has-text-centered">
+    <footer class="bg-elevated h-25 p-5 text-center text-sm">
+      <div>
         <p>
           Created
           <template v-if="siteauthor">
@@ -214,116 +214,20 @@
 </template>
 
 <style scoped>
-  .present-body {
-    display: flex;
-    min-height: 100vh;
-    flex-direction: column;
-  }
-
-  .present-footer {
-    background-color: var(--dev-bar-mild-grey);
-    padding: 20px;
-    height: 100px;
-    text-align: center;
-    font-size: 14px;
-  }
-
-  .present-title {
-    background-color: var(--dev-bar-light-grey);
-    padding: 0px;
-    padding-top: 70px;
-    padding-bottom: 40px;
-    text-align: left;
-    margin-left: auto;
-    margin-right: auto;
-    width: 100%;
-  }
-
-  .present-title .body,
-  .present-author .body {
-    padding: 10px;
-    width: 65%;
-    text-align: left;
-    margin-left: auto;
-    margin-right: auto;
-    line-height: 1.1;
-  }
-
-  .present-author {
-    margin-bottom: 30px;
-    margin-left: auto;
-    margin-right: auto;
-    padding-top: 20px;
-    text-align: left;
-    border-bottom-color: var(--dev-bar-mild-grey);
-    border-bottom-width: 1px;
-    border-bottom-style: solid;
-    border-top-color: var(--dev-bar-mild-grey);
-    border-top-width: 1px;
-    border-top-style: solid;
-    width: 100%;
-  }
-
-  .present-title .maintitle {
-    font-size: 50px;
-    font-weight: bold;
-  }
-
-  .present-title.subtitle {
-    font-size: 20px;
-  }
-
+  /* The small-caps labels and their values in the author grid. */
   .info-header {
+    padding-bottom: 0.8em;
     font-size: 10px;
-    text-transform: uppercase;
     font-weight: 200;
     letter-spacing: 0.05em;
-    padding-bottom: 0.8em;
-    color: var(--dev-bar-dark-grey);
+    text-transform: uppercase;
+    color: var(--ui-text-muted);
   }
 
   .info-data {
+    padding-bottom: 0.8em;
     font-size: 13px;
     font-weight: 500;
     letter-spacing: 0.05em;
-    padding-bottom: 0.8em;
-    color: black;
-  }
-
-  .content {
-    width: 65%;
-    margin-left: auto;
-    margin-right: auto;
-    margin-bottom: auto;
-    padding-bottom: 60px;
-    text-align: left;
-  }
-
-  .is-pink {
-    background-color: #ffc0cb;
-  }
-
-  .is-amber {
-    background-color: #fda90b;
-    color: #935610;
-    border-color: #ea9809;
-  }
-
-  .is-teal {
-    background-color: #22afd65c;
-    color: #1f8abb;
-    border-color: #91c2d1;
-  }
-
-  .is-sky {
-    background-color: #0e7de45c;
-    color: #1f8abb;
-    border-color: #91c2d1;
-  }
-
-  .is-emerald {
-    background-color: #0fe7785c;
-    color: #0d722d;
-    border-color: #1ac444;
   }
 </style>
