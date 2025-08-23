@@ -61,16 +61,18 @@
 </script>
 
 <template>
-  <nav class="devbar" data-smile="dev-bar">
-    <div class="devbar-brand">
+  <nav
+    class="devbar bg-elevated border-default relative flex h-8 items-stretch border-b text-[13px]"
+    data-smile="dev-bar">
+    <div class="flex items-center pl-2.5">
       <UBadge color="neutral" variant="subtle" size="sm" icon="i-lucide-code" data-smile="mode">
         <span class="devbar-fulltitle">DEVELOPER MODE</span>
         <span class="devbar-subtitle">DEV</span>
       </UBadge>
     </div>
 
-    <div class="devbar-menu">
-      <div class="devbar-start">
+    <div class="flex grow items-stretch">
+      <div class="devbar-start me-auto flex items-center">
         <UButton
           to="https://smile.gureckislab.org"
           target="_blank"
@@ -82,8 +84,8 @@
           data-smile="docs" />
       </div>
 
-      <div class="devbar-end">
-        <div class="devbar-item devbar-buttonpanel">
+      <div class="ms-auto flex items-stretch">
+        <div class="border-default bg-accented flex items-center gap-2 border-l px-2.5">
           <ResetButton />
           <DatabaseButton />
           <div class="devbar-stepper">
@@ -97,50 +99,10 @@
   </nav>
 </template>
 
-<style>
-  .devbar {
-    display: flex;
-    flex-flow: row nowrap;
-    align-items: stretch;
-    position: relative;
-    z-index: 1000;
-  }
-  .devbar-fulltitle {
-    padding-top: 0px;
-    font-size: 0.92em;
-  }
-
+<style scoped>
+  /* The bar sheds its docs link, full title and stepper as the window narrows. */
   .devbar-subtitle {
-    padding-top: 0px;
-    padding-right: 20px;
     display: none;
-    white-space: nowrap;
-    font-size: 0.92em;
-  }
-
-  .devbar-menu {
-    flex-grow: 1;
-    flex-shrink: 0;
-    align-items: stretch;
-    display: flex;
-    z-index: 999;
-  }
-
-  .devbar {
-    font-size: 13px;
-    background: var(--dev-bar-light-grey); /*rgb(63, 160, 149);*/
-    color: var(--dev-bar-text);
-    border-bottom: var(--dev-bar-lines);
-    min-height: 32px;
-    max-height: 32px;
-  }
-
-  .devbar-start {
-    justify-content: flex-start;
-    margin-inline-end: auto;
-    display: flex;
-    align-items: stretch;
-    flex-shrink: 3;
   }
 
   @media screen and (max-width: 830px) {
@@ -149,66 +111,13 @@
     }
   }
 
-  .devbar-title {
-    padding-top: 8px;
-    font-weight: 500;
-    padding-left: 10px;
-  }
-
-  .devbar-end {
-    justify-content: flex-end;
-    margin-inline-start: auto;
-    display: flex;
-    align-items: stretch;
-  }
-
-  .devbar-item {
-    align-items: center;
-    display: flex;
-  }
-
-  .devbar-buttonpanel {
-    padding-top: 0px;
-    padding-left: 10px;
-    padding-right: 10px;
-    border-left: var(--dev-bar-lines);
-    background-color: var(--dev-bar-mild-grey); /*rgb(63, 160, 149);*/
-  }
-
-  .devbar-button {
-    font-size: 0.65rem;
-    height: 2em;
-  }
-
   @media screen and (max-width: 725px) {
-    .devbar-fulltitle {
-      display: none;
-    }
-    .devbar-buttonpanel {
-      border-left: none;
-      background-color: #eeeeee; /*rgb(63, 160, 149);*/
-    }
-    .devbar {
-      border-left: 0.01em solid #b5b5b5;
-      background-color: #eeeeee; /*rgb(63, 160, 149);*/
-    }
-    .devbar-subtitle {
-      display: inline;
-    }
+    .devbar-fulltitle,
     .devbar-stepper {
       display: none;
     }
-  }
-
-  @media screen and (max-width: 520px) {
-    .devbar-randomizationdropdown {
-      display: none;
-    }
-  }
-
-  @media screen and (max-width: 474px) {
-    .devbar-routeinfodropdown {
-      display: none;
+    .devbar-subtitle {
+      display: inline;
     }
   }
 </style>
