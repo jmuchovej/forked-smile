@@ -160,58 +160,43 @@
         </div>
       </div>
     </section>
-    <div class="content">
-      <p class="is-size-6 has-text-left">
-        This is a description of this project. It was a project that took many years to set up. The
-        purpose of this site is to document the project and to allow people to experience the task
-        first hand. Presentation mode is a nice way to share the experiment with the world. In
-        addition you can use presentation mode a simple interface/viewer for your task. It's
-        actually pretty fun.
+    <div class="content mx-auto mb-auto w-full max-w-4xl px-4 pb-16 text-left">
+      <p
+        v-for="(paragraph, index) in description"
+        :key="index"
+        class="mb-4"
+        data-smile="description">
+        {{ paragraph }}
       </p>
-      <p class="is-size-6 has-text-left">
-        Maybe someday we can make this like a full featured scientific writing tool with support for
-        math equations and stuff but for now this is just a starter template with a design inspited
-        by the Distill.pub website.
-      </p>
-      <p class="is-size-6 has-text-left">
-        You can write as much as you want here and then you can include links and other elements
-        from your experiment.
-      </p>
-      <p class="is-size-6 has-text-left">
-        Use the links below to navigate to different parts of the experiment, or use the navigation
-        bar at the top of the page.
-      </p>
-      <hr />
-      <h3 class="is-size-5">Start from beginning</h3>
-      <p class="is-size-6">
+      <USeparator class="my-6" />
+      <h3 class="text-lg font-semibold">Start from beginning</h3>
+      <p class="my-2">
         Start the experiment from the very beginning as if you were a real participant. Your data
         will not be saved, though some local storage may be used while you are on the page.
       </p>
-      <a href="#/welcome" class="button is-amber is-small"
-        >Start &nbsp;
-        <FAIcon icon="fa-solid fa-arrow-right" />
-      </a>
-      <hr />
-      <h3 class="is-size-5">Instructions</h3>
-      <p class="is-size-6">
-        Go to the task instructions to learn about how to play the game. After several pages of
-        instructions, you can try out the comprehension quiz that real participants must pass to
-        continue.
-      </p>
-      <a href="#/instructions" class="button is-teal is-small"
-        >Instructions &nbsp;
-        <FAIcon icon="fa-solid fa-arrow-right" />
-      </a>
-      <hr />
-      <h3 class="is-size-5">Play captcha game</h3>
-      <p class="is-size-6">
-        Try out the captcha game participants play to ensure that they are human (and that the
-        required software loads properly in their browser).
-      </p>
-      <a href="#/captcha" class="button is-emerald is-small"
-        >Captcha &nbsp;
-        <FAIcon icon="fa-solid fa-arrow-right" />
-      </a>
+      <UButton
+        v-if="startEntry"
+        :to="startEntry.path"
+        label="Start"
+        trailing-icon="i-lucide-arrow-right"
+        color="primary"
+        size="sm"
+        data-smile="start" />
+      <USeparator class="my-6" />
+      <h3 class="text-lg font-semibold">Jump to a part of the experiment</h3>
+      <p class="my-2">Each link opens the first page of one block of the timeline.</p>
+      <div class="flex flex-wrap gap-2">
+        <UButton
+          v-for="block in blocks"
+          :key="block.entry.smileId"
+          :to="block.entry.path"
+          :label="block.label"
+          trailing-icon="i-lucide-arrow-right"
+          color="neutral"
+          variant="subtle"
+          size="sm"
+          data-smile="block-link" />
+      </div>
     </div>
     <footer class="present-footer">
       <div class="has-text-centered">

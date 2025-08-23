@@ -100,6 +100,22 @@ describe("PresentationPage", () => {
     expect(wrapper.text()).toContain(new Date("2025-08-01T12:00:00.000Z").toLocaleDateString());
   });
 
+  it("links to the start and to the first page of each timeline block", () => {
+    const wrapper = mountWith(META);
+
+    expect(wrapper.find("[data-smile=start]").attributes("href")).toBe("/experiment/demo/welcome");
+
+    const links = wrapper.findAll("[data-smile=block-link]");
+    expect(links.map((link) => link.text())).toEqual(["welcome", "instructions"]);
+    expect(links.map((link) => link.attributes("href"))).toEqual([
+      "/experiment/demo/welcome",
+      "/experiment/demo/instructions/overview",
+    ]);
+
+    const paragraphs = wrapper.findAll("[data-smile=description]").map((p) => p.text());
+    expect(paragraphs).toEqual(["First paragraph.", "Second paragraph."]);
+  });
+
   it("falls back to the experiment's name without metadata", () => {
     const wrapper = mountWith(undefined);
 
