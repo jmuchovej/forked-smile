@@ -1,4 +1,39 @@
-<script setup></script>
+<script setup lang="ts">
+  import QRCode from "qrcode-svg";
+  import { onBeforeUnmount, onMounted, ref } from "vue";
+
+  import { useRuntimeConfig } from "#app";
+
+  const runtimeConfig = useRuntimeConfig();
+
+  /** The site's root as served right now: the origin plus the app's base path. */
+  const siteUrl = () => new URL(runtimeConfig.app.baseURL, window.location.origin).toString();
+
+  const svg = ref("");
+  const svgUrl = ref("");
+
+  /** Renders the code for the site's root and offers it as a downloadable SVG. */
+  const generate = () => {
+    if (svg.value) return;
+    svg.value = new QRCode({
+      content: siteUrl(),
+      padding: 4,
+      width: 256,
+      height: 256,
+      color: "#000000",
+      background: "#ffffff",
+      xmlDeclaration: false,
+      ecl: "M",
+    }).svg();
+    svgUrl.value = URL.createObjectURL(new Blob([svg.value], { type: "image/svg+xml" }));
+  };
+
+  onMounted(generate);
+
+  onBeforeUnmount(() => {
+    if (svgUrl.value) URL.revokeObjectURL(svgUrl.value);
+  });
+</script>
 <template>
   <div class="dropdown is-hoverable is-right">
     <div class="dropdown-trigger">
@@ -14,10 +49,10 @@
             Use the QR code to quickly access the current page from a mobile device. Can be
             downloaded as a .svg to add to posters and talks.
           </p>
-          <img src="/qr.svg" />
+          <div v-html="svg" data-smile="qr-code" />
           <br />
           <div class="has-text-right">
-            <a href="qr.svg" download="qr.svg" class="button is-small">
+            <a :href="svgUrl" download="qr.svg" class="button is-small" data-smile="qr-download">
               <FAIcon icon="fa-solid fa-download" />&nbsp;
               <span>Download QR</span>
             </a>
