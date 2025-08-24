@@ -36,7 +36,8 @@ import {
   timelineModuleContents,
   timelineTypesContents,
 } from "./build/templates";
-import type { SmileAppConfig, SmilePublicRuntimeConfig } from "./runtime/types";
+import { isSmileMode } from "./runtime/settings";
+import type { SmileAppConfig, SmileMode, SmilePublicRuntimeConfig } from "./runtime/types";
 
 export interface SmileModuleOptions {
   /**
@@ -117,13 +118,22 @@ export default defineNuxtModule<SmileModuleOptions>({
     const project = resolveProject(options.project);
     logger.info(`Project "${project.name}"`);
 
+    // `development` under the dev server, `production` otherwise, unless
+    // NUXT_PUBLIC_SMILE_MODE names another mode. Nuxt maps that variable onto
+    // the runtime key as well; reading it here lets the module register the
+    // pages a mode needs, which is a build-time decision.
+    const envMode = process.env.NUXT_PUBLIC_SMILE_MODE;
+    const mode: SmileMode = isSmileMode(envMode)
+      ? envMode
+      : nuxt.options.dev
+        ? "development"
+        : "production";
+
     const publicConfig: SmilePublicRuntimeConfig = {
       activeExperiment: loaded.activeExperiment,
       experiment: loaded.experiment ? serializeExperiment(loaded.experiment) : null,
       availableExperiments: loaded.config?.getExperimentIds() ?? [],
-      // `development` under the dev server, `production` otherwise. Nuxt maps
-      // NUXT_PUBLIC_SMILE_MODE onto this key when the app is built or served.
-      mode: nuxt.options.dev ? "development" : "production",
+      mode,
       // When this build was produced; the presentation landing page shows it.
       buildTime: new Date().toISOString(),
       project: serializeProject(project, loaded.experiment),
@@ -194,18 +204,22 @@ export default defineNuxtModule<SmileModuleOptions>({
 
     // Experiment pages, plus the framework pages: in development a launcher
     // at `/` and an index per experiment; in production those paths redirect
-    // to the first timeline entry.
+    // to the first timeline entry; in presentation mode `/` is the landing
+    // page that introduces the study and links into its timeline.
     const firstEntry = scan?.entries[0] ?? null;
     const experimentRoutes = scan?.routes.map((r) => r.route) ?? [];
     const launcherPage = resolve("./runtime/pages/launcher.vue");
     const indexPage = resolve("./runtime/pages/experiment-index.vue");
     const withdrawPage = resolve("./runtime/pages/withdraw.vue");
+    const presentationPage = resolve("./runtime/dev/presentation/PresentationPage.vue");
     const isDev = nuxt.options.dev;
 
     extendPages((pages) => {
       pages.push(...experimentRoutes);
 
-      if (isDev || !firstEntry) {
+      if (mode === "presentation") {
+        pages.push({ name: "smile-launcher", path: "/", file: presentationPage });
+      } else if (isDev || !firstEntry) {
         pages.push({ name: "smile-launcher", path: "/", file: launcherPage });
       } else {
         pages.push({ name: "smile-launcher", path: "/", redirect: firstEntry.path });
@@ -291,6 +305,26 @@ export default defineNuxtModule<SmileModuleOptions>({
     addComponentsDir({
       path: resolve("./runtime/components"),
       prefix: "Smile",
+      pathPrefix: false,
+    });
+
+    // The developer chrome exists only under the dev server: a production
+    // build never registers it, so none of it reaches participants. Type
+    // generation (`nuxt prepare`) still sees it so the shell type-checks.
+    if (isDev || nuxt.options._prepare) {
+      addComponentsDir({
+        path: resolve("./runtime/dev/developer"),
+        prefix: "SmileDev",
+        pathPrefix: false,
+        // The directory also holds the panel composable.
+        extensions: [".vue"],
+      });
+    }
+    // The presentation controls ship with every build, since a production
+    // build in presentation mode needs them.
+    addComponentsDir({
+      path: resolve("./runtime/dev/presentation"),
+      prefix: "SmilePresentation",
       pathPrefix: false,
     });
 
