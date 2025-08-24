@@ -1,6 +1,6 @@
 <script setup lang="ts">
   import QRCode from "qrcode-svg";
-  import { onBeforeUnmount, onMounted, ref } from "vue";
+  import { onBeforeUnmount, ref, watch } from "vue";
 
   import { useRuntimeConfig } from "#app";
 
@@ -28,20 +28,29 @@
     svgUrl.value = URL.createObjectURL(new Blob([svg.value], { type: "image/svg+xml" }));
   };
 
-  onMounted(generate);
+  // The code is rendered the first time the popover opens.
+  const open = ref(false);
+  watch(open, (isOpen) => {
+    if (isOpen) generate();
+  });
 
   onBeforeUnmount(() => {
     if (svgUrl.value) URL.revokeObjectURL(svgUrl.value);
   });
 </script>
 <template>
-  <div class="dropdown is-hoverable is-right">
-    <div class="dropdown-trigger">
-      <button class="button devbar-button">
-        <FAIcon icon=" fa-solid fa-qrcode" />
-      </button>
-    </div>
-    <div class="dropdown-menu mt-0 pt-0" id="dropdown-menu" role="menu">
+  <UPopover v-model:open="open" :content="{ align: 'end' }">
+    <UTooltip text="QR code for this site">
+      <UButton
+        icon="i-lucide-qr-code"
+        color="neutral"
+        variant="ghost"
+        size="sm"
+        aria-label="QR code for this site"
+        data-smile="qr-button" />
+    </UTooltip>
+
+    <template #content>
       <div class="dropdown-content">
         <div class="qrcontent is-right">
           <h1 class="title is-6">QR Code</h1>
@@ -50,17 +59,21 @@
             downloaded as a .svg to add to posters and talks.
           </p>
           <div v-html="svg" data-smile="qr-code" />
-          <br />
           <div class="has-text-right">
-            <a :href="svgUrl" download="qr.svg" class="button is-small" data-smile="qr-download">
-              <FAIcon icon="fa-solid fa-download" />&nbsp;
-              <span>Download QR</span>
-            </a>
+            <UButton
+              :to="svgUrl"
+              download="qr.svg"
+              icon="i-lucide-download"
+              label="Download QR"
+              color="neutral"
+              variant="subtle"
+              size="xs"
+              data-smile="qr-download" />
           </div>
         </div>
       </div>
-    </div>
-  </div>
+    </template>
+  </UPopover>
 </template>
 
 <style scoped>
