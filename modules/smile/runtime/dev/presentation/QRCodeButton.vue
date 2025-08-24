@@ -51,15 +51,15 @@
     </UTooltip>
 
     <template #content>
-      <div class="dropdown-content">
-        <div class="qrcontent is-right">
-          <h1 class="title is-6">QR Code</h1>
-          <p>
+      <div class="w-75 p-4 text-left text-sm">
+        <div>
+          <h2 class="mb-2 font-semibold">QR Code</h2>
+          <p class="text-muted mb-2">
             Use the QR code to quickly access the current page from a mobile device. Can be
             downloaded as a .svg to add to posters and talks.
           </p>
-          <div v-html="svg" data-smile="qr-code" />
-          <div class="has-text-right">
+          <div class="qr" v-html="svg" data-smile="qr-code" />
+          <div class="mt-2 text-right">
             <UButton
               :to="svgUrl"
               download="qr.svg"
@@ -77,23 +77,9 @@
 </template>
 
 <style scoped>
-  .dropdown-content {
-    padding: 20;
-    padding-top: 8px;
-    margin: 10;
-    width: 300px;
-    text-align: left;
-    padding-bottom: 20px;
-  }
-
-  .qr {
-    width: 300px;
-    height: auto;
-  }
-
-  .qrcontent {
+  /* The rendered SVG fills the popover's width. */
+  .qr :deep(svg) {
     width: 100%;
-    padding: 15px;
-    text-align: left;
+    height: auto;
   }
 </style>
