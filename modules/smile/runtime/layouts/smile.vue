@@ -15,12 +15,23 @@
   // not resolve from there; go through the module alias instead.
   import { useAPI } from "#smile/runtime/composables/useAPI";
   import { useSmileConfig } from "#smile/runtime/composables/useSmileConfig";
+  import { useSmileSettings } from "#smile/runtime/composables/useSmileSettings";
   import { useTimeline } from "#smile/runtime/composables/useTimeline";
+  import { useDevPanels } from "#smile/runtime/dev/developer/useDevPanels";
 
   const route = useRoute();
   const config = useSmileConfig();
+  const settings = useSmileSettings();
   const timeline = useTimeline();
   const api = useAPI();
+
+  // The developer chrome is compiled out of production builds: under Nuxt's
+  // Vite build `import.meta.dev` is a constant, so these branches and the
+  // components behind them are dropped. The presentation bar is a runtime
+  // choice, since a production build may run in presentation mode.
+  const isDev = import.meta.dev;
+  const isPresentation = settings.mode === "presentation";
+  const panels = useDevPanels();
 
   // Aggressive window sizing: once the participant has verified visibility,
   // a viewport smaller than the requested box (plus the 40 pixel margin the
@@ -66,6 +77,8 @@
         <UDashboardNavbar :title="experimentName" :toggle="false" data-smile="navbar">
           <template #right>
             <div class="flex items-center gap-2" data-smile="status">
+              <SmileDevBar v-if="isDev" />
+              <SmilePresentationBar v-if="isPresentation" />
               <SmileStatusBar />
               <UBadge v-if="smileId" color="neutral" variant="outline" data-smile="smile-id">
                 {{ smileId }}
@@ -92,7 +105,14 @@
 
       <template #footer>
         <SmileProgressBar />
+        <SmileDevLogPanel
+          v-if="isDev && panels.showConsole.value"
+          :style="{ height: `${panels.consoleHeight.value}px` }"
+          class="border-default border-t"
+          data-smile="dev-console" />
       </template>
     </UDashboardPanel>
+
+    <SmileDevSidebar v-if="isDev && panels.showSidebar.value" />
   </UDashboardGroup>
 </template>

@@ -13,8 +13,7 @@
     resizable
     collapsible
     v-model:collapsed="panels.sidebarCollapsed.value"
-    :ui="{ body: 'p-0 gap-0' }"
-    data-smile="dev-sidebar">
+    :ui="{ body: 'p-0 gap-0' }">
     <DatabaseInfoPanel />
     <RandomizationPanel />
     <StateTreeViewer />
