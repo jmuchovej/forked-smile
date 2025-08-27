@@ -5,7 +5,7 @@ const rootDir = fileURLToPath(new URL("./", import.meta.url));
 const unwatched = [
   /[\\/]node_modules[\\/]/,
   /[\\/]\.(devenv|.+)[\\/]/,
-  /[\\/](src|docs|tests|dist|plugins|scripts)[\\/]/,
+  /[\\/](docs|tests|dist|scripts)[\\/]/,
 ];
 
 export default defineNuxtConfig({
@@ -23,11 +23,11 @@ export default defineNuxtConfig({
   devServer: {
     port: 7645,
   },
-  ignore: [".devenv/**", ".*/**", "src/**", "docs/**", "tests/**", "plugins/**", "scripts/**"],
+  ignore: [".devenv/**", ".*/**", "docs/**", "tests/**", "scripts/**"],
   vite: {
     server: {
       watch: {
-        ignored: [".devenv/**", ".*/**", "**/src/**", "**/docs/**"],
+        ignored: [".devenv/**", ".*/**", "**/docs/**"],
       },
     },
   },
