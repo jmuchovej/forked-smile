@@ -859,8 +859,8 @@ export const useSmileStore = defineStore("smilestore", {
         ) {
           log.error(
             `SMILESTORE: write interval too short for firebase (${settings().project.minWriteInterval}).  \
-            Data NOT saved. Call saveData() less frequently to avoid problems/cost issues. See env/.env \
-            file to alter this setting.`,
+            Data NOT saved. Call saveData() less frequently to avoid problems/cost issues. See the \
+            smile.project.minWriteInterval module option to alter this setting.`,
           );
           // console.error(Date.now() - this.browserPersisted.lastWrite)
           return;

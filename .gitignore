@@ -12,13 +12,8 @@ dist-ssr
 *.sw?
 .gitsecret/keys/random_seed
 !*.secret
-/css/styles.css
 /docs/.vitepress/cache
-/public/qr.svg
 /data/private/**
-env/*.txt
-env/*.tar.gz
-env/*.zip
 
 # Firebase service account
 *.service-account*
@@ -167,7 +162,6 @@ web_modules/
 .env.test.local
 .env.production.local
 .env.local
-!env/.env
 
 # parcel-bundler cache (https://parceljs.org/)
 .cache
