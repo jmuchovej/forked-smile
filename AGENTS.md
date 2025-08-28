@@ -35,13 +35,27 @@ This migration favors renames and refactors over rewrites: `git blame` and `git 
 
 ## Layout (current)
 
-Upstream's structure is preserved while the port proceeds:
-
-- `src/core/` — timeline, stepper, stores, composables (framework internals)
-- `src/builtins/` — built-in experiment views (consent, surveys, etc.)
-- `src/uikit/` — shared UI components
-- `src/dev/` — developer & presentation mode tooling
-- `src/user/` — user-space experiment code
+- `modules/smile/` — the framework, as a local Nuxt module
+  - `index.ts` — module setup: configuration loading, experiment scanning, page and component registration
+  - `build/` — build-time code: config loader, scanner, stimuli loading, generated templates
+  - `builder/` — the `defineSmileConfig` / `s.*` API that `smile.config.ts` is written with
+  - `runtime/` — what ships to the browser
+    - `composables/` — `useAPI`, `useViewAPI`, `useStepper`, `useTimeline`, `useStimuli`, settings and config access
+    - `components/` — the built-in views (consent, surveys, instructions quiz, status bars, …)
+    - `stores/` — the participant store and the log store
+    - `services/` — the data service behind the participant-data interface
+    - `stepper/` — the stepper engine
+    - `timeline/` — timeline navigation over the scanned entries
+    - `utils/` — randomization, querying and other helpers
+    - `dev/` — developer chrome (`developer/`) and presentation mode (`presentation/`)
+    - `layouts/` — the experiment shell
+    - `pages/` — framework pages: launcher, experiment index, withdraw
+- `experiments/` — experiment timelines of the demo application, one directory per experiment
+- `stimuli/` — stimulus data files the demo experiments load
+- `smile.config.ts` — the demo application's experiment configuration
+- `app/` — the demo application's Nuxt app directory
+- `tests/vitest/` — unit tests (engine, stores, composables, developer components), run without a Nuxt build
+- `tests/nuxt/` — component and end-to-end tests that need the Nuxt app
 - `docs/` — VitePress documentation
 
 A multi-package layout (`packages/*`) is anticipated later; until then, do not restructure directories opportunistically.
