@@ -141,10 +141,3 @@ export function setupBrowserEnvironment() {
     writable: true,
   });
 }
-
-// Export mock implementations for direct access if needed
-// export const mockImplementations = {
-//   useAPI: vi.mocked(require('@/core/composables/useAPI').default),
-//   smilestore: vi.mocked(require('@/core/stores/smilestore').default),
-//   // Add other mocked modules as needed
-// }
