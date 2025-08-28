@@ -14,7 +14,7 @@ accomplish more in less time.
 - Fast and fun front-end interface development with [Vue.js](https://vuejs.org)
   and [Bulma CSS](https://bulma.io). Make complex games, animations, and surveys
   with ease.
-- Custom [API](/api) and [developer mode tools](/developing) which provides a
+- Custom [API](/api) and developer mode tools which provides a
   novel interface for specifying and debugging interactive experiments.
 - Built-in support for [common experiment elements](/views#built-in-views) like
   consent forms, captchas, instructions, and surveys. Just add your custom
@@ -25,10 +25,10 @@ accomplish more in less time.
   and graceful error handling.
   <!-- and a responsive design that works on most/all
   devices.-->
-- Developer [mode](/developing) which makes it easier to debug and design
+- Developer mode which makes it easier to debug and design
   experiments. Jump quickly between phases and trials in your experiments,
   [autofill forms and generate fake data for testing](/autofill),
-  [hot-reload](/developing#hot-module-replacement) the code you are working on
+  hot-reload the code you are working on
   without restarting the entire experiment, and more!
 - Use Vue's
   [declarative programming and reactive data binding](/components#declarative-rendering-and-reactivity)

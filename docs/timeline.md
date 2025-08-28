@@ -72,7 +72,7 @@ protocol (`http://`), the domain (`exps.gureckislab.org`), as well as subfolders
 (`/ghuser/repo/branch/`) etc... For example, `http://exps.gureckislab.org/`
 might be the base path. This is configured via the `VITE_CODE_NAME_DEPLOY_URL`
 or `VITE_DEPLOY_URL` in the `env/.env.git` file (see the docs on
-[configuration](/configuration)).
+configuration).
 
 Routes are configured beneath this base URL so `/` means the original base URL
 but `/about` means `http://exps.gureckislab.org/#/about`. The base URL can also
@@ -570,7 +570,7 @@ only works if you use the API to advance between Views.
 
 ### Navigation permissions
 
-In [developer mode](/developing) any View can be accessed in any order. However,
+In developer mode any View can be accessed in any order. However,
 in live mode (when a participant is accessing the experiment), the timeline
 enforces a strict order of Views. This is to prevent participants from
 re-starting the experiment or skipping ahead to the end. However, there are some

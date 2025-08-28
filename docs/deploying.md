@@ -11,7 +11,7 @@ The steps to deploy are...
 In response, GitHub will automatically
 
 1. **Build your project**
-1. **Upload your files** to the [configured](/configuration) server location
+1. **Upload your files** to the configured server location
 1. **Notify a bot** in your lab slack (e.g., `#smile-deploy`) about the final
    URL of your project (or if there is an error)
 
@@ -255,7 +255,7 @@ Next, the GitHub action uploads the files to the server using rsync. The remote
 host, folder, and other options are set using GitHub Secrets which are encrypted
 environment variables that you configure on the repository settings. Generally
 these will be set for you when your [lab base repo](/labconfig) is configured,
-but read more about [configuration options](configuration) to customize or
+but read more about configuration options to customize or
 adjust.
 
 ### Notifying the Slack bot
@@ -298,9 +298,9 @@ which can verify that your settings will be respected by at least Google.
 ## Deploying in development mode
 
 In some cases it might be helpful to deploy a live version of your project in
-[developer mode](/developing). This will allow you to share a version of your
+developer mode. This will allow you to share a version of your
 experiment with other people with the
-[developer bar](/developing.html#smile-developer-bar) enabled. To do this create
+developer bar enabled. To do this create
 a new branch for public sharing. Then edit `src/core/config.js` so that the line
 the by default reads
 

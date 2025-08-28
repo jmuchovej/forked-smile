@@ -60,8 +60,6 @@ export default defineConfig({
         text: "Designing and Testing",
         items: [
           { text: "🧑‍🎨 Overview", link: "/experimentdesign" },
-          { text: "⚙️ Configuring", link: "/configuration" },
-          { text: "👩‍💻 Developing", link: "/developing" },
           { text: "🧩 Components", link: "/components" },
           { text: "🏗️ Views", link: "/views" },
           { text: "🔀 Timeline and Design File", link: "/timeline" },
@@ -82,7 +80,6 @@ export default defineConfig({
         items: [
           { text: "☁️ Deploying", link: "/deploying" },
           { text: "🙋 Recruitment Services", link: "/recruitment" },
-          //{ text: '📈 Dashboard', link: '/dashboard' },
           //{ text: '😇 Ethical considerations', link: '/ethics' },
         ],
       },

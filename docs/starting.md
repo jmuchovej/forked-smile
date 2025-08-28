@@ -263,4 +263,4 @@ npm run dev
 ```
 
 to run the development server and see the current, default setup of the site.
-More information about developing is available [here](/developing).
+More information about developing follows in the remainder of the documentation.

@@ -33,7 +33,7 @@ always completing the set of steps/trials assigned to them and are not able to
 start the task over (possibly introducing biased data from practice effects or
 exposure to different manipulations). You can learn more about this feature by
 reading about how to [persist stepper state](#persisting-stepper-state). The
-stepper also integrates with the [developer mode](/developing) interface.
+stepper also integrates with the developer mode interface.
 
 ## Create a stepped View
 

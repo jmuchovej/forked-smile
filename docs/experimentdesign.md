@@ -26,7 +26,7 @@ Every experiment is different and requires different configurations options for
 things like the database credentials, etc... In <SmileText/>, configs are set
 using `.env` files. Some of these are automatically generated, some are pass
 from the [base repo](/labconfig) to child repos, and some need to be customize
-for each experiment. [This section](/configuration) of the documentation
+for each experiment. The configuration reference in the documentation
 explains all the configuration settings available.
 
 ## :jigsaw: Components

@@ -242,7 +242,7 @@ api.randomSeed(12344);
 
 As mentioned, <SmileText /> automatically generates a seed ID, which is used to
 set all local seeds throughout the experiment. When in dev mode (see
-[Developing](/developing)), you can also override the seed ID. By doing so, you
+developer mode), you can also override the seed ID. By doing so, you
 can recreate exactly what a participant saw when they completed the experiment
 (or what you yourself saw in a previous run of the experiment). To do so, in the
 dev toolbar randomization dropdown, replace the contents of the textbox with the
